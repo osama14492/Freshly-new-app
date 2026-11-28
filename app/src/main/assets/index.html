@@ -363,6 +363,15 @@
 
   <!-- TAB 5: SETTINGS -->
   <section id="tab-settings" hidden>
+    <div class="panel" id="exchangeRatesPanel" style="border:2px solid #d6a84f;background:#fffdf5;">
+      <h3 style="margin:0 0 8px;">💱 إعدادات سعر الصرف</h3>
+      <div style="font-size:12px;color:#475569;margin-bottom:8px;">حدد قيمة الدولار واليورو مقابل الجنيه المصري. تُستخدم الأسعار في تحويل وحساب الفواتير والتقارير.</div>
+      <div class="row2">
+        <div><label style="font-size:12px;font-weight:800;">1 دولار USD يساوي كام جنيه؟</label><input type="number" min="0.01" step="any" id="fxUsdInput"></div>
+        <div><label style="font-size:12px;font-weight:800;">1 يورو EUR يساوي كام جنيه؟</label><input type="number" min="0.01" step="any" id="fxEurInput"></div>
+      </div>
+      <button class="btn ok" style="margin-top:8px;" onclick="saveFxRates()">💾 حفظ أسعار الصرف</button>
+    </div>
     <div class="panel">
       <h3 style="margin:0 0 8px;">🍹 إدارة الأقسام والأصناف والصور</h3>
       <div class="row2">
@@ -462,17 +471,6 @@
         </div>
       </div>
       <button class="btn ghost" onclick="playOrderTone()">▶ تجربة النغمة</button>
-
-      <div class="row2" style="margin-top:10px;">
-        <div>
-          <label style="font-size:12px;font-weight:800;">سعر الدولار (1 USD = ? EGP)</label>
-          <input type="number" step="any" id="fxUsdInput" onchange="saveFxRates()">
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">سعر اليورو (1 EUR = ? EGP)</label>
-          <input type="number" step="any" id="fxEurInput" onchange="saveFxRates()">
-        </div>
-      </div>
 
       <div style="margin-top:10px;">
         <label style="font-size:12px;font-weight:800;">رابط الـ QR القديم / المنيو البديل</label>
@@ -2068,6 +2066,8 @@ function installFreshlyMultiCurrencyUI() {
     '<div><b>USD</b><label>خصم بالدولار</label><input id="cartDiscountUSD" type="number" min="0" step="any" onchange="renderCart()"><label>ضريبة بالدولار</label><input id="cartTaxUSD" type="number" min="0" step="any" onchange="renderCart()"></div>' +
     '<div><b>EUR</b><label>خصم باليورو</label><input id="cartDiscountEUR" type="number" min="0" step="any" onchange="renderCart()"><label>ضريبة باليورو</label><input id="cartTaxEUR" type="number" min="0" step="any" onchange="renderCart()"></div>' +
     '</div><div style="font-size:11px;color:#475569;">الخصم والضريبة أرقام نقدية وليسا نسبًا مئوية.</div></div>');
+  const adjustmentBox = document.getElementById("cartAdjustmentsBox");
+  if (adjustmentBox && filters) filters.insertAdjacentElement("beforebegin", adjustmentBox);
   const reportButton = document.querySelector('button[onclick="renderPeriodReport()"]');
   if (reportButton) reportButton.insertAdjacentHTML("beforebegin",
     '<label style="font-size:12px;font-weight:800;">طريقة عرض العملات في التقرير</label><select id="reportCurrencyMode" onchange="renderPeriodReport()"><option value="original">كل عملة كما هي — دون تحويل</option><option value="egp">تحويل كل العملات إلى الجنيه المصري</option></select>');
