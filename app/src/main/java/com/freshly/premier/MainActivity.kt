@@ -183,20 +183,32 @@ class MainActivity : AppCompatActivity() {
                 val safeName = requestedName
                     .replace(Regex("[^A-Za-z0-9._-]"), "-")
                     .takeIf { it.endsWith(".json") } ?: "Freshly-Backup-$stamp.json"
+                if (json.isBlank()) return "ERROR:لا توجد بيانات لحفظها"
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     val values = ContentValues().apply {
                         put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
                         put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
-                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOCUMENTS + "/Freshly Backups")
+                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Freshly Backups")
                         put(MediaStore.MediaColumns.IS_PENDING, 1)
                     }
-                    val uri = contentResolver.insert(MediaStore.Files.getContentUri("external"), values)
-                        ?: return "ERROR:لم يتمكن أندرويد من إنشاء ملف النسخة الاحتياطية"
-                    contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-                        ?: return "ERROR:تعذر فتح ملف النسخة الاحتياطية للكتابة"
-                    val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
-                    contentResolver.update(uri, done, null, null)
-                    "Documents/Freshly Backups/$safeName"
+                    val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                    val uri = contentResolver.insert(collection, values)
+                        ?: return "ERROR:أندرويد لم ينشئ ملف النسخة داخل Downloads/Freshly Backups"
+                    try {
+                        val output = contentResolver.openOutputStream(uri, "w")
+                            ?: throw IllegalStateException("تعذر فتح ملف النسخة للكتابة")
+                        output.use { stream ->
+                            stream.write(json.toByteArray(Charsets.UTF_8))
+                            stream.flush()
+                        }
+                        val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                        val updated = contentResolver.update(uri, done, null, null)
+                        if (updated <= 0) throw IllegalStateException("تعذر اعتماد ملف النسخة في مجلد التنزيلات")
+                        "Download/Freshly Backups/$safeName"
+                    } catch (error: Exception) {
+                        contentResolver.delete(uri, null, null)
+                        throw error
+                    }
                 } else {
                     val folder = File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "Freshly Backups")
                     if (!folder.exists() && !folder.mkdirs()) return "ERROR:تعذر إنشاء مجلد النسخ الاحتياطية"
