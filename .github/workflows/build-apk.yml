@@ -37,13 +37,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p android-project
-          unzip -q "FRESHLY_PREMIER_ANDROID_APK_PROJECT (1).zip" -d android-project
-          echo "Archive contents:"
-          unzip -Z1 "FRESHLY_PREMIER_ANDROID_APK_PROJECT (1).zip"
-          PROJECT_FILE="$(find android-project -type f -name settings.gradle -print -quit)"
+          if [ -f "FRESHLY_PREMIER_ANDROID_APK_PROJECT (1).zip" ]; then
+            mkdir -p android-project
+            unzip -q "FRESHLY_PREMIER_ANDROID_APK_PROJECT (1).zip" -d android-project
+            echo "Archive contents:"
+            unzip -Z1 "FRESHLY_PREMIER_ANDROID_APK_PROJECT (1).zip"
+            SEARCH_ROOT="android-project"
+          else
+            echo "ZIP already unpacked; building the repository Android project."
+            SEARCH_ROOT="."
+          fi
+          PROJECT_FILE="$(find "$SEARCH_ROOT" -type f -name settings.gradle -print -quit)"
           if [ -z "$PROJECT_FILE" ]; then
-            PROJECT_FILE="$(find android-project -type f -name settings.gradle.kts -print -quit)"
+            PROJECT_FILE="$(find "$SEARCH_ROOT" -type f -name settings.gradle.kts -print -quit)"
           fi
           if [ -z "$PROJECT_FILE" ]; then
             echo "::error::No Gradle settings file found in the uploaded ZIP."
