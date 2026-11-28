@@ -963,6 +963,13 @@ function addToCart(itemId) {
   renderCart();
 }
 
+function toggleFreshlyCart() {
+  const details = document.getElementById("freshlyCartDetails");
+  if (!details) return;
+  details.hidden = !details.hidden;
+  const button = document.getElementById("freshlyCartToggle");
+  if (button) button.setAttribute("aria-expanded", String(!details.hidden));
+}
 function changeCartQty(idx, delta) {
   if (!cart[idx]) return;
   cart[idx].qty += delta;
@@ -1820,6 +1827,11 @@ function renderCart() {
     }
   });
   document.getElementById("cartTotalText").innerHTML = parts.join("") || "الإجمالي: 0";
+  const cartSummary = document.getElementById("freshlyCartSummary");
+  if (cartSummary) {
+    const count = cart.reduce((sum, line) => sum + Number(line.qty || 0), 0);
+    cartSummary.textContent = count + " قطعة · " + (parts.join(" | ") || "0") + " · اضغط للعرض";
+  }
 }
 function changeCartQty(idx, delta) {
   if (!cart[idx]) return;
@@ -2068,6 +2080,23 @@ function installFreshlyMultiCurrencyUI() {
     '</div><div style="font-size:11px;color:#475569;">الخصم والضريبة أرقام نقدية وليسا نسبًا مئوية.</div></div>');
   const adjustmentBox = document.getElementById("cartAdjustmentsBox");
   if (adjustmentBox && filters) filters.insertAdjacentElement("beforebegin", adjustmentBox);
+  // Compact cart dock above products: details expand on demand.
+  const cartItems = document.getElementById("cartItemsBox");
+  const cartTotal = document.getElementById("cartTotalText");
+  const cartActions = cartTotal && cartTotal.nextElementSibling;
+  if (filters && cartItems && cartTotal && cartActions && !document.getElementById("freshlyCartDock")) {
+    const dock = document.createElement("div");
+    dock.id = "freshlyCartDock";
+    dock.className = "panel";
+    dock.style.cssText = "padding:10px;margin:8px 0;background:#f2faff;border:1px solid #b9dff5;";
+    dock.innerHTML = '<button type="button" class="btn" id="freshlyCartToggle" onclick="toggleFreshlyCart()" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>🛒 سلة المشتريات</span><span id="freshlyCartSummary">0 صنف · اضغط للعرض</span></button><div id="freshlyCartDetails" hidden style="padding-top:8px;"></div>';
+    filters.insertAdjacentElement("beforebegin", dock);
+    const details = document.getElementById("freshlyCartDetails");
+    if (adjustmentBox) details.appendChild(adjustmentBox);
+    details.appendChild(cartItems);
+    details.appendChild(cartTotal);
+    details.appendChild(cartActions);
+  }
   const reportButton = document.querySelector('button[onclick="renderPeriodReport()"]');
   if (reportButton) reportButton.insertAdjacentHTML("beforebegin",
     '<label style="font-size:12px;font-weight:800;">طريقة عرض العملات في التقرير</label><select id="reportCurrencyMode" onchange="renderPeriodReport()"><option value="original">كل عملة كما هي — دون تحويل</option><option value="egp">تحويل كل العملات إلى الجنيه المصري</option></select>');
