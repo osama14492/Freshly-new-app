@@ -1,0 +1,2 @@
+rootProject.name = "FRESHLY_PREMIER_POS"
+include ':app'

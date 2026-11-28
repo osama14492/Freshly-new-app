@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#087bbd">
+  <title>FRESHLY · PREMIER BEVERIDGE CO</title>
+  <style>
+    :root {
+      --blue: #087bbd;
+      --deep: #063d70;
+      --ink: #07345b;
+      --panel: rgba(255,255,255,0.92);
+      --gold: #f4c35b;
+      --ok: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Tahoma, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #67d0f4 0%, #e7f8ff 48%, #087dbb 100%) fixed;
+      padding-bottom: 84px;
+    }
+    body:before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(0,82,140,.16), rgba(0,112,174,.28)),
+                  url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center/cover no-repeat;
+      opacity: .32;
+    }
+    .wrap { max-width: 1120px; margin: auto; padding: 12px; }
+    .head {
+      background: linear-gradient(110deg, rgba(3,65,113,.82), rgba(0,142,190,.46)),
+                  url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center 42%/cover no-repeat;
+      border: 2px solid #fff;
+      border-radius: 22px;
+      padding: 16px 12px;
+      color: #fff;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(3,70,106,.32);
+    }
+    .brand-main {
+      font-size: clamp(28px, 6.5vw, 46px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 3px 0 #064f86, 0 6px 14px rgba(0,25,52,.45);
+    }
+    .brand-sub { font-weight: 800; font-size: 13px; color: #ffe79e; margin-top: 3px; }
+    .brand-tag { font-style: italic; font-size: 13px; color: #eefaff; margin-top: 2px; }
+    .top-meta {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px;
+    }
+    .pill {
+      border: 1px solid rgba(255,255,255,.75);
+      background: rgba(255,255,255,.92);
+      color: var(--deep);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: linear-gradient(145deg, #ffe8a8, #f3b83e);
+      color: var(--deep);
+    }
+    .status-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      margin: 10px 0; padding: 10px 12px; border-radius: 16px;
+      background: var(--panel); border: 2px solid #fff; font-size: 12px; font-weight: 700;
+    }
+    .panel {
+      background: var(--panel);
+      border: 2px solid #fff;
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(6,79,120,.16);
+    }
+    .daily-box {
+      border: 2px solid #fff;
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(3,94,153,.94), rgba(0,165,207,.85));
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid #d6f1ff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 1.1;
+      object-fit: contain;
+      background: linear-gradient(145deg, #eafaff, #c9edff);
+      padding: 6px;
+    }
+    .card-body { padding: 9px; }
+    .card-title { font-weight: 800; font-size: 13px; color: var(--deep); min-height: 34px; }
+    .card-price { font-weight: 900; color: var(--blue); margin: 6px 0; font-size: 13px; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn.gold { background: linear-gradient(145deg, #ffe8a8, #f3b83e); color: var(--deep); }
+    .btn.ok { background: var(--ok); color: #fff; }
+    .btn.warn { background: var(--warn); color: #fff; }
+    .btn.bad { background: var(--bad); color: #fff; }
+    .btn.ghost { background: #e3f4fd; color: var(--deep); border: 1px solid #b5e2fa; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .filters button {
+      border: 1px solid #a9e7ff;
+      background: #fff;
+      color: var(--deep);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filters button.active { background: linear-gradient(145deg, #ffe8a8, #f3b83e); }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1.5px solid #b8e3f8;
+      background: #fff;
+      color: var(--deep);
+      font-family: inherit;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .stat { background: #f2faff; border: 1px solid #cbe9f8; border-radius: 14px; padding: 10px; }
+    .stat b { display: block; font-size: 16px; color: var(--deep); margin-top: 4px; }
+    .list-item {
+      background: #f8fdff; border: 1px solid #cde9f7; border-radius: 14px; padding: 10px; margin-bottom: 8px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: linear-gradient(180deg, #075796, #043661);
+      border-top: 2px solid #fff;
+      padding: 6px 4px;
+    }
+    .nav button {
+      background: transparent; border: 0; color: #d8f2ff;
+      font-weight: 800; font-size: 11px; padding: 6px 2px; border-radius: 12px; cursor: pointer;
+    }
+    .nav button.active { background: linear-gradient(145deg, #ffe8a8, #f3b83e); color: var(--deep); }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50; background: rgba(2,31,58,.65);
+      display: none; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: min(560px, 100%); max-height: 88vh; overflow-y: auto;
+      background: #f7fcff; border: 2px solid #fff; border-radius: 20px; padding: 14px;
+    }
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 80;
+      background: linear-gradient(180deg, #063d70, #087bbd);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .lock-screen.open { display: flex; }
+    .lock-card {
+      width: min(400px, 100%); background: #fff; border-radius: 22px; padding: 18px; text-align: center;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <div style="font-weight:900;font-size:20px;color:#063d70;">FRESHLY · PREMIER</div>
+    <div style="font-size:12px;color:#475569;margin:4px 0 12px;">أدخل رمز الدخول (PIN) لفتح النظام</div>
+    <select id="lockUserSelect"></select>
+    <input type="password" id="lockPinInput" placeholder="رمز PIN" inputmode="numeric">
+    <button class="btn" style="width:100%;" onclick="unlockApp()">دخول</button>
+    <div id="lockError" style="color:#b91c1c;font-size:12px;font-weight:800;margin-top:8px;"></div>
+  </div>
+</div>
+
+<header class="wrap">
+  <div class="head">
+    <div class="brand-main">FRESHLY</div>
+    <div class="brand-sub">PREMIER BEVERIDGE CO</div>
+    <div class="brand-tag">Good Drinks... Good Mood</div>
+
+    <div class="top-meta" id="langBar">
+      <button class="pill active" data-lang="ar" onclick="setLang('ar')">العربية</button>
+      <button class="pill" data-lang="en" onclick="setLang('en')">English</button>
+      <button class="pill" data-lang="de" onclick="setLang('de')">Deutsch</button>
+      <button class="pill" data-lang="fr" onclick="setLang('fr')">Français</button>
+      <button class="pill" data-lang="ru" onclick="setLang('ru')">Русский</button>
+    </div>
+
+    <div class="top-meta" id="currBar">
+      <button class="pill active" data-curr="EGP" onclick="setCurr('EGP')">EGP</button>
+      <button class="pill" data-curr="USD" onclick="setCurr('USD')">USD</button>
+      <button class="pill" data-curr="EUR" onclick="setCurr('EUR')">EUR</button>
+      <button class="pill" onclick="openLockScreen()">🔒 قفل</button>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="netBadge">● متصل</span>
+    <span id="activeAccountBadge">الحساب: المدير العام</span>
+    <span id="fxSummaryBadge">سعر الصرف: 1$ = 50 ج.م | 1€ = 54 ج.م</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1: HOME -->
+  <section id="tab-home">
+    <div class="daily-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-size:20px;font-weight:900;">⭐ عرض اليوم</div>
+          <div id="todayDateLabel" style="font-size:12px;opacity:.95;"></div>
+        </div>
+        <button class="btn gold" onclick="openDailyModal()">✚ إدارة عرض اليوم</button>
+      </div>
+      <div class="grid" id="dailyGrid" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">🔎 البحث برقم الغرفة</h3>
+      <div style="display:flex;gap:8px;">
+        <input id="roomSearchInput" placeholder="اكتب رقم الغرفة أو الطاولة (مثال: 102)" style="margin-bottom:0;">
+        <button class="btn" onclick="searchByRoom()">بحث</button>
+        <button class="btn ghost" onclick="clearRoomSearch()">مسح</button>
+      </div>
+      <div id="roomSearchResult" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">📊 ملخص اليوم</h3>
+      <div class="stats" id="homeStats"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MENU -->
+  <section id="tab-menu" hidden>
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">📋 المينيو والأقسام</h3>
+      <div class="filters" id="menuCategoryFilters"></div>
+      <div class="grid" id="menuItemsGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: INVOICE / POS -->
+  <section id="tab-invoice" hidden>
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">🧾 الكاشير والفاتورة الحالية</h3>
+      <div class="filters" id="posCategoryFilters"></div>
+      <div class="grid" id="posItemsGrid" style="margin-bottom:12px;"></div>
+
+      <div class="row2">
+        <div>
+          <label style="font-size:12px;font-weight:800;">رقم الغرفة / الطاولة</label>
+          <input id="orderRoomInput" placeholder="مثال: غرفة 205 أو طاولة 4">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">اسم العميل / ملاحظة</label>
+          <input id="orderNoteInput" placeholder="اختياري">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">طريقة الدفع</label>
+          <select id="orderPayMethod">
+            <option value="cash">كاش</option>
+            <option value="card">فيزا / بطاقة</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="cartItemsBox" style="margin:8px 0;"></div>
+      <div style="font-weight:900;font-size:16px;margin:8px 0;" id="cartTotalText">الإجمالي: 0 ج.م</div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn ok" onclick="submitOrder('paid')">✅ تأكيد ودفع الآن</button>
+        <button class="btn warn" onclick="submitOrder('pending')">⏳ حفظ كأوردر معلق حتى الدفع</button>
+        <button class="btn ghost" onclick="clearCart()">تفريغ السلة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ORDERS & ACCOUNTING -->
+  <section id="tab-orders" hidden>
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">⏳ الأوردرات المعلقة حتى الدفع</h3>
+      <div id="pendingOrdersList"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">📜 سجل الطلبات (المدفوعة والمعلقة والملغاة)</h3>
+      <div id="allOrdersList"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">💸 المصروفات والطلبيات والمصروفات الشخصية</h3>
+      <div class="row2">
+        <select id="expenseType">
+          <option value="supply">طلبية / خامات</option>
+          <option value="personal">مصروف شخصي</option>
+          <option value="custody">عُهدة / تشغيل</option>
+        </select>
+        <input id="expenseTitle" placeholder="بيان المصروف">
+        <input type="number" step="any" id="expenseAmountEGP" placeholder="المبلغ بالجنيه (EGP)">
+      </div>
+      <button class="btn" onclick="addExpense()">إضافة مصروف</button>
+      <div id="expensesList" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">📈 تقارير الفترات (من — إلى) وتحويل العملات إلى EGP</h3>
+      <div class="row2">
+        <div>
+          <label style="font-size:12px;font-weight:800;">من تاريخ</label>
+          <input type="date" id="reportFromDate">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">إلى تاريخ</label>
+          <input type="date" id="reportToDate">
+        </div>
+      </div>
+      <button class="btn" onclick="renderPeriodReport()">عرض التقرير</button>
+      <div id="periodReportBox" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: SETTINGS -->
+  <section id="tab-settings" hidden>
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">🍹 إدارة الأقسام والأصناف والصور</h3>
+      <div class="row2">
+        <div>
+          <label style="font-size:12px;font-weight:800;">اختر القسم</label>
+          <select id="manageCategorySelect" onchange="onManageCategoryChange()"></select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">اختر الصنف</label>
+          <select id="manageItemSelect" onchange="onManageItemChange()"></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label style="font-size:12px;font-weight:800;">اسم الصنف (عربي)</label>
+          <input id="manageItemNameAr">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">اسم الصنف (إنجليزي)</label>
+          <input id="manageItemNameEn">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">السعر (EGP)</label>
+          <input type="number" step="any" id="manageItemPriceEGP">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label style="font-size:12px;font-weight:800;">رابط صورة الصنف</label>
+          <input id="manageItemImageUrl" oninput="previewManageImage()">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">أو اختر صورة من الهاتف</label>
+          <input type="file" accept="image/*" onchange="onPickItemImageFile(event)">
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <img id="manageItemPreview" src="" alt="" style="width:64px;height:64px;object-fit:contain;background:#e8f7ff;border-radius:12px;padding:4px;">
+        <button class="btn ok" onclick="saveItemEdits()">حفظ تعديل الصنف</button>
+        <button class="btn ghost" onclick="resetItemImageToDefault()">استرجاع الصورة الأصلية</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">🕒 إضافة مبيعات سابقة</h3>
+      <div class="row2">
+        <div>
+          <label style="font-size:12px;font-weight:800;">تاريخ البيع السابق</label>
+          <input type="date" id="histDate">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">الصنف</label>
+          <select id="histItemSelect"></select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">الكمية</label>
+          <input type="number" min="1" value="1" id="histQty">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">رقم الغرفة / ملاحظة</label>
+          <input id="histRoom" placeholder="مثال: غرفة 110">
+        </div>
+      </div>
+      <button class="btn" onclick="addHistoricalSale()">تسجيل مبيعات سابقة</button>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">🔐 الحسابات والصلاحيات (PIN)</h3>
+      <div id="accountsList" style="margin-bottom:10px;"></div>
+      <div class="row2">
+        <input id="newAccName" placeholder="اسم الحساب الجديد">
+        <select id="newAccRole">
+          <option value="cashier">كاشير (Cashier)</option>
+          <option value="staff">موظف (Staff)</option>
+          <option value="manager">مدير (Manager)</option>
+        </select>
+        <input id="newAccPin" placeholder="رمز PIN (مثال: 1234)">
+      </div>
+      <button class="btn" onclick="addAccount()">إضافة حساب</button>
+      <div id="auditLogList" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 8px;">🔔 نغمة استقبال الأوردرات والـ QR والعملات والنسخ الاحتياطي</h3>
+      <div class="row2">
+        <div>
+          <label style="font-size:12px;font-weight:800;">نغمة التنبيه</label>
+          <select id="tonePresetSelect" onchange="saveToneSettings()">
+            <option value="chime">نغمة بحرية هادئة</option>
+            <option value="bell">جرس طلبات سريع</option>
+            <option value="custom">نغمة مخصصة من الهاتف</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">اختيار ملف صوتي من الهاتف</label>
+          <input type="file" accept="audio/*" onchange="onPickAudioFile(event)">
+        </div>
+      </div>
+      <button class="btn ghost" onclick="playOrderTone()">▶ تجربة النغمة</button>
+
+      <div class="row2" style="margin-top:10px;">
+        <div>
+          <label style="font-size:12px;font-weight:800;">سعر الدولار (1 USD = ? EGP)</label>
+          <input type="number" step="any" id="fxUsdInput" onchange="saveFxRates()">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">سعر اليورو (1 EUR = ? EGP)</label>
+          <input type="number" step="any" id="fxEurInput" onchange="saveFxRates()">
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label style="font-size:12px;font-weight:800;">رابط الـ QR القديم / المنيو البديل</label>
+        <input id="externalQrUrl" placeholder="https://...">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn" onclick="saveExternalQr()">حفظ رابط QR</button>
+          <button class="btn ghost" onclick="openExternalQr()">فتح الرابط الخارجي</button>
+          <button class="btn ok" onclick="exportBackupJson()">تصدير نسخة احتياطية JSON</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- DAILY PICKS MODAL -->
+<div class="modal-bg" id="dailyModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong>إدارة عرض اليوم</strong>
+      <button class="btn ghost" onclick="closeDailyModal()">✕</button>
+    </div>
+    <input id="dailySearchInput" placeholder="ابحث عن مشروب..." oninput="renderDailyChoices()">
+    <div id="dailyChoicesBox"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn ok" onclick="saveDailyChoices()">حفظ عرض اليوم</button>
+      <button class="btn ghost" onclick="closeDailyModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ORDER MODAL -->
+<div class="modal-bg" id="editOrderModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong>تعديل الطلب / الفاتورة</strong>
+      <button class="btn ghost" onclick="closeEditOrderModal()">✕</button>
+    </div>
+    <input type="hidden" id="editOrderId">
+    <label style="font-size:12px;font-weight:800;">رقم الغرفة / الطاولة</label>
+    <input id="editOrderRoom">
+    <label style="font-size:12px;font-weight:800;">الإجمالي (EGP)</label>
+    <input type="number" step="any" id="editOrderTotal">
+    <label style="font-size:12px;font-weight:800;">الحالة</label>
+    <select id="editOrderStatus">
+      <option value="paid">مدفوع</option>
+      <option value="pending">معلق حتى الدفع</option>
+      <option value="cancelled">ملغي</option>
+    </select>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn ok" onclick="saveOrderEdit()">حفظ التعديل</button>
+      <button class="btn ghost" onclick="closeEditOrderModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button id="nav-home" class="active" onclick="switchTab('home')">🏠 الرئيسية</button>
+  <button id="nav-menu" onclick="switchTab('menu')">🍹 المنيو</button>
+  <button id="nav-invoice" onclick="switchTab('invoice')">🧾 الفاتورة</button>
+  <button id="nav-orders" onclick="switchTab('orders')">📊 الطلبات والحسابات</button>
+  <button id="nav-settings" onclick="switchTab('settings')">⚙️ الإعدادات</button>
+</nav>
+
+<script>
+const BASE_IMG = "https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/main/images/";
+
+const CATEGORIES = [
+  { id: "milkshake", names: { ar: "ميلك شيك", en: "Milkshake", de: "Milchshake", fr: "Milkshake", ru: "Милкшейк" } },
+  { id: "iced_coffee", names: { ar: "آيس كوفي", en: "Iced Coffee", de: "Eiskaffee", fr: "Café Glacé", ru: "Айс Кофе" } },
+  { id: "fresh_juice", names: { ar: "عصائر فريش", en: "Fresh Juices", de: "Frische Säfte", fr: "Jus Frais", ru: "Свежие соки" } },
+  { id: "fruit_platters", names: { ar: "أطباق فاكهة فريش", en: "Fruit Platters", de: "Obstteller", fr: "Assiettes Fruits", ru: "Фруктовые тарелки" } },
+  { id: "matcha", names: { ar: "الماتشا", en: "Matcha", de: "Matcha", fr: "Matcha", ru: "Матча" } },
+  { id: "frappe", names: { ar: "فرابيه", en: "Frappe", de: "Frappé", fr: "Frappé", ru: "Фраппе" } },
+  { id: "iced_tea", names: { ar: "آيس تي", en: "Iced Tea", de: "Eistee", fr: "Thé Glacé", ru: "Айс Ти" } },
+  { id: "smoothie", names: { ar: "سموزي", en: "Smoothie", de: "Smoothie", fr: "Smoothie", ru: "Смузи" } },
+  { id: "mojito", names: { ar: "موهيتو", en: "Mojito", de: "Mojito", fr: "Mojito", ru: "Мохито" } },
+  { id: "hot_drinks", names: { ar: "مشروبات ساخنة", en: "Hot Drinks", de: "Heißgetränke", fr: "Boissons Chaudes", ru: "Горячие напитки" } },
+  { id: "soft_drinks", names: { ar: "سوفت درينكس", en: "Soft Drinks", de: "Softdrinks", fr: "Boissons Fraîches", ru: "Напитки" } },
+  { id: "asian_drinks", names: { ar: "مشروبات آسيوية", en: "Asian Drinks", de: "Asiatische Getränke", fr: "Boissons Asiatiques", ru: "Азиатские напитки" } },
+  { id: "energy_refresh", names: { ar: "الطاقة والانتعاش", en: "Energy & Refreshment", de: "Energie", fr: "Énergie", ru: "Энергия" } }
+];
+
+const INITIAL_ITEMS = [
+  ["ms_mango","milkshake",300,"ميلك شيك : مانجو","Milkshake : Mango"],
+  ["ms_strawberry","milkshake",300,"ميلك شيك : فراولة","Milkshake : Strawberry"],
+  ["ms_chocolate","milkshake",300,"ميلك شيك : شيكولاتة","Milkshake : Chocolate"],
+  ["ms_caramel","milkshake",300,"ميلك شيك : كراميل","Milkshake : Caramel"],
+  ["ms_oreo","milkshake",300,"ميلك شيك : اوريو","Milkshake : Oreo"],
+  ["ms_passion","milkshake",300,"ميلك شيك : باشون فروت","Milkshake : Passion Fruit"],
+  ["ms_kiwi","milkshake",300,"ميلك شيك : كيوي","Milkshake : Kiwi"],
+  ["ms_pina","milkshake",300,"ميلك شيك : بينا كولادا","Milkshake : Pina Colada"],
+  ["ms_pineapple","milkshake",300,"ميلك شيك : أناناس","Milkshake : Pineapple"],
+  ["ms_blueberry","milkshake",300,"ميلك شيك : بلوبيري","Milkshake : Blueberry"],
+  ["ms_mixberry","milkshake",300,"ميلك شيك : ميكس بيري","Milkshake : Mix Berry"],
+  ["ms_pistachio","milkshake",300,"ميلك شيك : بستاشيو","Milkshake : Pistachio"],
+  ["ms_lotus","milkshake",300,"ميلك شيك : لوتس","Milkshake : Lotus"],
+  ["ic_pistachio","iced_coffee",300,"آيس كوفي : بستاشيو","Iced Coffee : Pistachio"],
+  ["ic_caramel_hazelnut","iced_coffee",300,"آيس كوفي : كراميل بندق","Iced Coffee : Caramel Hazelnut"],
+  ["ic_mocha","iced_coffee",300,"آيس كوفي : آيس موكا","Iced Coffee : Iced Mocha"],
+  ["ic_hazelnut","iced_coffee",300,"آيس كوفي : بندق","Iced Coffee : Hazelnut"],
+  ["ic_caramel","iced_coffee",300,"آيس كوفي : كراميل","Iced Coffee : Caramel"],
+  ["ic_classic","iced_coffee",300,"آيس كوفي : كلاسيك","Iced Coffee : Classic"],
+  ["ic_latte","iced_coffee",300,"آيس كوفي : آيس لاتيه","Iced Coffee : Iced Latte"],
+  ["ic_chocolate","iced_coffee",300,"آيس كوفي : شيكولاتة","Iced Coffee : Chocolate"],
+  ["ic_spanish","iced_coffee",300,"آيس كوفي : آيس سبانيش لاتيه","Iced Coffee : Iced Spanish Latte"],
+  ["fj_pomegranate","fresh_juice",300,"عصائر فريش : رمان","Fresh Juices : Pomegranate"],
+  ["fj_apple","fresh_juice",300,"عصائر فريش : تفاح","Fresh Juices : Apple"],
+  ["fj_lemon_mint","fresh_juice",300,"عصائر فريش : ليمون نعناع","Fresh Juices : Lemon Mint"],
+  ["fj_strawberry","fresh_juice",300,"عصائر فريش : فراولة","Fresh Juices : Strawberry"],
+  ["fj_mango","fresh_juice",300,"عصائر فريش : مانجو","Fresh Juices : Mango"],
+  ["fj_banana_milk","fresh_juice",300,"عصائر فريش : موز باللبن","Fresh Juices : Banana with Milk"],
+  ["fj_watermelon","fresh_juice",300,"عصائر فريش : بطيخ","Fresh Juices : Watermelon"],
+  ["fj_orange","fresh_juice",300,"عصائر فريش : برتقال","Fresh Juices : Orange"],
+  ["fj_cantaloupe","fresh_juice",300,"عصائر فريش : كانتلوب","Fresh Juices : Cantaloupe"],
+  ["fp_small","fruit_platters",300,"اطباق فاكهة فريش : طبق صغير","Fruit Platters : Small Plate"],
+  ["fp_medium","fruit_platters",450,"اطباق فاكهة فريش : طبق وسط","Fruit Platters : Medium Plate"],
+  ["fp_large","fruit_platters",600,"اطباق فاكهة فريش : طبق كبير","Fruit Platters : Large Plate"],
+  ["mc_blueberry","matcha",300,"الماتشا : بلوبيري","Matcha : Blueberry"],
+  ["mc_coconut","matcha",300,"الماتشا : جوز هند","Matcha : Coconut"],
+  ["mc_mango","matcha",300,"الماتشا : مانجو","Matcha : Mango"],
+  ["mc_classic","matcha",300,"الماتشا : كلاسيك","Matcha : Classic"],
+  ["mc_strawberry","matcha",300,"الماتشا : فراولة","Matcha : Strawberry"],
+  ["mc_pistachio","matcha",300,"الماتشا : بستاشيو","Matcha : Pistachio"],
+  ["mc_caramel","matcha",300,"الماتشا : كراميل","Matcha : Caramel"],
+  ["mc_vanilla","matcha",300,"الماتشا : فانيليا","Matcha : Vanilla"],
+  ["mc_espresso","matcha",300,"الماتشا : اسبريسو","Matcha : Espresso"],
+  ["fr_caramel_cookies","frappe",300,"فرابيه : كراميل كوكيز","Frappe : Caramel Cookies"],
+  ["fr_oreo","frappe",300,"فرابيه : اوريو","Frappe : Oreo"],
+  ["fr_hazelnut","frappe",300,"فرابيه : بندق","Frappe : Hazelnut"],
+  ["fr_lotus","frappe",300,"فرابيه : لوتس","Frappe : Lotus"],
+  ["fr_classic","frappe",300,"فرابيه : كلاسيك","Frappe : Classic"],
+  ["fr_caramel","frappe",300,"فرابيه : كراميل","Frappe : Caramel"],
+  ["fr_choc_hazelnut","frappe",300,"فرابيه : شيكولاتة بندق","Frappe : Chocolate Hazelnut"],
+  ["fr_chocolate","frappe",300,"فرابيه : شيكولاتة","Frappe : Chocolate"],
+  ["fr_pistachio","frappe",300,"فرابيه : بستاشيو","Frappe : Pistachio"],
+  ["it_peach","iced_tea",300,"آيس تي : خوخ","Iced Tea : Peach"],
+  ["it_passion","iced_tea",300,"آيس تي : باشون فروت","Iced Tea : Passion Fruit"],
+  ["it_orange","iced_tea",300,"آيس تي : برتقال","Iced Tea : Orange"],
+  ["it_strawberry","iced_tea",300,"آيس تي : فراولة","Iced Tea : Strawberry"],
+  ["it_blueberry","iced_tea",300,"آيس تي : بلوبيري","Iced Tea : Blueberry"],
+  ["it_mango","iced_tea",300,"آيس تي : مانجو","Iced Tea : Mango"],
+  ["it_classic","iced_tea",300,"آيس تي : كلاسيك","Iced Tea : Classic"],
+  ["it_apple","iced_tea",300,"آيس تي : تفاح","Iced Tea : Apple"],
+  ["it_lemon","iced_tea",300,"آيس تي : ليمون","Iced Tea : Lemon"],
+  ["sm_lemon_mint","smoothie",300,"سموزي : ليمون نعناع","Smoothie : Lemon Mint"],
+  ["sm_banana","smoothie",300,"سموزي : موز","Smoothie : Banana"],
+  ["sm_mango","smoothie",300,"سموزي : مانجو","Smoothie : Mango"],
+  ["sm_watermelon","smoothie",300,"سموزي : بطيخ","Smoothie : Watermelon"],
+  ["sm_cantaloupe","smoothie",300,"سموزي : كانتلوب","Smoothie : Cantaloupe"],
+  ["sm_passion","smoothie",300,"سموزي : باشون فروت","Smoothie : Passion Fruit"],
+  ["sm_strawberry","smoothie",300,"سموزي : فراولة","Smoothie : Strawberry"],
+  ["sm_blueberry","smoothie",300,"سموزي : بلوبيري","Smoothie : Blueberry"],
+  ["sm_peach","smoothie",300,"سموزي : خوخ","Smoothie : Peach"],
+  ["sm_pineapple","smoothie",300,"سموزي : أناناس","Smoothie : Pineapple"],
+  ["sm_kiwi_lemon_mint","smoothie",300,"سموزي : كيوي ليمون نعناع","Smoothie : Kiwi Lemon Mint"],
+  ["sm_peach_orange","smoothie",300,"سموزي : خوخ برتقال","Smoothie : Peach Orange"],
+  ["sm_mixberry","smoothie",300,"سموزي : ميكس بيري","Smoothie : Mixberry"],
+  ["sm_taste_of_love","smoothie",300,"سموزي : تيست اوف لوف","Smoothie : Taste Of Love"],
+  ["mj_classic","mojito",300,"موهيتو : كلاسيك","Mojito : Classic"],
+  ["mj_orange","mojito",300,"موهيتو : برتقال","Mojito : Orange"],
+  ["mj_mango","mojito",300,"موهيتو : مانجو","Mojito : Mango"],
+  ["mj_strawberry","mojito",300,"موهيتو : فراولة","Mojito : Strawberry"],
+  ["mj_peach","mojito",300,"موهيتو : خوخ","Mojito : Peach"],
+  ["mj_blueberry","mojito",300,"موهيتو : بلوبيري","Mojito : Blueberry"],
+  ["mj_pineapple","mojito",300,"موهيتو : أناناس","Mojito : Pineapple"],
+  ["mj_kiwi","mojito",300,"موهيتو : كيوي","Mojito : Kiwi"],
+  ["mj_blue_ocean","mojito",300,"موهيتو : بلو اوشن","Mojito : Blue Ocean"],
+  ["mj_red_bull","mojito",300,"موهيتو : ريد بول","Mojito : Red Bull"],
+  ["mj_red_sea","mojito",300,"موهيتو : ريد سي","Mojito : Red Sea Mojito"],
+  ["mj_winter_light","mojito",300,"موهيتو : وينتر لايت","Mojito : Winter light Mojito"],
+  ["hd_turkish","hot_drinks",200,"مشروبات ساخنة : قهوة تركي","Hot Drinks : Turkish Coffee"],
+  ["hd_french","hot_drinks",300,"مشروبات ساخنة : قهوة فرنساوي","Hot Drinks : French Coffee"],
+  ["hd_spanish_latte","hot_drinks",300,"مشروبات ساخنة : سبانيش لاتيه","Hot Drinks : Spanish Latte"],
+  ["hd_pistachio_latte","hot_drinks",300,"مشروبات ساخنة : بستاشيو لاتيه","Hot Drinks : Pistachio Latte"],
+  ["hd_double_macchiato","hot_drinks",300,"مشروبات ساخنة : دبل ميكاتو","Hot Drinks : Double Macchiato"],
+  ["hd_latte","hot_drinks",300,"مشروبات ساخنة : لاتيه","Hot Drinks : Caffè Latte"],
+  ["hd_cappuccino","hot_drinks",300,"مشروبات ساخنة : كابتشينو","Hot Drinks : Cappuccino"],
+  ["hd_american","hot_drinks",300,"مشروبات ساخنة : امريكان كوفي","Hot Drinks : American Coffee"],
+  ["hd_caramel_latte","hot_drinks",300,"مشروبات ساخنة : لاتيه كراميل","Hot Drinks : Caramel Latte"],
+  ["hd_hot_matcha","hot_drinks",300,"مشروبات ساخنة : هوت ماتشا","Hot Drinks : Hot Matcha"],
+  ["hd_hot_chocolate","hot_drinks",300,"مشروبات ساخنة : شوكولاتة ساخنة","Hot Drinks : Hot Chocolate"],
+  ["sd_nescafe_can","soft_drinks",300,"سوفت درينكس : كانز نسكافيه","Soft Drinks : Nescafe Can"],
+  ["sd_lipton_can","soft_drinks",300,"سوفت درينكس : كانز ليبتون آيس تي","Soft Drinks : Lipton Iced Tea Can"],
+  ["sd_redbull_can","soft_drinks",300,"سوفت درينكس : كانز ريد بول","Soft Drinks : Red Bull Can"],
+  ["sd_coke_triple","soft_drinks",300,"سوفت درينكس : كوكاكولا تريبل زيرو","Soft Drinks : Coca-Cola Triple Zero"],
+  ["sd_coke_coffee","soft_drinks",300,"سوفت درينكس : كوكاكولا كوفي","Soft Drinks : Coca-Cola Coffee"],
+  ["sd_pepsi_zero","soft_drinks",300,"سوفت درينكس : بيبسي زيرو","Soft Drinks : Pepsi Zero"],
+  ["sd_pringles","soft_drinks",300,"سوفت درينكس : برنجلز","Soft Drinks : Pringles"],
+  ["ad_brown_sugar","asian_drinks",300,"مشروبات آسيوية : براون شوجر","Asian Drinks : Brown Sugar Milk Tea"],
+  ["ad_milk_tea","asian_drinks",300,"مشروبات آسيوية : ميلك تي","Asian Drinks : Milk Tea"],
+  ["ad_tiger_milk_tea","asian_drinks",300,"مشروبات آسيوية : تايجر ميلك تي","Asian Drinks : Tiger Milk Tea"],
+  ["ad_taro_milk_tea","asian_drinks",300,"مشروبات آسيوية : تارو ميلك تي","Asian Drinks : Taro Milk Tea"],
+  ["en_mix_mango","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس مانجو","Energy & Refreshment : Energy Mix Mango"],
+  ["en_mix_hazelnut","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس بندق","Energy & Refreshment : Energy Mix Hazelnut"],
+  ["en_mix_classic","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس كلاسيك","Energy & Refreshment : Energy Mix Classic"]
+].map(([id, categoryId, priceEGP, ar, en]) => ({
+  id,
+  categoryId,
+  priceEGP,
+  defaultImage: BASE_IMG + id + ".webp",
+  image: BASE_IMG + id + ".webp",
+  names: { ar, en, de: en, fr: en, ru: en }
+}));
+
+const STORAGE_KEY = "freshly_premier_state_v1";
+
+function defaultState() {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  return {
+    lang: "ar",
+    curr: "EGP",
+    fx: { USD: 50, EUR: 54 },
+    items: INITIAL_ITEMS,
+    dailyIds: ["mj_classic", "ic_caramel", "mc_pistachio", "ms_lotus"],
+    orders: [],
+    expenses: [],
+    accounts: [
+      { id: "acc_mgr", name: "المدير العام", role: "manager", pin: "1111" },
+      { id: "acc_csh", name: "كاشير الوردية", role: "cashier", pin: "2222" },
+      { id: "acc_stf", name: "موظف البار والخدمة", role: "staff", pin: "3333" }
+    ],
+    currentAccountId: "acc_mgr",
+    auditLog: [],
+    tonePreset: "chime",
+    customAudioData: "",
+    externalQrUrl: "",
+    reportFrom: todayStr,
+    reportTo: todayStr
+  };
+}
+
+let state = loadState();
+let cart = [];
+let selectedMenuCat = "all";
+let selectedPosCat = "all";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return { ...defaultState(), ...parsed, fx: { ...defaultState().fx, ...(parsed.fx || {}) } };
+  } catch (_) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function getCurrentAccount() {
+  return state.accounts.find(a => a.id === state.currentAccountId) || state.accounts[0];
+}
+
+function canManagerAction() {
+  return getCurrentAccount().role === "manager";
+}
+
+function canCashierOrManagerAction() {
+  const r = getCurrentAccount().role;
+  return r === "manager" || r === "cashier";
+}
+
+function addAudit(actionText) {
+  state.auditLog.unshift({
+    id: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    by: getCurrentAccount().name,
+    role: getCurrentAccount().role,
+    text: actionText,
+    at: new Date().toLocaleString("ar-EG")
+  });
+  state.auditLog = state.auditLog.slice(0, 80);
+  saveState();
+}
+
+function formatMoneyFromEGP(egpAmount) {
+  const num = Number(egpAmount || 0);
+  if (state.curr === "USD") {
+    return "$" + (num / state.fx.USD).toFixed(2);
+  }
+  if (state.curr === "EUR") {
+    return "€" + (num / state.fx.EUR).toFixed(2);
+  }
+  return Math.round(num).toLocaleString("ar-EG") + " ج.م";
+}
+
+function setLang(l) {
+  state.lang = l;
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("#langBar .pill").forEach(b => b.classList.toggle("active", b.dataset.lang === l));
+  saveState();
+  renderAll();
+}
+
+function setCurr(c) {
+  state.curr = c;
+  document.querySelectorAll("#currBar .pill[data-curr]").forEach(b => b.classList.toggle("active", b.dataset.curr === c));
+  saveState();
+  renderAll();
+}
+
+function switchTab(tabName) {
+  const tabs = ["home", "menu", "invoice", "orders", "settings"];
+  tabs.forEach(t => {
+    const el = document.getElementById("tab-" + t);
+    if (el) el.hidden = (t !== tabName);
+    const navBtn = document.getElementById("nav-" + t);
+    if (navBtn) navBtn.classList.toggle("active", t === tabName);
+  });
+  renderAll();
+}
+
+function openLockScreen() {
+  const sel = document.getElementById("lockUserSelect");
+  sel.innerHTML = state.accounts.map(a => `<option value="${a.id}" ${a.id === state.currentAccountId ? "selected" : ""}>${a.name} (${a.role})</option>`).join("");
+  document.getElementById("lockPinInput").value = "";
+  document.getElementById("lockError").textContent = "";
+  document.getElementById("lockScreen").classList.add("open");
+}
+
+function unlockApp() {
+  const accId = document.getElementById("lockUserSelect").value;
+  const pin = document.getElementById("lockPinInput").value.trim();
+  const acc = state.accounts.find(a => a.id === accId);
+  if (!acc || acc.pin !== pin) {
+    document.getElementById("lockError").textContent = "رمز PIN غير صحيح";
+    return;
+  }
+  state.currentAccountId = acc.id;
+  addAudit("دخول إلى الحساب: " + acc.name);
+  saveState();
+  document.getElementById("lockScreen").classList.remove("open");
+  renderAll();
+}
+
+function itemCardHtml(item, showAddBtn = true) {
+  const title = item.names[state.lang] || item.names.ar;
+  return `
+    <div class="card">
+      <img src="${item.image}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${item.defaultImage}';">
+      <div class="card-body">
+        <div class="card-title">${title}</div>
+        <div class="card-price">${formatMoneyFromEGP(item.priceEGP)}</div>
+        ${showAddBtn ? `<button class="btn" style="width:100%;" onclick="addToCart('${item.id}')">+ إضافة</button>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function renderDaily() {
+  document.getElementById("todayDateLabel").textContent = new Intl.DateTimeFormat("ar-EG", {
+    weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Africa/Cairo"
+  }).format(new Date());
+
+  const dailyItems = state.items.filter(i => state.dailyIds.includes(i.id));
+  document.getElementById("dailyGrid").innerHTML = dailyItems.length
+    ? dailyItems.map(i => itemCardHtml(i, true)).join("")
+    : `<div style="color:#fff;">لم يتم تحديد أصناف في عرض اليوم بعد.</div>`;
+}
+
+function openDailyModal() {
+  document.getElementById("dailySearchInput").value = "";
+  renderDailyChoices();
+  document.getElementById("dailyModal").classList.add("open");
+}
+
+function closeDailyModal() {
+  document.getElementById("dailyModal").classList.remove("open");
+}
+
+function renderDailyChoices() {
+  const q = (document.getElementById("dailySearchInput").value || "").trim().toLowerCase();
+  const filtered = state.items.filter(i => (i.names.ar + " " + i.names.en + " " + i.id).toLowerCase().includes(q));
+  document.getElementById("dailyChoicesBox").innerHTML = filtered.map(i => `
+    <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:6px 10px;border-radius:10px;margin-bottom:6px;cursor:pointer;">
+      <input type="checkbox" style="width:auto;margin:0;" value="${i.id}" ${state.dailyIds.includes(i.id) ? "checked" : ""}>
+      <img src="${i.image}" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.onerror=null;this.src='${i.defaultImage}';">
+      <span style="font-weight:700;font-size:12px;">${i.names[state.lang] || i.names.ar} — ${formatMoneyFromEGP(i.priceEGP)}</span>
+    </label>
+  `).join("");
+}
+
+function saveDailyChoices() {
+  const checked = [...document.querySelectorAll("#dailyChoicesBox input[type=checkbox]:checked")].map(x => x.value);
+  state.dailyIds = checked;
+  addAudit("تحديث عرض اليوم (" + checked.length + " أصناف)");
+  saveState();
+  closeDailyModal();
+  renderDaily();
+}
+
+function renderMenuAndPos() {
+  const catButtonsHtml = (activeCat, fnName) =>
+    [`<button class="${activeCat === "all" ? "active" : ""}" onclick="${fnName}('all')">الكل</button>`]
+      .concat(CATEGORIES.map(c => `<button class="${activeCat === c.id ? "active" : ""}" onclick="${fnName}('${c.id}')">${c.names[state.lang] || c.names.ar}</button>`))
+      .join("");
+
+  document.getElementById("menuCategoryFilters").innerHTML = catButtonsHtml(selectedMenuCat, "selectMenuCat");
+  const menuList = state.items.filter(i => selectedMenuCat === "all" || i.categoryId === selectedMenuCat);
+  document.getElementById("menuItemsGrid").innerHTML = menuList.map(i => itemCardHtml(i, true)).join("");
+
+  document.getElementById("posCategoryFilters").innerHTML = catButtonsHtml(selectedPosCat, "selectPosCat");
+  const posList = state.items.filter(i => selectedPosCat === "all" || i.categoryId === selectedPosCat);
+  document.getElementById("posItemsGrid").innerHTML = posList.map(i => itemCardHtml(i, true)).join("");
+}
+
+function selectMenuCat(catId) { selectedMenuCat = catId; renderMenuAndPos(); }
+function selectPosCat(catId) { selectedPosCat = catId; renderMenuAndPos(); }
+
+function addToCart(itemId) {
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return;
+  const existing = cart.find(c => c.itemId === itemId);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ itemId, name: item.names[state.lang] || item.names.ar, priceEGP: item.priceEGP, qty: 1 });
+  }
+  playOrderTone();
+  renderCart();
+}
+
+function changeCartQty(idx, delta) {
+  if (!cart[idx]) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  renderCart();
+}
+
+function clearCart() {
+  cart = [];
+  renderCart();
+}
+
+function renderCart() {
+  const box = document.getElementById("cartItemsBox");
+  if (!cart.length) {
+    box.innerHTML = `<div style="color:#64748b;font-size:12px;">السلة فارغة — اضغط على أي صنف لإضافته.</div>`;
+    document.getElementById("cartTotalText").textContent = "الإجمالي: " + formatMoneyFromEGP(0);
+    return;
+  }
+  const totalEGP = cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
+  box.innerHTML = cart.map((c, idx) => `
+    <div class="list-item">
+      <div><b>${c.name}</b> — ${formatMoneyFromEGP(c.priceEGP * c.qty)}</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="btn ghost" onclick="changeCartQty(${idx}, -1)">-</button>
+        <b>${c.qty}</b>
+        <button class="btn ghost" onclick="changeCartQty(${idx}, 1)">+</button>
+      </div>
+    </div>
+  `).join("");
+  document.getElementById("cartTotalText").textContent = "الإجمالي: " + formatMoneyFromEGP(totalEGP);
+}
+
+function submitOrder(status) {
+  if (!cart.length) {
+    alert("اختر صنفاً واحداً على الأقل أولاً");
+    return;
+  }
+  const room = (document.getElementById("orderRoomInput").value || "").trim() || "بدون غرفة";
+  const note = (document.getElementById("orderNoteInput").value || "").trim();
+  const payMethod = document.getElementById("orderPayMethod").value;
+  const totalEGP = cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
+  const now = new Date();
+
+  const order = {
+    id: "ORD-" + Date.now().toString().slice(-6),
+    createdAt: now.toISOString(),
+    dateStr: now.toISOString().slice(0, 10),
+    timeStr: now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
+    room,
+    note,
+    payMethod,
+    status,
+    totalEGP,
+    items: cart.map(x => ({ ...x }))
+  };
+
+  state.orders.unshift(order);
+  addAudit(`إنشاء طلب ${order.id} للغرفة (${room}) بحالة (${status})`);
+  saveState();
+  cart = [];
+  document.getElementById("orderNoteInput").value = "";
+  renderCart();
+  renderAll();
+  switchTab("orders");
+}
+
+function settlePendingOrder(orderId) {
+  if (!canCashierOrManagerAction()) {
+    alert("صلاحية الكاشير أو المدير مطلوبة لتحصيل الأوردر");
+    return;
+  }
+  const ord = state.orders.find(o => o.id === orderId);
+  if (!ord) return;
+  ord.status = "paid";
+  ord.settledAt = new Date().toISOString();
+  addAudit("تحصيل أوردر معلق " + ord.id + " للغرفة " + ord.room);
+  saveState();
+  renderAll();
+}
+
+function cancelOrder(orderId) {
+  if (!canManagerAction()) {
+    alert("إلغاء الطلبات متاح لحساب المدير فقط");
+    return;
+  }
+  const ord = state.orders.find(o => o.id === orderId);
+  if (!ord) return;
+  ord.status = "cancelled";
+  addAudit("إلغاء الطلب " + ord.id);
+  saveState();
+  renderAll();
+}
+
+function openEditOrderModal(orderId) {
+  if (!canManagerAction()) {
+    alert("تعديل الفواتير والطلبات متاح لحساب المدير فقط");
+    return;
+  }
+  const ord = state.orders.find(o => o.id === orderId);
+  if (!ord) return;
+  document.getElementById("editOrderId").value = ord.id;
+  document.getElementById("editOrderRoom").value = ord.room;
+  document.getElementById("editOrderTotal").value = ord.totalEGP;
+  document.getElementById("editOrderStatus").value = ord.status;
+  document.getElementById("editOrderModal").classList.add("open");
+}
+
+function closeEditOrderModal() {
+  document.getElementById("editOrderModal").classList.remove("open");
+}
+
+function saveOrderEdit() {
+  const id = document.getElementById("editOrderId").value;
+  const ord = state.orders.find(o => o.id === id);
+  if (!ord) return;
+  ord.room = (document.getElementById("editOrderRoom").value || "").trim() || ord.room;
+  ord.totalEGP = Number(document.getElementById("editOrderTotal").value || ord.totalEGP);
+  ord.status = document.getElementById("editOrderStatus").value;
+  addAudit("تعديل بيانات الطلب " + ord.id);
+  saveState();
+  closeEditOrderModal();
+  renderAll();
+}
+
+function elapsedMinutesText(isoStr) {
+  const mins = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 60000));
+  if (mins < 60) return `منذ ${mins} دقيقة`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `منذ ${h} ساعة و ${m} دقيقة`;
+}
+
+function renderOrdersAndAccounting() {
+  const pending = state.orders.filter(o => o.status === "pending");
+  document.getElementById("pendingOrdersList").innerHTML = pending.length
+    ? pending.map(o => `
+      <div class="list-item">
+        <div>
+          <b>${o.id}</b> — غرفة: <b>${o.room}</b> (${elapsedMinutesText(o.createdAt)})
+          <div style="font-size:12px;color:#334155;">${o.items.map(i => `${i.name} ×${i.qty}`).join(" ، ")}</div>
+          <div style="font-weight:900;color:#b45309;">المستحق: ${formatMoneyFromEGP(o.totalEGP)}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn ok" onclick="settlePendingOrder('${o.id}')">✔ تحصيل الآن</button>
+          <button class="btn ghost" onclick="openEditOrderModal('${o.id}')">تعديل</button>
+          <button class="btn bad" onclick="cancelOrder('${o.id}')">إلغاء</button>
+        </div>
+      </div>
+    `).join("")
+    : `<div style="color:#64748b;font-size:12px;">لا توجد أوردرات معلقة حالياً.</div>`;
+
+  document.getElementById("allOrdersList").innerHTML = state.orders.length
+    ? state.orders.slice(0, 40).map(o => {
+      const badge = o.status === "paid" ? "مدفوع" : (o.status === "pending" ? "معلق" : "ملغي");
+      return `
+        <div class="list-item">
+          <div>
+            <b>${o.id}</b> [${badge}] — غرفة: <b>${o.room}</b> — ${o.dateStr} ${o.timeStr || ""}
+            <div style="font-size:12px;color:#334155;">${o.items.map(i => `${i.name} ×${i.qty}`).join(" ، ")}</div>
+            <div style="font-weight:800;">${formatMoneyFromEGP(o.totalEGP)}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn ghost" onclick="openEditOrderModal('${o.id}')">تعديل</button>
+            ${o.status !== "cancelled" ? `<button class="btn bad" onclick="cancelOrder('${o.id}')">إلغاء</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("")
+    : `<div style="color:#64748b;font-size:12px;">لا توجد طلبات مسجلة بعد.</div>`;
+
+  document.getElementById("expensesList").innerHTML = state.expenses.length
+    ? state.expenses.map(e => `
+      <div class="list-item">
+        <div><b>${e.title}</b> (${e.type}) — ${e.dateStr}</div>
+        <b>${formatMoneyFromEGP(e.amountEGP)}</b>
+      </div>
+    `).join("")
+    : `<div style="color:#64748b;font-size:12px;">لا توجد مصروفات مسجلة.</div>`;
+
+  renderPeriodReport();
+}
+
+function addExpense() {
+  if (!canCashierOrManagerAction()) {
+    alert("صلاحية الكاشير أو المدير مطلوبة لتسجيل المصروفات");
+    return;
+  }
+  const type = document.getElementById("expenseType").value;
+  const title = (document.getElementById("expenseTitle").value || "").trim();
+  const amountEGP = Number(document.getElementById("expenseAmountEGP").value || 0);
+  if (!title || amountEGP <= 0) {
+    alert("أدخل بيان المصروف ومبلغاً صحيحاً");
+    return;
+  }
+  const dateStr = new Date().toISOString().slice(0, 10);
+  state.expenses.unshift({ id: "EXP-" + Date.now(), type, title, amountEGP, dateStr });
+  addAudit(`إضافة مصروف (${title}) بقيمة ${amountEGP} EGP`);
+  document.getElementById("expenseTitle").value = "";
+  document.getElementById("expenseAmountEGP").value = "";
+  saveState();
+  renderAll();
+}
+
+function renderPeriodReport() {
+  const fromVal = document.getElementById("reportFromDate").value || state.reportFrom;
+  const toVal = document.getElementById("reportToDate").value || state.reportTo;
+  state.reportFrom = fromVal;
+  state.reportTo = toVal;
+  saveState();
+
+  const paidOrders = state.orders.filter(o => o.status === "paid" && o.dateStr >= fromVal && o.dateStr <= toVal);
+  const pendingOrders = state.orders.filter(o => o.status === "pending" && o.dateStr >= fromVal && o.dateStr <= toVal);
+  const exps = state.expenses.filter(e => e.dateStr >= fromVal && e.dateStr <= toVal);
+
+  const salesEGP = paidOrders.reduce((s, o) => s + Number(o.totalEGP || 0), 0);
+  const pendingEGP = pendingOrders.reduce((s, o) => s + Number(o.totalEGP || 0), 0);
+  const expEGP = exps.reduce((s, e) => s + Number(e.amountEGP || 0), 0);
+  const netEGP = salesEGP - expEGP;
+
+  document.getElementById("periodReportBox").innerHTML = `
+    <div class="stats">
+      <div class="stat"><span>المبيعات المحصلة (EGP)</span><b>${Math.round(salesEGP).toLocaleString("ar-EG")} ج.م</b></div>
+      <div class="stat"><span>ما يعادل بالدولار</span><b>$${(salesEGP / state.fx.USD).toFixed(2)}</b></div>
+      <div class="stat"><span>ما يعادل باليورو</span><b>€${(salesEGP / state.fx.EUR).toFixed(2)}</b></div>
+      <div class="stat"><span>المصروفات</span><b>${Math.round(expEGP).toLocaleString("ar-EG")} ج.م</b></div>
+      <div class="stat"><span>الأوردرات المعلقة</span><b>${Math.round(pendingEGP).toLocaleString("ar-EG")} ج.م</b></div>
+      <div class="stat"><span>صافي الفترة</span><b>${Math.round(netEGP).toLocaleString("ar-EG")} ج.م</b></div>
+    </div>
+  `;
+}
+
+function searchByRoom() {
+  const q = (document.getElementById("roomSearchInput").value || "").trim().toLowerCase();
+  if (!q) {
+    document.getElementById("roomSearchResult").innerHTML = "";
+    return;
+  }
+  const matched = state.orders.filter(o => o.status !== "cancelled" && String(o.room || "").toLowerCase().includes(q));
+  if (!matched.length) {
+    document.getElementById("roomSearchResult").innerHTML = `<div style="color:#64748b;font-size:12px;">لا توجد طلبات مسجلة لهذا الرقم.</div>`;
+    return;
+  }
+  const itemCounts = {};
+  let totalRoomEGP = 0;
+  matched.forEach(o => {
+    totalRoomEGP += Number(o.totalEGP || 0);
+    o.items.forEach(it => {
+      itemCounts[it.name] = (itemCounts[it.name] || 0) + Number(it.qty || 1);
+    });
+  });
+  const listHtml = Object.entries(itemCounts).map(([name, qty]) => `<li><b>${name}</b> × ${qty}</li>`).join("");
+  document.getElementById("roomSearchResult").innerHTML = `
+    <div class="list-item" style="display:block;">
+      <div><b>إجمالي طلبات الغرفة:</b> ${formatMoneyFromEGP(totalRoomEGP)} (${matched.length} طلبات)</div>
+      <ul style="margin:6px 0 0;padding-right:18px;">${listHtml}</ul>
+    </div>
+  `;
+}
+
+function clearRoomSearch() {
+  document.getElementById("roomSearchInput").value = "";
+  document.getElementById("roomSearchResult").innerHTML = "";
+}
+
+function renderHomeStats() {
+  const today = new Date().toISOString().slice(0, 10);
+  const todayPaid = state.orders.filter(o => o.status === "paid" && o.dateStr === today).reduce((s, o) => s + o.totalEGP, 0);
+  const todayPending = state.orders.filter(o => o.status === "pending").reduce((s, o) => s + o.totalEGP, 0);
+  const todayExp = state.expenses.filter(e => e.dateStr === today).reduce((s, e) => s + e.amountEGP, 0);
+  document.getElementById("homeStats").innerHTML = `
+    <div class="stat"><span>مبيعات اليوم</span><b>${formatMoneyFromEGP(todayPaid)}</b></div>
+    <div class="stat"><span>أوردرات معلقة</span><b>${formatMoneyFromEGP(todayPending)}</b></div>
+    <div class="stat"><span>مصروفات اليوم</span><b>${formatMoneyFromEGP(todayExp)}</b></div>
+    <div class="stat"><span>صافي اليوم</span><b>${formatMoneyFromEGP(todayPaid - todayExp)}</b></div>
+  `;
+}
+
+function renderSettings() {
+  const catSel = document.getElementById("manageCategorySelect");
+  const curCat = catSel.value || CATEGORIES[0].id;
+  catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}" ${c.id === curCat ? "selected" : ""}>${c.names.ar}</option>`).join("");
+  onManageCategoryChange();
+
+  const histSel = document.getElementById("histItemSelect");
+  if (!histSel.options.length) {
+    histSel.innerHTML = state.items.map(i => `<option value="${i.id}">${i.names.ar} (${i.priceEGP} ج.م)</option>`).join("");
+  }
+  document.getElementById("histDate").value = document.getElementById("histDate").value || new Date().toISOString().slice(0, 10);
+
+  document.getElementById("accountsList").innerHTML = state.accounts.map(a => `
+    <div class="list-item">
+      <div><b>${a.name}</b> — الصلاحية: <b>${a.role}</b> — PIN: <b>${canManagerAction() ? a.pin : "****"}</b></div>
+      ${a.id !== state.currentAccountId ? `<button class="btn ghost" onclick="quickSwitchAccount('${a.id}')">تبديل الحساب</button>` : `<span style="color:#15803d;font-weight:800;">نشط</span>`}
+    </div>
+  `).join("");
+
+  document.getElementById("auditLogList").innerHTML = state.auditLog.slice(0, 10).map(l => `
+    <div style="font-size:11px;color:#334155;padding:4px 0;border-bottom:1px dashed #cbd5e1;">• ${l.text} — بواسطة <b>${l.by}</b> (${l.at})</div>
+  `).join("");
+
+  document.getElementById("tonePresetSelect").value = state.tonePreset;
+  document.getElementById("fxUsdInput").value = state.fx.USD;
+  document.getElementById("fxEurInput").value = state.fx.EUR;
+  document.getElementById("externalQrUrl").value = state.externalQrUrl || "";
+  document.getElementById("reportFromDate").value = state.reportFrom;
+  document.getElementById("reportToDate").value = state.reportTo;
+}
+
+function quickSwitchAccount(accId) {
+  const pin = prompt("أدخل رمز PIN لهذا الحساب:");
+  if (pin === null) return;
+  const acc = state.accounts.find(a => a.id === accId);
+  if (!acc || acc.pin !== pin.trim()) {
+    alert("رمز PIN غير صحيح");
+    return;
+  }
+  state.currentAccountId = acc.id;
+  addAudit("تبديل الحساب إلى " + acc.name);
+  saveState();
+  renderAll();
+}
+
+function addAccount() {
+  if (!canManagerAction()) {
+    alert("إضافة الحسابات متاحة للمدير فقط");
+    return;
+  }
+  const name = (document.getElementById("newAccName").value || "").trim();
+  const role = document.getElementById("newAccRole").value;
+  const pin = (document.getElementById("newAccPin").value || "").trim();
+  if (!name || !pin) {
+    alert("أدخل الاسم ورمز PIN");
+    return;
+  }
+  state.accounts.push({ id: "acc_" + Date.now(), name, role, pin });
+  addAudit("إضافة حساب جديد: " + name);
+  document.getElementById("newAccName").value = "";
+  document.getElementById("newAccPin").value = "";
+  saveState();
+  renderSettings();
+}
+
+function onManageCategoryChange() {
+  const catId = document.getElementById("manageCategorySelect").value;
+  const list = state.items.filter(i => i.categoryId === catId);
+  const itemSel = document.getElementById("manageItemSelect");
+  itemSel.innerHTML = list.map(i => `<option value="${i.id}">${i.names.ar}</option>`).join("");
+  onManageItemChange();
+}
+
+function onManageItemChange() {
+  const itemId = document.getElementById("manageItemSelect").value;
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return;
+  document.getElementById("manageItemNameAr").value = item.names.ar;
+  document.getElementById("manageItemNameEn").value = item.names.en;
+  document.getElementById("manageItemPriceEGP").value = item.priceEGP;
+  document.getElementById("manageItemImageUrl").value = item.image;
+  previewManageImage();
+}
+
+function previewManageImage() {
+  const url = (document.getElementById("manageItemImageUrl").value || "").trim();
+  const itemId = document.getElementById("manageItemSelect").value;
+  const item = state.items.find(i => i.id === itemId);
+  const img = document.getElementById("manageItemPreview");
+  img.src = url || (item ? item.defaultImage : "");
+}
+
+function onPickItemImageFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById("manageItemImageUrl").value = reader.result;
+    previewManageImage();
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetItemImageToDefault() {
+  const itemId = document.getElementById("manageItemSelect").value;
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return;
+  item.image = item.defaultImage;
+  document.getElementById("manageItemImageUrl").value = item.defaultImage;
+  previewManageImage();
+  saveState();
+  renderAll();
+}
+
+function saveItemEdits() {
+  if (!canManagerAction()) {
+    alert("تعديل الأصناف والصور متاح للمدير فقط");
+    return;
+  }
+  const itemId = document.getElementById("manageItemSelect").value;
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return;
+  item.names.ar = (document.getElementById("manageItemNameAr").value || "").trim() || item.names.ar;
+  item.names.en = (document.getElementById("manageItemNameEn").value || "").trim() || item.names.en;
+  item.priceEGP = Number(document.getElementById("manageItemPriceEGP").value || item.priceEGP);
+  item.image = (document.getElementById("manageItemImageUrl").value || "").trim() || item.defaultImage;
+  addAudit("تعديل الصنف: " + item.names.ar);
+  saveState();
+  renderAll();
+  alert("تم حفظ تعديلات الصنف");
+}
+
+function addHistoricalSale() {
+  if (!canManagerAction()) {
+    alert("إضافة المبيعات السابقة متاحة للمدير فقط");
+    return;
+  }
+  const dateStr = document.getElementById("histDate").value;
+  const itemId = document.getElementById("histItemSelect").value;
+  const qty = Math.max(1, Number(document.getElementById("histQty").value || 1));
+  const room = (document.getElementById("histRoom").value || "").trim() || "مبيعات سابقة";
+  const item = state.items.find(i => i.id === itemId);
+  if (!dateStr || !item) return;
+
+  const totalEGP = item.priceEGP * qty;
+  const ord = {
+    id: "HIST-" + Date.now().toString().slice(-6),
+    createdAt: dateStr + "T12:00:00.000Z",
+    dateStr,
+    timeStr: "سابق",
+    room,
+    note: "مبيعات سابقة",
+    payMethod: "cash",
+    status: "paid",
+    totalEGP,
+    items: [{ itemId: item.id, name: item.names.ar, priceEGP: item.priceEGP, qty }]
+  };
+  state.orders.unshift(ord);
+  addAudit(`إضافة مبيعات سابقة بتاريخ ${dateStr} (${item.names.ar} ×${qty})`);
+  saveState();
+  renderAll();
+  alert("تمت إضافة المبيعات السابقة بنجاح");
+}
+
+function saveToneSettings() {
+  state.tonePreset = document.getElementById("tonePresetSelect").value;
+  saveState();
+}
+
+function onPickAudioFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.customAudioData = reader.result;
+    state.tonePreset = "custom";
+    document.getElementById("tonePresetSelect").value = "custom";
+    saveState();
+    playOrderTone();
+  };
+  reader.readAsDataURL(file);
+}
+
+function playOrderTone() {
+  if (state.tonePreset === "custom" && state.customAudioData) {
+    try {
+      const audio = new Audio(state.customAudioData);
+      audio.play().catch(() => {});
+      return;
+    } catch (_) {}
+  }
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = state.tonePreset === "bell" ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(state.tonePreset === "bell" ? 880 : 660, ctx.currentTime);
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+  } catch (_) {}
+}
+
+function saveFxRates() {
+  if (!canManagerAction()) {
+    alert("تعديل أسعار الصرف متاح للمدير فقط");
+    return;
+  }
+  const usd = Number(document.getElementById("fxUsdInput").value || 50);
+  const eur = Number(document.getElementById("fxEurInput").value || 54);
+  if (usd > 0) state.fx.USD = usd;
+  if (eur > 0) state.fx.EUR = eur;
+  addAudit(`تحديث أسعار الصرف: USD=${state.fx.USD}, EUR=${state.fx.EUR}`);
+  saveState();
+  renderAll();
+}
+
+function saveExternalQr() {
+  state.externalQrUrl = (document.getElementById("externalQrUrl").value || "").trim();
+  saveState();
+  alert("تم حفظ رابط الـ QR");
+}
+
+function openExternalQr() {
+  const url = (document.getElementById("externalQrUrl").value || "").trim();
+  if (!url) {
+    alert("أدخل رابط الـ QR أولاً");
+    return;
+  }
+  window.open(url, "_blank");
+}
+
+function exportBackupJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "freshly-premier-backup.json";
+  a.click();
+}
+
+function updateNetBadge() {
+  const online = navigator.onLine;
+  const el = document.getElementById("netBadge");
+  el.textContent = online ? "● متصل (أونلاين + أوفلاين)" : "● وضع أوفلاين (حفظ محلي)";
+  el.style.color = online ? "#15803d" : "#b45309";
+}
+
+function renderTopBadges() {
+  const acc = getCurrentAccount();
+  document.getElementById("activeAccountBadge").textContent = `الحساب: ${acc.name}`;
+  document.getElementById("fxSummaryBadge").textContent = `سعر الصرف: 1$ = ${state.fx.USD} ج.م | 1€ = ${state.fx.EUR} ج.م`;
+}
+
+function renderAll() {
+  renderTopBadges();
+  renderHomeStats();
+  renderDaily();
+  renderMenuAndPos();
+  renderCart();
+  renderOrdersAndAccounting();
+  renderSettings();
+}
+
+window.addEventListener("online", updateNetBadge);
+window.addEventListener("offline", updateNetBadge);
+updateNetBadge();
+renderAll();
+</script>
+</body>
+</html>
