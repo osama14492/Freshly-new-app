@@ -173,7 +173,7 @@ jobs:
           test -x "$ZIPALIGN"
           VERIFY_OUTPUT="$("$APKSIGNER" verify --verbose --print-certs "$APK_PATH" 2>&1)"
           printf '%s\\n' "$VERIFY_OUTPUT"
-          ACTUAL_CERT="$(printf '%s\\n' "$VERIFY_OUTPUT" | sed -n 's/.*Signer #1 certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          ACTUAL_CERT="$(printf '%s\n' "$VERIFY_OUTPUT" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')"
           EXPECTED_CERT="7B040A071BFE46857B2202A91D6E1E631308E2297817DDEF88356927CFCE07FF"
           if [ "$ACTUAL_CERT" != "$EXPECTED_CERT" ]; then
             echo "::error::APK signing certificate does not match the established Freshly release certificate."
