@@ -7,8 +7,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.net.Uri
@@ -130,7 +130,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
             ActivityCompat.requestPermissions(
                 this,
@@ -173,7 +173,7 @@ class MainActivity : AppCompatActivity() {
         fun showOrderNotification(title: String, message: String) {
             runOnUiThread {
                 if (Build.VERSION.SDK_INT >= 33 &&
-                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
                 ) return@runOnUiThread
 
                 val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
@@ -217,9 +217,17 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun syncKnownOrders(jsonIds: String) {
-            getSharedPreferences("freshly_bg_prefs", MODE_PRIVATE)
+            getSharedPreferences("freshly_bg_prefs", Context.MODE_PRIVATE)
                 .edit()
                 .putString("known_ids", jsonIds)
+                .apply()
+        }
+
+        @JavascriptInterface
+        fun setAuthToken(token: String) {
+            getSharedPreferences("freshly_bg_prefs", Context.MODE_PRIVATE)
+                .edit()
+                .putString("firebase_id_token", token)
                 .apply()
         }
     }
