@@ -1983,8 +1983,8 @@ function itemCardHtml(item, showAddBtn) {
   const lineCurrency = document.getElementById("posLineCurrency");
   const currency = FRESHLY_CURRENCIES.includes(lineCurrency && lineCurrency.value) ? lineCurrency.value : (state.curr || "EGP");
   const price = freshlyItemPrice(item, currency);
-  return '<div class="card"><img src="' + item.image + '" alt="' + title + '" loading="lazy" onerror="this.onerror=null;this.src='' + item.defaultImage + ''"><div class="card-body"><div class="card-title">' + title + '</div><div class="card-price">' + freshlyMoney(price, currency) + '</div>' +
-    (showAddBtn ? '<button class="btn" style="width:100%;" onclick="addToCart('' + item.id + '')">+ إضافة</button>' : '') +
+  return '<div class="card"><img src="' + item.image + '" alt="' + title + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + item.defaultImage + '\'"><div class="card-body"><div class="card-title">' + title + '</div><div class="card-price">' + freshlyMoney(price, currency) + '</div>' +
+    (showAddBtn ? '<button class="btn" style="width:100%;" onclick="addToCart(\'' + item.id + '\')">+ إضافة</button>' : '') +
     '</div></div>';
 }
 function renderCart() {
@@ -2079,12 +2079,12 @@ function freshlyOrderLines(order) {
 function freshlyRenderOrderCard(order, pendingMode) {
   const badge = order.status === "paid" ? "مدفوع" : (order.status === "pending" ? "معلق" : "ملغي");
   const managerButtons = canManagerAction()
-    ? '<button class="btn ghost" onclick="openEditOrderModal('' + order.id + '')">تعديل</button><button class="btn bad" onclick="deleteOrder('' + order.id + '')">حذف</button>'
+    ? '<button class="btn ghost" onclick="openEditOrderModal(\'' + order.id + '\')">تعديل</button><button class="btn bad" onclick="deleteOrder(\'' + order.id + '\')">حذف</button>'
     : '';
   const cancelButton = order.status !== "cancelled" && canManagerAction()
-    ? '<button class="btn bad" onclick="cancelOrder('' + order.id + '')">إلغاء</button>' : '';
+    ? '<button class="btn bad" onclick="cancelOrder(\'' + order.id + '\')">إلغاء</button>' : '';
   const settleButton = pendingMode && canCashierOrManagerAction()
-    ? '<button class="btn ok" onclick="settlePendingOrder('' + order.id + '')">✔ تحصيل الآن</button>' : '';
+    ? '<button class="btn ok" onclick="settlePendingOrder(\'' + order.id + '\')">✔ تحصيل الآن</button>' : '';
   const elapsed = pendingMode ? ' (' + elapsedMinutesText(order.createdAt) + ')' : '';
   return '<div class="list-item"><div style="flex:1;min-width:190px;"><b>' + order.id + '</b> [' + badge + '] — غرفة: <b>' + (order.room || '') +
     '</b>' + elapsed + ' — ' + (order.dateStr || '') + ' ' + (order.timeStr || '') +
