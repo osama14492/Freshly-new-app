@@ -4,7 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#087bbd">
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js">
+/* === SYNC FIREBASE ID TOKEN TO ANDROID BACKGROUND SERVICE === */
+async function syncFreshlyAuthTokenToAndroid(user) {
+  try {
+    if (!user || !window.FreshlyNotifications || typeof window.FreshlyNotifications.setAuthToken !== "function") return;
+    const token = await user.getIdToken(true);
+    if (token) window.FreshlyNotifications.setAuthToken(token);
+  } catch (_) {}
+}
+
+const _origInitFreshlyFirebase = initFreshlyFirebase;
+initFreshlyFirebase = function() {
+  const ok = _origInitFreshlyFirebase();
+  if (ok && freshlyFirebaseAuth) {
+    freshlyFirebaseAuth.onAuthStateChanged(u => {
+      if (u) syncFreshlyAuthTokenToAndroid(u);
+      else if (window.FreshlyNotifications && typeof window.FreshlyNotifications.setAuthToken === "function") {
+        window.FreshlyNotifications.setAuthToken("");
+      }
+    });
+  }
+  return ok;
+};
+
+setInterval(() => {
+  if (freshlyFirebaseAuth && freshlyFirebaseAuth.currentUser) {
+    syncFreshlyAuthTokenToAndroid(freshlyFirebaseAuth.currentUser);
+  }
+}, 2400000);
+
+</script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
   <title>FRESHLY · PREMIER BEVERIDGE CO</title>
