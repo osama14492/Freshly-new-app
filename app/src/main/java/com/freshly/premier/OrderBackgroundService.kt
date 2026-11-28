@@ -92,7 +92,7 @@ class OrderBackgroundService : Service() {
     private fun saveKnownIds() {
         try {
             val arr = JSONArray()
-            notifiedIds.takeLast(300).forEach { arr.put(it) }
+            notifiedIds.toList().takeLast(300).forEach { id -> arr.put(id) }
             getSharedPreferences("freshly_bg_prefs", Context.MODE_PRIVATE)
                 .edit()
                 .putString("known_ids", arr.toString())
