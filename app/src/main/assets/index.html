@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#087bbd">
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
   <title>FRESHLY · PREMIER BEVERIDGE CO</title>
   <style>
     :root {
@@ -482,6 +485,19 @@
           <input id="backupImportFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)">
         </div>
       </div>
+    </div>
+    <div class="panel" id="firebaseOrderSyncPanel">
+      <h3 style="margin:0 0 8px;">📡 استقبال طلبات منيو QR على هذا التطبيق</h3>
+      <div style="font-size:12px;color:#475569;line-height:1.7;margin-bottom:8px;">اربط حساب Firebase المصرح له بقراءة طلبات Freshly. تحفظ جلسة الدخول بواسطة Firebase ولا تحفظ كلمة المرور داخل بيانات التطبيق.</div>
+      <div class="row2">
+        <input id="firebaseSyncEmail" type="email" autocomplete="username" placeholder="بريد حساب Firebase">
+        <input id="firebaseSyncPassword" type="password" autocomplete="current-password" placeholder="كلمة مرور حساب Firebase">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn ok" onclick="connectFirebaseOrderSync()">تفعيل استقبال الطلبات</button>
+        <button class="btn ghost" onclick="disconnectFirebaseOrderSync()">تسجيل الخروج من المزامنة</button>
+      </div>
+      <div id="firebaseSyncStatus" style="font-size:12px;font-weight:800;margin-top:8px;">حالة المزامنة: غير متصل</div>
     </div>
   </section>
 </main>
@@ -1000,6 +1016,7 @@ function settlePendingOrder(orderId) {
   if (!ord) return;
   ord.status = "paid";
   ord.settledAt = new Date().toISOString();
+  finishFirebaseMenuOrder(ord, "paid");
   addAudit("تحصيل أوردر معلق " + ord.id + " للغرفة " + ord.room);
   saveState();
   renderAll();
@@ -1013,6 +1030,7 @@ function cancelOrder(orderId) {
   const ord = state.orders.find(o => o.id === orderId);
   if (!ord) return;
   ord.status = "cancelled";
+  finishFirebaseMenuOrder(ord, "cancelled");
   addAudit("إلغاء الطلب " + ord.id);
   saveState();
   renderAll();
@@ -1484,6 +1502,39 @@ function importBackupJson(event) {
   reader.readAsText(file);
 }
 
+const FRESHLY_FIREBASE_ORDER_SYNC_V1 = true;
+const FRESHLY_FIREBASE_CONFIG = { apiKey:"AIzaSyBMH6XnDvVzd_bRYdjq3AKWMq0IqP7F8WU", authDomain:"freshly-pos.firebaseapp.com", projectId:"freshly-pos", storageBucket:"freshly-pos.firebasestorage.app", messagingSenderId:"92150322225", appId:"1:92150322225:web:ced60779ef510197863110", databaseURL:"https://freshly-pos-default-rtdb.firebaseio.com" };
+let freshlyFirebaseAuth = null, freshlyFirebaseDb = null, freshlyPendingOrdersRef = null, freshlyFirebaseListenerStarted = false;
+function setFirebaseSyncStatus(message, good=false) { const el=document.getElementById("firebaseSyncStatus"); if(!el)return; el.textContent="حالة المزامنة: "+message; el.style.color=good?"#15803d":"#b45309"; }
+function initFreshlyFirebase() {
+  if(!window.firebase){setFirebaseSyncStatus("مكتبات الاتصال غير متاحة؛ التطبيق المحلي ما زال يعمل.");return false;}
+  try { if(!firebase.apps.length)firebase.initializeApp(FRESHLY_FIREBASE_CONFIG); freshlyFirebaseAuth=firebase.auth(); freshlyFirebaseDb=firebase.database();
+    freshlyFirebaseAuth.onAuthStateChanged(user=>{if(user)startFreshlyPendingOrderListener();else{stopFreshlyPendingOrderListener();setFirebaseSyncStatus("لم يتم تسجيل الدخول إلى حساب استقبال الطلبات.");}},error=>setFirebaseSyncStatus("تعذر التحقق من الحساب: "+error.message)); return true;
+  } catch(error){setFirebaseSyncStatus("فشل تهيئة Firebase: "+error.message);return false;}
+}
+async function connectFirebaseOrderSync(){
+  if(!initFreshlyFirebase())return; const email=(document.getElementById("firebaseSyncEmail").value||"").trim(); const password=document.getElementById("firebaseSyncPassword").value||"";
+  if(!email||!password){setFirebaseSyncStatus("أدخل بريد وكلمة مرور حساب Firebase المصرح لهما.");return;}
+  setFirebaseSyncStatus("جارٍ التحقق من الحساب..."); try{await freshlyFirebaseAuth.signInWithEmailAndPassword(email,password);document.getElementById("firebaseSyncPassword").value="";setFirebaseSyncStatus("تم تسجيل الدخول؛ جارٍ ربط شاشة الطلبات.",true);}catch(error){setFirebaseSyncStatus("تعذر تسجيل الدخول: "+error.message);}
+}
+async function disconnectFirebaseOrderSync(){try{stopFreshlyPendingOrderListener();if(freshlyFirebaseAuth)await freshlyFirebaseAuth.signOut();setFirebaseSyncStatus("تم تسجيل الخروج من المزامنة.");}catch(error){setFirebaseSyncStatus("تعذر تسجيل الخروج: "+error.message);}}
+function stopFreshlyPendingOrderListener(){if(freshlyPendingOrdersRef)freshlyPendingOrdersRef.off("child_added");freshlyPendingOrdersRef=null;freshlyFirebaseListenerStarted=false;}
+function importFreshlyMenuOrder(snapshot){
+  const remote=snapshot.val(); if(!remote||String(remote.status||"pending")==="delivered")return; const id=String(remote.id||snapshot.key); if(state.orders.some(order=>String(order.id)===id))return;
+  const rawItems=Array.isArray(remote.cart)?remote.cart:Object.values(remote.cart||{});
+  const items=rawItems.map(item=>{const price=Number(item.priceEGP!==undefined?item.priceEGP:(item.price||0));return{id:String(item.id||item.itemId||""),itemId:String(item.itemId||item.id||""),name:String(item.name||"صنف من المنيو"),qty:Math.max(1,Number(item.qty||1)),priceEGP:price,size:item.size||"كبير",sugar:item.sugar||"عادي",ice:item.ice||"وسط",note:item.note||""};});
+  const totalEGP=Number(remote.total!==undefined?remote.total:(remote.totalEGP!==undefined?remote.totalEGP:items.reduce((sum,item)=>sum+item.priceEGP*item.qty,0))); const createdAt=remote.createdAt||new Date().toISOString();
+  const order={id:id,createdAt:createdAt,dateStr:remote.date||createdAt.slice(0,10),timeStr:remote.time||new Date(createdAt).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}),room:String(remote.customer||remote.customerName||"طلب من منيو QR"),note:[remote.note||"",remote.customerPhone?"هاتف: "+remote.customerPhone:""].filter(Boolean).join(" · "),payMethod:remote.payMethod||"cash",status:"pending",totalEGP:totalEGP,items:items,source:"freshly-public-menu"};
+  state.orders.unshift(order); addAudit("استقبال طلب من منيو QR "+id); saveState(); renderAll(); setFirebaseSyncStatus("متصل — تم استقبال الطلب "+id,true); try{if(typeof playOrderTone==="function")playOrderTone();}catch(_){}
+}
+function startFreshlyPendingOrderListener(){
+  if(!freshlyFirebaseDb||!freshlyFirebaseAuth||!freshlyFirebaseAuth.currentUser||freshlyFirebaseListenerStarted)return; freshlyFirebaseListenerStarted=true; freshlyPendingOrdersRef=freshlyFirebaseDb.ref("pendingOrders");
+  freshlyPendingOrdersRef.on("child_added",importFreshlyMenuOrder,error=>{freshlyFirebaseListenerStarted=false;setFirebaseSyncStatus("رفضت قاعدة البيانات القراءة: "+error.message+" — راجع صلاحية حساب Firebase.");}); setFirebaseSyncStatus("متصل — في انتظار طلبات المنيو.",true);
+}
+function finishFirebaseMenuOrder(order,finalStatus){
+  if(!String(order.id||"").startsWith("WEB-")||!freshlyFirebaseDb||!freshlyFirebaseAuth||!freshlyFirebaseAuth.currentUser)return; const id=String(order.id),now=new Date().toISOString(),trackingStatus=finalStatus==="paid"?"delivered":"cancelled";
+  freshlyFirebaseDb.ref("orderTracking/"+id).update({status:trackingStatus,updatedAt:now}).catch(error=>console.error("Order tracking update failed:",error)); freshlyFirebaseDb.ref("pendingOrders/"+id).remove().catch(error=>console.error("Pending menu order cleanup failed:",error));
+}
 function updateNetBadge() {
   const online = navigator.onLine;
   const el = document.getElementById("netBadge");
@@ -1511,6 +1562,7 @@ window.addEventListener("online", updateNetBadge);
 window.addEventListener("offline", updateNetBadge);
 updateNetBadge();
 renderAll();
+initFreshlyFirebase();
 </script>
 </body>
 </html>
