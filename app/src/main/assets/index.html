@@ -1830,7 +1830,7 @@ function renderCart() {
   const cartSummary = document.getElementById("freshlyCartSummary");
   if (cartSummary) {
     const count = cart.reduce((sum, line) => sum + Number(line.qty || 0), 0);
-    cartSummary.textContent = count + " قطعة · " + (parts.join(" | ") || "0") + " · اضغط للعرض";
+    cartSummary.textContent = count + " قطعة · " + FRESHLY_CURRENCIES.filter(c => totals.total[c] !== 0).map(c => freshlyMoney(totals.total[c], c)).join(" + ") + " · اضغط للعرض";
   }
 }
 function changeCartQty(idx, delta) {
