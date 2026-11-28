@@ -1046,7 +1046,7 @@ function settlePendingOrder(orderId) {
   if (!ord) return;
   ord.status = "paid";
   ord.settledAt = new Date().toISOString();
-  finishFirebaseMenuOrder(ord, "paid");
+  if (typeof finishFirebaseMenuOrder === "function") finishFirebaseMenuOrder(ord, "paid");
   addAudit("تحصيل أوردر معلق " + ord.id + " للغرفة " + ord.room);
   saveState();
   renderAll();
@@ -1060,7 +1060,7 @@ function cancelOrder(orderId) {
   const ord = state.orders.find(o => o.id === orderId);
   if (!ord) return;
   ord.status = "cancelled";
-  finishFirebaseMenuOrder(ord, "cancelled");
+  if (typeof finishFirebaseMenuOrder === "function") finishFirebaseMenuOrder(ord, "cancelled");
   addAudit("إلغاء الطلب " + ord.id);
   saveState();
   renderAll();
@@ -1547,6 +1547,22 @@ function importBackupJson(event) {
   reader.readAsText(file);
 }
 
+function openFreshlyNotificationSettings(){
+  if(window.FreshlyNotifications && typeof window.FreshlyNotifications.openNotificationSettings==="function"){
+    window.FreshlyNotifications.openNotificationSettings();
+  } else {
+    alert("افتح إعدادات الهاتف ثم التطبيقات ثم FRESHLY PREMIER ثم الإشعارات وفعّل السماح.");
+  }
+}
+function testFreshlyNotification(){
+  if(window.FreshlyNotifications && typeof window.FreshlyNotifications.showOrderNotification==="function"){
+    window.FreshlyNotifications.showOrderNotification("Freshly — اختبار إشعار","الإشعارات تعمل على هذا الهاتف.");
+    alert("تم إرسال إشعار تجريبي. إذا لم يظهر، راجع السماح بالإشعارات من إعدادات الهاتف.");
+  } else {
+    alert("ميزة الإشعارات غير متاحة في هذه النسخة.");
+  }
+}
+
 const FRESHLY_FIREBASE_ORDER_SYNC_V1 = true;
 const FRESHLY_FIREBASE_CONFIG = {
   apiKey: "AIzaSyBMH6XnDvVzd_bRYdjq3AKWMq0IqP7F8WU",
@@ -1563,11 +1579,18 @@ let freshlyFirebaseDb = null;
 let freshlyPendingOrdersRef = null;
 let freshlyFirebaseListenerStarted = false;
 let freshlyFirebaseSdkLoading = false;
-let freshlySyncInFlight = false;
+let freshlyAuthListenerAttached = false;
+
+function setFirebaseSyncStatus(message, good = false) {
+  const el = document.getElementById("firebaseSyncStatus");
+  if (!el) return;
+  el.textContent = "حالة المزامنة: " + message;
+  el.style.color = good ? "#15803d" : "#b45309";
+}
 
 function loadFreshlyFirebaseScript(src) {
   return new Promise((resolve, reject) => {
-    const existing = document.querySelector('script[src="' + src + '"]');
+    const existing = document.querySelector(`script[src="${src}"]`);
     if (existing) {
       if (existing.dataset.loaded === "1") {
         resolve();
@@ -1597,32 +1620,19 @@ async function ensureFreshlyFirebaseSdk() {
   }
   freshlyFirebaseSdkLoading = true;
   try {
-    if (!window.firebase) {
-      await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js");
-    }
-    if (!window.firebase || typeof window.firebase.auth !== "function") {
-      await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js");
-    }
-    if (!window.firebase || typeof window.firebase.database !== "function") {
-      await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js");
-    }
+    await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js");
+    await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js");
+    await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js");
     initFreshlyFirebase();
   } catch (error) {
-    setFirebaseSyncStatus("تعذر تحميل الاتصال؛ سيُعاد المحاولة عند عودة الإنترنت.");
+    setFirebaseSyncStatus("تعذر تحميل مكتبات الاتصال؛ سيُعاد المحاولة عند عودة الإنترنت.");
   } finally {
     freshlyFirebaseSdkLoading = false;
   }
 }
 
-function setFirebaseSyncStatus(message, good = false) {
-  const el = document.getElementById("firebaseSyncStatus");
-  if (!el) return;
-  el.textContent = "حالة المزامنة: " + message;
-  el.style.color = good ? "#15803d" : "#b45309";
-}
-
 function initFreshlyFirebase() {
-  if (!window.firebase) {
+  if (!window.firebase || typeof window.firebase.auth !== "function" || typeof window.firebase.database !== "function") {
     setFirebaseSyncStatus("مكتبات الاتصال غير متاحة؛ التطبيق المحلي ما زال يعمل.");
     return false;
   }
@@ -1632,22 +1642,23 @@ function initFreshlyFirebase() {
     }
     freshlyFirebaseAuth = firebase.auth();
     freshlyFirebaseDb = firebase.database();
-    if (!freshlyFirebaseAuth._freshlyAuthHookAttached) {
-      freshlyFirebaseAuth._freshlyAuthHookAttached = true;
-      freshlyFirebaseAuth.onAuthStateChanged(user => {
-        if (user) {
-          startFreshlyPendingOrderListener();
-          syncPendingOrdersOnce();
-        } else {
+
+    if (!freshlyAuthListenerAttached) {
+      freshlyAuthListenerAttached = true;
+      freshlyFirebaseAuth.onAuthStateChanged(
+        user => {
+          if (user) {
+            startFreshlyPendingOrderListener();
+          } else {
+            stopFreshlyPendingOrderListener();
+            setFirebaseSyncStatus("لم يتم تسجيل الدخول إلى حساب استقبال الطلبات.");
+          }
+        },
+        error => {
           stopFreshlyPendingOrderListener();
-          setFirebaseSyncStatus("لم يتم تسجيل الدخول إلى حساب استقبال الطلبات.");
+          setFirebaseSyncStatus("تعذر التحقق من الحساب: " + error.message);
         }
-      }, error => {
-        setFirebaseSyncStatus("تعذر التحقق من الحساب: " + error.message);
-      });
-    } else if (freshlyFirebaseAuth.currentUser) {
-      startFreshlyPendingOrderListener();
-      syncPendingOrdersOnce();
+      );
     }
     return true;
   } catch (error) {
@@ -1657,31 +1668,39 @@ function initFreshlyFirebase() {
 }
 
 async function connectFirebaseOrderSync() {
+  if (!navigator.onLine) {
+    setFirebaseSyncStatus("لا يوجد اتصال بالإنترنت حالياً.");
+    return;
+  }
   if (!initFreshlyFirebase()) return;
+
   const emailEl = document.getElementById("firebaseSyncEmail");
-  const passEl = document.getElementById("firebaseSyncPassword");
-  const email = ((emailEl && emailEl.value) || "").trim();
-  const password = (passEl && passEl.value) || "";
+  const passwordEl = document.getElementById("firebaseSyncPassword");
+  const email = (emailEl && emailEl.value ? emailEl.value : "").trim();
+  const password = passwordEl && passwordEl.value ? passwordEl.value : "";
+
   if (!email || !password) {
     setFirebaseSyncStatus("أدخل بريد وكلمة مرور حساب Firebase المصرح لهما.");
     return;
   }
+
   setFirebaseSyncStatus("جارٍ التحقق من الحساب...");
   try {
     await freshlyFirebaseAuth.signInWithEmailAndPassword(email, password);
-    if (passEl) passEl.value = "";
+    if (passwordEl) passwordEl.value = "";
     setFirebaseSyncStatus("تم تسجيل الدخول؛ جارٍ ربط شاشة الطلبات.", true);
-    startFreshlyPendingOrderListener();
-    await syncPendingOrdersOnce();
   } catch (error) {
-    setFirebaseSyncStatus("تعذر تسجيل الدخول: " + error.message);
+    const code = error && error.code ? ` (${error.code})` : "";
+    setFirebaseSyncStatus("تعذر تسجيل الدخول" + code + ": " + error.message);
   }
 }
 
 async function disconnectFirebaseOrderSync() {
   try {
     stopFreshlyPendingOrderListener();
-    if (freshlyFirebaseAuth) await freshlyFirebaseAuth.signOut();
+    if (freshlyFirebaseAuth) {
+      await freshlyFirebaseAuth.signOut();
+    }
     setFirebaseSyncStatus("تم تسجيل الخروج من المزامنة.");
   } catch (error) {
     setFirebaseSyncStatus("تعذر تسجيل الخروج: " + error.message);
@@ -1690,56 +1709,36 @@ async function disconnectFirebaseOrderSync() {
 
 function stopFreshlyPendingOrderListener() {
   if (freshlyPendingOrdersRef) {
-    freshlyPendingOrdersRef.off("child_added");
-    freshlyPendingOrdersRef = null;
+    freshlyPendingOrdersRef.off();
   }
+  freshlyPendingOrdersRef = null;
   freshlyFirebaseListenerStarted = false;
 }
 
-function openFreshlyNotificationSettings() {
-  if (window.FreshlyNotifications && typeof window.FreshlyNotifications.openNotificationSettings === "function") {
-    window.FreshlyNotifications.openNotificationSettings();
-  } else {
-    alert("افتح إعدادات الهاتف ثم التطبيقات ثم FRESHLY PREMIER ثم الإشعارات وفعّل السماح.");
+function importFreshlyMenuOrder(snapshot) {
+  const remote = snapshot.val();
+  if (!remote || remote.source !== "freshly-public-menu" || String(remote.status || "pending") === "delivered") {
+    return;
   }
-}
-
-function testFreshlyNotification() {
-  if (window.FreshlyNotifications && typeof window.FreshlyNotifications.showOrderNotification === "function") {
-    window.FreshlyNotifications.showOrderNotification("Freshly — اختبار إشعار", "الإشعارات تعمل على هذا الهاتف.");
-    alert("تم إرسال إشعار تجريبي. إذا لم يظهر، راجع السماح بالإشعارات من إعدادات الهاتف.");
-  } else {
-    alert("ميزة الإشعارات غير متاحة في هذه النسخة.");
-  }
-}
-
-function importFreshlyMenuOrder(snapshot, options = {}) {
-  const silent = Boolean(options.silent);
-  const remote = snapshot && typeof snapshot.val === "function" ? snapshot.val() : snapshot;
-  if (!remote || remote.source !== "freshly-public-menu") return false;
-  const statusVal = String(remote.status || "pending").toLowerCase();
-  if (statusVal === "delivered" || statusVal === "cancelled" || statusVal === "paid") return false;
-
-  const id = String(remote.id || (snapshot && snapshot.key) || "").trim();
-  if (!id) return false;
-  if (Array.isArray(state.orders) && state.orders.some(order => String(order.id) === id)) {
-    return false;
+  const id = String(remote.id || snapshot.key);
+  if (!id || state.orders.some(order => String(order.id) === id)) {
+    return;
   }
 
-  const rawItems = Array.isArray(remote.cart)
-    ? remote.cart
-    : (remote.items && Array.isArray(remote.items)
-        ? remote.items
-        : Object.values(remote.cart || remote.items || {}));
-
+  const rawItems = Array.isArray(remote.cart) ? remote.cart : Object.values(remote.cart || {});
   const items = rawItems.map(item => {
-    const price = Number(item.priceEGP !== undefined ? item.priceEGP : (item.price || 0));
+    const qty = Math.max(1, Number(item.qty || 1));
+    const unitPrice = Number(item.unitPrice !== undefined ? item.unitPrice : (item.priceEGP !== undefined ? item.priceEGP : (item.price || 0)));
+    const currency = ["EGP", "USD", "EUR"].includes(item.currency) ? item.currency : "EGP";
+    const priceEGP = item.priceEGP !== undefined ? Number(item.priceEGP) : (typeof freshlyToEGP === "function" ? freshlyToEGP(unitPrice, currency) : unitPrice);
     return {
       id: String(item.id || item.itemId || ""),
       itemId: String(item.itemId || item.id || ""),
       name: String(item.name || "صنف من المنيو"),
-      qty: Math.max(1, Number(item.qty || 1)),
-      priceEGP: isNaN(price) ? 0 : price,
+      qty,
+      currency,
+      unitPrice,
+      priceEGP,
       size: item.size || "كبير",
       sugar: item.sugar || "عادي",
       ice: item.ice || "وسط",
@@ -1747,93 +1746,83 @@ function importFreshlyMenuOrder(snapshot, options = {}) {
     };
   });
 
-  const computedSum = items.reduce((sum, item) => sum + item.priceEGP * item.qty, 0);
-  const rawTotal = remote.total !== undefined ? remote.total : (remote.totalEGP !== undefined ? remote.totalEGP : computedSum);
-  const totalEGP = isNaN(Number(rawTotal)) ? computedSum : Number(rawTotal);
+  const totalEGP = Number(
+    remote.totalEGP !== undefined
+      ? remote.totalEGP
+      : (remote.total !== undefined
+        ? remote.total
+        : items.reduce((sum, item) => sum + Number(item.priceEGP || 0) * Number(item.qty || 1), 0))
+  );
   const createdAt = remote.createdAt || new Date().toISOString();
 
   const order = {
-    id: id,
-    createdAt: createdAt,
-    dateStr: remote.date || String(createdAt).slice(0, 10),
+    id,
+    createdAt,
+    dateStr: remote.date || createdAt.slice(0, 10),
     timeStr: remote.time || new Date(createdAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
     room: String(remote.customer || remote.customerName || "طلب من منيو QR"),
     note: [remote.note || "", remote.customerPhone ? "هاتف: " + remote.customerPhone : ""].filter(Boolean).join(" · "),
     payMethod: remote.payMethod || "cash",
     status: "pending",
-    totalEGP: totalEGP,
-    items: items,
+    totalEGP,
+    totalByCurrency: { EGP: totalEGP, USD: 0, EUR: 0 },
+    items,
     source: "freshly-public-menu"
   };
 
-  if (!Array.isArray(state.orders)) state.orders = [];
   state.orders.unshift(order);
-  if (typeof addAudit === "function") addAudit("استقبال طلب من منيو QR " + id);
-  if (typeof saveState === "function") saveState();
-  if (typeof renderAll === "function") renderAll();
+  addAudit("استقبال طلب من منيو QR " + id);
+  saveState();
+  renderAll();
   setFirebaseSyncStatus("متصل — تم استقبال الطلب " + id, true);
 
-  if (!silent) {
-    try {
-      if (window.FreshlyNotifications && typeof window.FreshlyNotifications.showOrderNotification === "function") {
-        window.FreshlyNotifications.showOrderNotification("طلب جديد من Freshly", "وصل طلب جديد: " + id + " — " + (typeof formatMoneyFromEGP === "function" ? formatMoneyFromEGP(totalEGP) : totalEGP + " EGP"));
-      }
-    } catch (_) {}
-    try {
-      if (typeof playOrderTone === "function") playOrderTone();
-    } catch (_) {}
-  }
-  return true;
-}
-
-async function syncPendingOrdersOnce() {
-  if (!freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) return;
-  if (freshlySyncInFlight) return;
-  freshlySyncInFlight = true;
   try {
-    const snap = await freshlyFirebaseDb.ref("pendingOrders").once("value");
-    let importedCount = 0;
-    if (snap && snap.exists()) {
-      snap.forEach(childSnap => {
-        if (importFreshlyMenuOrder(childSnap, { silent: false })) {
-          importedCount++;
-        }
-      });
+    if (window.FreshlyNotifications && typeof window.FreshlyNotifications.showOrderNotification === "function") {
+      window.FreshlyNotifications.showOrderNotification(
+        "طلب جديد من Freshly",
+        "وصل طلب جديد: " + id + " — " + formatMoneyFromEGP(totalEGP)
+      );
     }
-    if (importedCount > 0) {
-      setFirebaseSyncStatus("متصل — تمت مزامنة " + importedCount + " طلب جديد", true);
-    } else {
-      setFirebaseSyncStatus("متصل — في انتظار طلبات المنيو.", true);
-    }
-  } catch (error) {
-    setFirebaseSyncStatus("تعذر مزامنة الطلبات المعلقة: " + error.message);
-  } finally {
-    freshlySyncInFlight = false;
-  }
+  } catch (_) {}
+
+  try {
+    if (typeof playOrderTone === "function") playOrderTone();
+  } catch (_) {}
 }
 
 function startFreshlyPendingOrderListener() {
   if (!freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) return;
   if (freshlyFirebaseListenerStarted && freshlyPendingOrdersRef) return;
+
   stopFreshlyPendingOrderListener();
   freshlyFirebaseListenerStarted = true;
   freshlyPendingOrdersRef = freshlyFirebaseDb.ref("pendingOrders");
-  freshlyPendingOrdersRef.on("child_added", snap => {
-    importFreshlyMenuOrder(snap, { silent: false });
-  }, error => {
-    freshlyFirebaseListenerStarted = false;
-    setFirebaseSyncStatus("رفضت قاعدة البيانات القراءة: " + error.message + " — راجع صلاحية حساب Firebase.");
-  });
-  setFirebaseSyncStatus("متصل — في انتظار طلبات المنيو.", true);
+
+  freshlyPendingOrdersRef.on(
+    "child_added",
+    importFreshlyMenuOrder,
+    error => {
+      stopFreshlyPendingOrderListener();
+      setFirebaseSyncStatus("رفضت قاعدة البيانات القراءة: " + error.message + " — راجع قواعد Realtime Database وحساب Firebase.");
+    }
+  );
+
+  setFirebaseSyncStatus("متصل (" + freshlyFirebaseAuth.currentUser.email + ") — في انتظار طلبات المنيو.", true);
 }
 
 async function finishFirebaseMenuOrder(order, finalStatus) {
-  if (!order || !String(order.id || "").startsWith("WEB-") || !freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) return;
+  if (!String(order.id || "").startsWith("WEB-") || !freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) {
+    return;
+  }
   const id = String(order.id);
   const now = new Date().toISOString();
   const trackingStatus = finalStatus === "paid" ? "delivered" : "cancelled";
   try {
-    await freshlyFirebaseDb.ref("orderTracking/" + id).update({ status: trackingStatus, updatedAt: now });
+    await freshlyFirebaseDb.ref("orderTracking/" + id).update({
+      status: trackingStatus,
+      updatedAt: now,
+      updatedBy: freshlyFirebaseAuth.currentUser.email || ""
+    });
     await freshlyFirebaseDb.ref("pendingOrders/" + id).remove();
     setFirebaseSyncStatus("تم تحديث حالة طلب المنيو " + id, true);
   } catch (error) {
@@ -1842,24 +1831,6 @@ async function finishFirebaseMenuOrder(order, finalStatus) {
   }
 }
 
-if (!window._freshlySyncHooksAttached) {
-  window._freshlySyncHooksAttached = true;
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && navigator.onLine) {
-      ensureFreshlyFirebaseSdk();
-      if (freshlyFirebaseAuth && freshlyFirebaseAuth.currentUser) {
-        startFreshlyPendingOrderListener();
-        syncPendingOrdersOnce();
-      }
-    }
-  });
-  window.addEventListener("focus", () => {
-    if (navigator.onLine && freshlyFirebaseAuth && freshlyFirebaseAuth.currentUser) {
-      startFreshlyPendingOrderListener();
-      syncPendingOrdersOnce();
-    }
-  });
-}
 function updateNetBadge() {
   const online = navigator.onLine;
   const el = document.getElementById("netBadge");
@@ -1883,10 +1854,13 @@ function renderAll() {
   renderSettings();
 }
 
-window.addEventListener("online", () => { updateNetBadge(); ensureFreshlyFirebaseSdk(); });
+window.addEventListener("online", () => {
+  updateNetBadge();
+  if (typeof ensureFreshlyFirebaseSdk === "function") ensureFreshlyFirebaseSdk();
+});
 window.addEventListener("offline", updateNetBadge);
 updateNetBadge();
-ensureFreshlyFirebaseSdk();
+if (typeof ensureFreshlyFirebaseSdk === "function") ensureFreshlyFirebaseSdk();
 
 
 
@@ -2009,8 +1983,8 @@ function itemCardHtml(item, showAddBtn) {
   const lineCurrency = document.getElementById("posLineCurrency");
   const currency = FRESHLY_CURRENCIES.includes(lineCurrency && lineCurrency.value) ? lineCurrency.value : (state.curr || "EGP");
   const price = freshlyItemPrice(item, currency);
-  return '<div class="card"><img src="' + item.image + '" alt="' + title + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + item.defaultImage + '\'"><div class="card-body"><div class="card-title">' + title + '</div><div class="card-price">' + freshlyMoney(price, currency) + '</div>' +
-    (showAddBtn ? '<button class="btn" style="width:100%;" onclick="addToCart(\'' + item.id + '\')">+ إضافة</button>' : '') +
+  return '<div class="card"><img src="' + item.image + '" alt="' + title + '" loading="lazy" onerror="this.onerror=null;this.src='' + item.defaultImage + ''"><div class="card-body"><div class="card-title">' + title + '</div><div class="card-price">' + freshlyMoney(price, currency) + '</div>' +
+    (showAddBtn ? '<button class="btn" style="width:100%;" onclick="addToCart('' + item.id + '')">+ إضافة</button>' : '') +
     '</div></div>';
 }
 function renderCart() {
@@ -2105,12 +2079,12 @@ function freshlyOrderLines(order) {
 function freshlyRenderOrderCard(order, pendingMode) {
   const badge = order.status === "paid" ? "مدفوع" : (order.status === "pending" ? "معلق" : "ملغي");
   const managerButtons = canManagerAction()
-    ? '<button class="btn ghost" onclick="openEditOrderModal(\'' + order.id + '\')">تعديل</button><button class="btn bad" onclick="deleteOrder(\'' + order.id + '\')">حذف</button>'
+    ? '<button class="btn ghost" onclick="openEditOrderModal('' + order.id + '')">تعديل</button><button class="btn bad" onclick="deleteOrder('' + order.id + '')">حذف</button>'
     : '';
   const cancelButton = order.status !== "cancelled" && canManagerAction()
-    ? '<button class="btn bad" onclick="cancelOrder(\'' + order.id + '\')">إلغاء</button>' : '';
+    ? '<button class="btn bad" onclick="cancelOrder('' + order.id + '')">إلغاء</button>' : '';
   const settleButton = pendingMode && canCashierOrManagerAction()
-    ? '<button class="btn ok" onclick="settlePendingOrder(\'' + order.id + '\')">✔ تحصيل الآن</button>' : '';
+    ? '<button class="btn ok" onclick="settlePendingOrder('' + order.id + '')">✔ تحصيل الآن</button>' : '';
   const elapsed = pendingMode ? ' (' + elapsedMinutesText(order.createdAt) + ')' : '';
   return '<div class="list-item"><div style="flex:1;min-width:190px;"><b>' + order.id + '</b> [' + badge + '] — غرفة: <b>' + (order.room || '') +
     '</b>' + elapsed + ' — ' + (order.dateStr || '') + ' ' + (order.timeStr || '') +
@@ -2136,7 +2110,7 @@ function deleteOrder(orderId) {
   const order = state.orders.find(o => o.id === orderId);
   if (!order) return;
   if (!confirm("هل تريد حذف الفاتورة " + order.id + " نهائيًا من سجل المبيعات والتقارير؟")) return;
-  if (String(order.id).startsWith("WEB-")) finishFirebaseMenuOrder(order, "cancelled");
+  if (String(order.id).startsWith("WEB-") && typeof finishFirebaseMenuOrder === "function") finishFirebaseMenuOrder(order, "cancelled");
   state.orders = state.orders.filter(o => o.id !== orderId);
   addAudit("حذف الفاتورة " + orderId);
   saveState();
@@ -2301,6 +2275,7 @@ function installFreshlyMultiCurrencyUI() {
     '</div><div style="font-size:11px;color:#475569;">الخصم والضريبة أرقام نقدية وليسا نسبًا مئوية.</div></div>');
   const adjustmentBox = document.getElementById("cartAdjustmentsBox");
   if (adjustmentBox && filters) filters.insertAdjacentElement("beforebegin", adjustmentBox);
+  // Compact cart dock above products: details expand on demand.
   const cartItems = document.getElementById("cartItemsBox");
   const cartTotal = document.getElementById("cartTotalText");
   const cartActions = cartTotal && cartTotal.nextElementSibling;
