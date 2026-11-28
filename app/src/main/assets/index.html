@@ -1661,9 +1661,7 @@ window.addEventListener("online", () => { updateNetBadge(); ensureFreshlyFirebas
 window.addEventListener("offline", updateNetBadge);
 updateNetBadge();
 ensureFreshlyFirebaseSdk();
-</script>
-</body>
-</html>
+
 
 
 /* FRESHLY MULTI-CURRENCY INVOICE V2 — additive migration; legacy EGP records remain valid. */
@@ -2103,3 +2101,6 @@ installFreshlyMultiCurrencyUI();
 const freshlyOriginalSetCurr = setCurr;
 setCurr = function(c) { freshlyOriginalSetCurr(c); const el = document.getElementById("posLineCurrency"); if (el) el.value = c; renderMenuAndPos(); };
 renderAll();
+</script>
+</body>
+</html>
