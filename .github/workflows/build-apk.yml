@@ -165,3 +165,5 @@ jobs:
           path: "**/build/outputs/apk/**/*.apk"
           if-no-files-found: error
           retention-days: 14
+
+# Rebuild after stable signing secrets were added.
