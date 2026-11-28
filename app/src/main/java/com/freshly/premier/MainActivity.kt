@@ -9,8 +9,7 @@ import android.app.PendingIntent
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.RingtoneManager
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -108,11 +107,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun createOrderNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            val audioAttrs = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
+            val nm = getSystemService(NotificationManager::class.java) ?: return
             val channel = NotificationChannel(
                 orderChannelId,
                 "طلبات Freshly الفورية",
@@ -120,17 +115,15 @@ class MainActivity : AppCompatActivity() {
             ).apply {
                 description = "تنبيهات وصول طلبات العملاء من منيو QR"
                 enableVibration(true)
-                vibrationPattern = longArrayOf(0, 400, 200, 400)
                 setShowBadge(true)
-                setSound(soundUri, audioAttrs)
             }
-            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            nm.createNotificationChannel(channel)
         }
     }
 
     private fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             ActivityCompat.requestPermissions(
                 this,
@@ -173,7 +166,7 @@ class MainActivity : AppCompatActivity() {
         fun showOrderNotification(title: String, message: String) {
             runOnUiThread {
                 if (Build.VERSION.SDK_INT >= 33 &&
-                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
                 ) return@runOnUiThread
 
                 val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
@@ -183,12 +176,13 @@ class MainActivity : AppCompatActivity() {
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
                 }
+                @Suppress("DEPRECATION")
                 val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     Notification.Builder(this@MainActivity, orderChannelId)
                 } else {
-                    @Suppress("DEPRECATION")
                     Notification.Builder(this@MainActivity)
                 }
+                @Suppress("DEPRECATION")
                 builder.setSmallIcon(android.R.drawable.ic_dialog_info)
                     .setContentTitle(title)
                     .setContentText(message)
@@ -196,8 +190,8 @@ class MainActivity : AppCompatActivity() {
                     .setAutoCancel(true)
                     .setPriority(Notification.PRIORITY_HIGH)
                 if (pendingIntent != null) builder.setContentIntent(pendingIntent)
-                getSystemService(NotificationManager::class.java)
-                    .notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), builder.build())
+                val nm = getSystemService(NotificationManager::class.java)
+                nm?.notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), builder.build())
             }
         }
 
@@ -287,10 +281,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (::webView.isInitialized && webView.canGoBack()) {
             webView.goBack()
         } else {
+            @Suppress("DEPRECATION")
             super.onBackPressed()
         }
     }
