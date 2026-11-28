@@ -1985,14 +1985,14 @@ function saveItemEdits() {
   item.priceEGP = egp;
   item.prices = item.prices || {};
   item.prices.EGP = egp;
-  ["USD","EUR"].forEach(c => {
+  for (const c of ["USD","EUR"]) {
     const el = document.getElementById("manageItemPrice" + c);
     if (el && el.value.trim() !== "") {
       const value = Number(el.value);
       if (!Number.isFinite(value) || value < 0) { alert("سعر " + c + " غير صحيح"); return; }
       item.prices[c] = value;
     }
-  });
+  }
   item.image = (document.getElementById("manageItemImageUrl").value || "").trim() || item.defaultImage;
   addAudit("تعديل الصنف وأسعاره: " + item.names.ar);
   saveState();
@@ -2058,7 +2058,7 @@ function installFreshlyMultiCurrencyUI() {
   if (header && filters) invoice.querySelector(".panel").insertBefore(header, filters);
   if (filters) filters.insertAdjacentHTML("beforebegin",
     '<div class="panel" style="padding:10px;margin:8px 0;background:#f2faff;"><b>عملة وسعر الصنف التالي</b><div class="row2" style="margin-top:8px;">' +
-    '<div><label>العملة</label><select id="posLineCurrency" onchange="state.curr=this.value;saveState();"><option value="EGP">جنيه مصري EGP</option><option value="USD">دولار USD</option><option value="EUR">يورو EUR</option></select></div>' +
+    '<div><label>العملة</label><select id="posLineCurrency" onchange=""><option value="EGP">جنيه مصري EGP</option><option value="USD">دولار USD</option><option value="EUR">يورو EUR</option></select></div>' +
     '<div><label>سعر يدوي للصنف (اختياري)</label><input id="posLinePrice" type="number" min="0" step="any" placeholder="اتركه فارغًا لاستخدام سعر الصنف"></div></div>' +
     '<div style="font-size:11px;color:#475569;">كل إضافة تحتفظ بعملتها وسعرها، ويمكن تعديل سعر كل سطر من السلة.</div></div>');
   const cartBox = document.getElementById("cartItemsBox");
@@ -2080,7 +2080,7 @@ function installFreshlyMultiCurrencyUI() {
       '<div><label>الإجمالي باليورو EUR</label><input type="number" min="0" step="any" id="editOrderTotalEUR"></div></div>';
     if (statusLabel) statusLabel.insertAdjacentHTML("beforebegin", fields);
     const oldTotal = document.getElementById("editOrderTotal");
-    if (oldTotal) oldTotal.parentElement.style.display = "none";
+    if (oldTotal) { oldTotal.style.display = "none"; if (oldTotal.previousElementSibling) oldTotal.previousElementSibling.style.display = "none"; }
   }
   const managePrice = document.getElementById("manageItemPriceEGP");
   if (managePrice && !document.getElementById("manageItemPriceUSD")) {
