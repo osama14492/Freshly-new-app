@@ -1,15 +1,24 @@
 package com.freshly.premier
 
 import android.annotation.SuppressLint
+import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -33,6 +42,8 @@ class MainActivity : AppCompatActivity() {
         settings.mediaPlaybackRequiresUserGesture = false
         settings.cacheMode = WebSettings.LOAD_DEFAULT
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+
+        webView.addJavascriptInterface(FreshlyBackupBridge(), "FreshlyBackup")
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
@@ -74,6 +85,40 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    private inner class FreshlyBackupBridge {
+        @JavascriptInterface
+        fun saveBackup(json: String, requestedName: String): String {
+            return try {
+                val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+                val safeName = requestedName
+                    .replace(Regex("[^A-Za-z0-9._-]"), "-")
+                    .takeIf { it.endsWith(".json") } ?: "Freshly-Backup-$stamp.json"
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val values = ContentValues().apply {
+                        put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
+                        put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOCUMENTS + "/Freshly Backups")
+                        put(MediaStore.MediaColumns.IS_PENDING, 1)
+                    }
+                    val uri = contentResolver.insert(MediaStore.Files.getContentUri("external"), values)
+                        ?: return "ERROR:لم يتمكن أندرويد من إنشاء ملف النسخة الاحتياطية"
+                    contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                        ?: return "ERROR:تعذر فتح ملف النسخة الاحتياطية للكتابة"
+                    val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                    contentResolver.update(uri, done, null, null)
+                    "Documents/Freshly Backups/$safeName"
+                } else {
+                    val folder = File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "Freshly Backups")
+                    if (!folder.exists() && !folder.mkdirs()) return "ERROR:تعذر إنشاء مجلد النسخ الاحتياطية"
+                    File(folder, safeName).writeText(json, Charsets.UTF_8)
+                    folder.absolutePath + "/" + safeName
+                }
+            } catch (error: Exception) {
+                "ERROR:" + (error.message ?: "حدث خطأ أثناء حفظ النسخة الاحتياطية")
+            }
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
