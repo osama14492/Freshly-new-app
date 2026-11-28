@@ -1520,7 +1520,7 @@ async function connectFirebaseOrderSync(){
 async function disconnectFirebaseOrderSync(){try{stopFreshlyPendingOrderListener();if(freshlyFirebaseAuth)await freshlyFirebaseAuth.signOut();setFirebaseSyncStatus("تم تسجيل الخروج من المزامنة.");}catch(error){setFirebaseSyncStatus("تعذر تسجيل الخروج: "+error.message);}}
 function stopFreshlyPendingOrderListener(){if(freshlyPendingOrdersRef)freshlyPendingOrdersRef.off("child_added");freshlyPendingOrdersRef=null;freshlyFirebaseListenerStarted=false;}
 function importFreshlyMenuOrder(snapshot){
-  const remote=snapshot.val(); if(!remote||String(remote.status||"pending")==="delivered")return; const id=String(remote.id||snapshot.key); if(state.orders.some(order=>String(order.id)===id))return;
+  const remote=snapshot.val(); if(!remote||remote.source!=="freshly-public-menu"||String(remote.status||"pending")==="delivered")return; const id=String(remote.id||snapshot.key); if(state.orders.some(order=>String(order.id)===id))return;
   const rawItems=Array.isArray(remote.cart)?remote.cart:Object.values(remote.cart||{});
   const items=rawItems.map(item=>{const price=Number(item.priceEGP!==undefined?item.priceEGP:(item.price||0));return{id:String(item.id||item.itemId||""),itemId:String(item.itemId||item.id||""),name:String(item.name||"صنف من المنيو"),qty:Math.max(1,Number(item.qty||1)),priceEGP:price,size:item.size||"كبير",sugar:item.sugar||"عادي",ice:item.ice||"وسط",note:item.note||""};});
   const totalEGP=Number(remote.total!==undefined?remote.total:(remote.totalEGP!==undefined?remote.totalEGP:items.reduce((sum,item)=>sum+item.priceEGP*item.qty,0))); const createdAt=remote.createdAt||new Date().toISOString();
