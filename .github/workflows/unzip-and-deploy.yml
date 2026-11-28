@@ -1,0 +1,48 @@
+name: Unzip Uploaded Archive
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack ZIP archives and flatten nested folder
+        run: |
+          shopt -s nullglob
+          for z in *.zip; do
+            echo "Extracting $z ..."
+            unzip -o "$z" -d _extracted_tmp
+            rm -f "$z"
+          done
+
+          if [ -d "_extracted_tmp" ]; then
+            top_count=$(find _extracted_tmp -mindepth 1 -maxdepth 1 | wc -l)
+            top_dir=$(find _extracted_tmp -mindepth 1 -maxdepth 1 -type d | head -n 1)
+            if [ "$top_count" -eq 1 ] && [ -n "$top_dir" ]; then
+              cp -r "$top_dir"/. .
+            else
+              cp -r _extracted_tmp/. .
+            fi
+            rm -rf _extracted_tmp
+          fi
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No new files to commit"
+          else
+            git commit -m "Unpack ZIP archive automatically"
+            git push
+          fi
