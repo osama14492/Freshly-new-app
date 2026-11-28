@@ -1565,9 +1565,18 @@ function startFreshlyPendingOrderListener(){
   if(!freshlyFirebaseDb||!freshlyFirebaseAuth||!freshlyFirebaseAuth.currentUser||freshlyFirebaseListenerStarted)return; freshlyFirebaseListenerStarted=true; freshlyPendingOrdersRef=freshlyFirebaseDb.ref("pendingOrders");
   freshlyPendingOrdersRef.on("child_added",importFreshlyMenuOrder,error=>{freshlyFirebaseListenerStarted=false;setFirebaseSyncStatus("رفضت قاعدة البيانات القراءة: "+error.message+" — راجع صلاحية حساب Firebase.");}); setFirebaseSyncStatus("متصل — في انتظار طلبات المنيو.",true);
 }
-function finishFirebaseMenuOrder(order,finalStatus){
-  if(!String(order.id||"").startsWith("WEB-")||!freshlyFirebaseDb||!freshlyFirebaseAuth||!freshlyFirebaseAuth.currentUser)return; const id=String(order.id),now=new Date().toISOString(),trackingStatus=finalStatus==="paid"?"delivered":"cancelled";
-  freshlyFirebaseDb.ref("orderTracking/"+id).update({status:trackingStatus,updatedAt:now}).catch(error=>console.error("Order tracking update failed:",error)); freshlyFirebaseDb.ref("pendingOrders/"+id).remove().catch(error=>console.error("Pending menu order cleanup failed:",error));
+async function finishFirebaseMenuOrder(order,finalStatus){
+  if(!String(order.id||"").startsWith("WEB-")||!freshlyFirebaseDb||!freshlyFirebaseAuth||!freshlyFirebaseAuth.currentUser)return;
+  const id=String(order.id),now=new Date().toISOString(),trackingStatus=finalStatus==="paid"?"delivered":"cancelled";
+  try {
+    // Save the final tracking state first; only remove the pending order after that succeeds.
+    await freshlyFirebaseDb.ref("orderTracking/"+id).update({status:trackingStatus,updatedAt:now});
+    await freshlyFirebaseDb.ref("pendingOrders/"+id).remove();
+    setFirebaseSyncStatus("تم تحديث حالة طلب المنيو "+id,true);
+  } catch(error) {
+    console.error("Firebase menu order finalization failed:",error);
+    setFirebaseSyncStatus("تعذر إغلاق الطلب على Firebase؛ الطلب محفوظ للمراجعة: "+error.message);
+  }
 }
 function updateNetBadge() {
   const online = navigator.onLine;
