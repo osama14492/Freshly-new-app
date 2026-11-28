@@ -3,8 +3,14 @@ package com.freshly.premier
 import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Intent
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.Manifest
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -15,6 +21,8 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -25,6 +33,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val fileChooserRequestCode = 1001
+    private val notificationRequestCode = 2001
+    private val orderChannelId = "freshly_orders"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,6 +42,8 @@ class MainActivity : AppCompatActivity() {
 
         webView = WebView(this)
         setContentView(webView)
+        createOrderNotificationChannel()
+        requestNotificationPermissionIfNeeded()
 
         val settings = webView.settings
         settings.javaScriptEnabled = true
@@ -44,6 +56,7 @@ class MainActivity : AppCompatActivity() {
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
 
         webView.addJavascriptInterface(FreshlyBackupBridge(), "FreshlyBackup")
+        webView.addJavascriptInterface(FreshlyNotificationBridge(), "FreshlyNotifications")
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
@@ -85,6 +98,81 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    private fun createOrderNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                orderChannelId,
+                "طلبات Freshly",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "تنبيهات وصول طلبات العملاء من منيو QR"
+                enableVibration(true)
+                setShowBadge(true)
+            }
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                notificationRequestCode
+            )
+        }
+    }
+
+    private inner class FreshlyNotificationBridge {
+        @JavascriptInterface
+        fun showOrderNotification(title: String, message: String) {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) return@runOnUiThread
+
+                val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+                val pendingIntent = launchIntent?.let {
+                    PendingIntent.getActivity(
+                        this@MainActivity, 0, it,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
+                }
+                val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Notification.Builder(this@MainActivity, orderChannelId)
+                } else {
+                    @Suppress("DEPRECATION")
+                    Notification.Builder(this@MainActivity)
+                }
+                builder.setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setContentTitle(title)
+                    .setContentText(message)
+                    .setStyle(Notification.BigTextStyle().bigText(message))
+                    .setAutoCancel(true)
+                    .setPriority(Notification.PRIORITY_HIGH)
+                if (pendingIntent != null) builder.setContentIntent(pendingIntent)
+                getSystemService(NotificationManager::class.java)
+                    .notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), builder.build())
+            }
+        }
+
+        @JavascriptInterface
+        fun openNotificationSettings() {
+            runOnUiThread {
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(
+                        android.provider.Settings.EXTRA_APP_PACKAGE, packageName
+                    )
+                } else {
+                    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                }
+                startActivity(intent)
+            }
+        }
     }
 
     private inner class FreshlyBackupBridge {
