@@ -1660,8 +1660,443 @@ function renderAll() {
 window.addEventListener("online", () => { updateNetBadge(); ensureFreshlyFirebaseSdk(); });
 window.addEventListener("offline", updateNetBadge);
 updateNetBadge();
-renderAll();
 ensureFreshlyFirebaseSdk();
 </script>
 </body>
 </html>
+
+
+/* FRESHLY MULTI-CURRENCY INVOICE V2 — additive migration; legacy EGP records remain valid. */
+const FRESHLY_CURRENCIES = ["EGP", "USD", "EUR"];
+function freshlySymbol(c) { return c === "USD" ? "$" : c === "EUR" ? "€" : "ج.م"; }
+function freshlyToEGP(amount, currency) {
+  const n = Number(amount || 0);
+  return currency === "USD" ? n * Number(state.fx.USD || 50) :
+    currency === "EUR" ? n * Number(state.fx.EUR || 54) : n;
+}
+function freshlyFromEGP(amount, currency) {
+  const n = Number(amount || 0);
+  return currency === "USD" ? n / Number(state.fx.USD || 50) :
+    currency === "EUR" ? n / Number(state.fx.EUR || 54) : n;
+}
+function freshlyMoney(amount, currency) {
+  const n = Number(amount || 0);
+  return currency === "EGP"
+    ? n.toLocaleString("ar-EG", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " ج.م"
+    : freshlySymbol(currency) + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function freshlyItemPrice(item, currency) {
+  if (item && item.prices && Number(item.prices[currency]) > 0) return Number(item.prices[currency]);
+  return freshlyFromEGP(item ? item.priceEGP : 0, currency);
+}
+function freshlyOrderTotals(order) {
+  if (order && order.totalByCurrency && typeof order.totalByCurrency === "object") {
+    return {
+      EGP: Number(order.totalByCurrency.EGP || 0),
+      USD: Number(order.totalByCurrency.USD || 0),
+      EUR: Number(order.totalByCurrency.EUR || 0)
+    };
+  }
+  return { EGP: Number(order && order.totalEGP || 0), USD: 0, EUR: 0 };
+}
+function freshlyOrderEGP(order) {
+  if (order && Number.isFinite(Number(order.totalEGP))) return Number(order.totalEGP);
+  const t = freshlyOrderTotals(order);
+  return freshlyToEGP(t.EGP, "EGP") + freshlyToEGP(t.USD, "USD") + freshlyToEGP(t.EUR, "EUR");
+}
+function freshlyTotalsText(totals) {
+  return FRESHLY_CURRENCIES.filter(c => Number(totals[c] || 0) !== 0)
+    .map(c => freshlyMoney(totals[c], c)).join(" + ") || "0 ج.م";
+}
+function freshlyAdjustments() {
+  const out = { discount: {}, tax: {} };
+  FRESHLY_CURRENCIES.forEach(c => {
+    const d = document.getElementById("cartDiscount" + c);
+    const t = document.getElementById("cartTax" + c);
+    out.discount[c] = Math.max(0, Number(d && d.value || 0));
+    out.tax[c] = Math.max(0, Number(t && t.value || 0));
+  });
+  return out;
+}
+function freshlyCartTotals() {
+  const subtotal = { EGP: 0, USD: 0, EUR: 0 };
+  cart.forEach(line => {
+    const c = FRESHLY_CURRENCIES.includes(line.currency) ? line.currency : "EGP";
+    const p = Number(line.unitPrice !== undefined ? line.unitPrice : freshlyFromEGP(line.priceEGP, c));
+    subtotal[c] += p * Number(line.qty || 0);
+  });
+  const a = freshlyAdjustments();
+  const discount = { ...a.discount };
+  const tax = { ...a.tax };
+  const total = {};
+  FRESHLY_CURRENCIES.forEach(c => {
+    discount[c] = Math.min(discount[c], subtotal[c]);
+    total[c] = Math.max(0, subtotal[c] - discount[c] + tax[c]);
+  });
+  return { subtotal, discount, tax, total };
+}
+function freshlyClearAdjustments() {
+  FRESHLY_CURRENCIES.forEach(c => {
+    const d = document.getElementById("cartDiscount" + c);
+    const t = document.getElementById("cartTax" + c);
+    if (d) d.value = "";
+    if (t) t.value = "";
+  });
+}
+function setCartLinePrice(index, value) {
+  const line = cart[index];
+  const price = Number(value);
+  if (!line || !Number.isFinite(price) || price < 0) {
+    alert("أدخل سعرًا صحيحًا");
+    renderCart();
+    return;
+  }
+  line.unitPrice = price;
+  line.currency = FRESHLY_CURRENCIES.includes(line.currency) ? line.currency : "EGP";
+  line.priceEGP = freshlyToEGP(price, line.currency);
+  saveState();
+  renderCart();
+}
+function addToCart(itemId) {
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return;
+  const currencyEl = document.getElementById("posLineCurrency");
+  const priceEl = document.getElementById("posLinePrice");
+  const currency = FRESHLY_CURRENCIES.includes(currencyEl && currencyEl.value) ? currencyEl.value : (state.curr || "EGP");
+  const typedPrice = priceEl && priceEl.value.trim() !== "" ? Number(priceEl.value) : null;
+  const unitPrice = typedPrice !== null && Number.isFinite(typedPrice) && typedPrice >= 0
+    ? typedPrice : freshlyItemPrice(item, currency);
+  const existing = cart.find(c => c.itemId === itemId && (c.currency || "EGP") === currency && Number(c.unitPrice !== undefined ? c.unitPrice : c.priceEGP) === unitPrice);
+  if (existing) existing.qty += 1;
+  else cart.push({
+    itemId,
+    name: item.names[state.lang] || item.names.ar,
+    currency,
+    unitPrice,
+    priceEGP: freshlyToEGP(unitPrice, currency),
+    qty: 1
+  });
+  if (priceEl) priceEl.value = "";
+  playOrderTone();
+  renderCart();
+}
+function itemCardHtml(item, showAddBtn) {
+  const title = item.names[state.lang] || item.names.ar;
+  const currency = state.curr || "EGP";
+  const price = freshlyItemPrice(item, currency);
+  return '<div class="card"><img src="' + item.image + '" alt="' + title + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + item.defaultImage + '\'"><div class="card-body"><div class="card-title">' + title + '</div><div class="card-price">' + freshlyMoney(price, currency) + '</div>' +
+    (showAddBtn ? '<button class="btn" style="width:100%;" onclick="addToCart(\'' + item.id + '\')">+ إضافة</button>' : '') +
+    '</div></div>';
+}
+function renderCart() {
+  const box = document.getElementById("cartItemsBox");
+  if (!box) return;
+  const totals = freshlyCartTotals();
+  if (!cart.length) {
+    box.innerHTML = '<div style="color:#64748b;font-size:12px;">السلة فارغة — اضغط على أي صنف لإضافته.</div>';
+  } else {
+    box.innerHTML = cart.map((line, idx) => {
+      const c = FRESHLY_CURRENCIES.includes(line.currency) ? line.currency : "EGP";
+      const p = Number(line.unitPrice !== undefined ? line.unitPrice : freshlyFromEGP(line.priceEGP, c));
+      return '<div class="list-item"><div style="flex:1;min-width:150px;"><b>' + line.name + '</b><div style="font-size:12px;">' +
+        freshlyMoney(p * line.qty, c) + ' — سعر الوحدة: ' + freshlyMoney(p, c) + '</div>' +
+        '<label style="font-size:11px;font-weight:800;">تعديل سعر الوحدة (' + c + ')</label><input type="number" min="0" step="any" value="' + p + '" onchange="setCartLinePrice(' + idx + ',this.value)" style="max-width:160px;margin:3px 0;"></div>' +
+        '<div style="display:flex;align-items:center;gap:6px;"><button class="btn ghost" onclick="changeCartQty(' + idx + ',-1)">-</button><b>' + line.qty + '</b><button class="btn ghost" onclick="changeCartQty(' + idx + ',1)">+</button></div></div>';
+    }).join("");
+  }
+  const adjustmentBox = document.getElementById("cartAdjustmentsBox");
+  if (adjustmentBox) {
+    FRESHLY_CURRENCIES.forEach(c => {
+      const d = document.getElementById("cartDiscount" + c);
+      const t = document.getElementById("cartTax" + c);
+      if (d && document.activeElement !== d && d.dataset.lastValue !== d.value) d.dataset.lastValue = d.value;
+      if (t && document.activeElement !== t && t.dataset.lastValue !== t.value) t.dataset.lastValue = t.value;
+    });
+  }
+  const parts = [];
+  FRESHLY_CURRENCIES.forEach(c => {
+    if (totals.subtotal[c] || totals.discount[c] || totals.tax[c]) {
+      parts.push('<div style="display:flex;justify-content:space-between;gap:8px;"><span>' + c + ' — قبل الخصم/الضريبة</span><b>' + freshlyMoney(totals.subtotal[c], c) + '</b></div>');
+      if (totals.discount[c]) parts.push('<div style="display:flex;justify-content:space-between;gap:8px;color:#b91c1c;"><span>خصم ' + c + '</span><b>-' + freshlyMoney(totals.discount[c], c) + '</b></div>');
+      if (totals.tax[c]) parts.push('<div style="display:flex;justify-content:space-between;gap:8px;"><span>ضريبة ' + c + '</span><b>+' + freshlyMoney(totals.tax[c], c) + '</b></div>');
+      parts.push('<div style="display:flex;justify-content:space-between;gap:8px;font-weight:900;"><span>الإجمالي ' + c + '</span><b>' + freshlyMoney(totals.total[c], c) + '</b></div>');
+    }
+  });
+  document.getElementById("cartTotalText").innerHTML = parts.join("") || "الإجمالي: 0";
+}
+function changeCartQty(idx, delta) {
+  if (!cart[idx]) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  renderCart();
+}
+function clearCart() {
+  cart = [];
+  freshlyClearAdjustments();
+  renderCart();
+}
+function submitOrder(status) {
+  if (!cart.length) {
+    alert("اختر صنفاً واحداً على الأقل أولاً");
+    return;
+  }
+  const room = (document.getElementById("orderRoomInput").value || "").trim() || "بدون غرفة";
+  const note = (document.getElementById("orderNoteInput").value || "").trim();
+  const payMethod = document.getElementById("orderPayMethod").value;
+  const totals = freshlyCartTotals();
+  const now = new Date();
+  const totalEGP = FRESHLY_CURRENCIES.reduce((sum, c) => sum + freshlyToEGP(totals.total[c], c), 0);
+  const order = {
+    id: "ORD-" + Date.now().toString().slice(-6),
+    createdAt: now.toISOString(),
+    dateStr: now.toISOString().slice(0, 10),
+    timeStr: now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
+    room, note, payMethod, status, totalEGP,
+    subtotalByCurrency: totals.subtotal,
+    discountsByCurrency: totals.discount,
+    taxesByCurrency: totals.tax,
+    totalByCurrency: totals.total,
+    fxAtSale: { USD: Number(state.fx.USD), EUR: Number(state.fx.EUR) },
+    items: cart.map(x => ({ ...x, priceEGP: freshlyToEGP(x.unitPrice, x.currency) }))
+  };
+  state.orders.unshift(order);
+  addAudit("إنشاء فاتورة متعددة العملات " + order.id + " للغرفة (" + room + ")");
+  saveState();
+  cart = [];
+  freshlyClearAdjustments();
+  document.getElementById("orderNoteInput").value = "";
+  document.getElementById("orderRoomInput").value = "";
+  renderAll();
+  switchTab("orders");
+}
+function freshlyOrderLines(order) {
+  return (order.items || []).map(i => i.name + " ×" + i.qty).join(" ، ");
+}
+function freshlyRenderOrderCard(order, pendingMode) {
+  const badge = order.status === "paid" ? "مدفوع" : (order.status === "pending" ? "معلق" : "ملغي");
+  const managerButtons = canManagerAction()
+    ? '<button class="btn ghost" onclick="openEditOrderModal(\'' + order.id + '\')">تعديل</button><button class="btn bad" onclick="deleteOrder(\'' + order.id + '\')">حذف</button>'
+    : '';
+  const cancelButton = order.status !== "cancelled" && canManagerAction()
+    ? '<button class="btn bad" onclick="cancelOrder(\'' + order.id + '\')">إلغاء</button>' : '';
+  const settleButton = pendingMode && canCashierOrManagerAction()
+    ? '<button class="btn ok" onclick="settlePendingOrder(\'' + order.id + '\')">✔ تحصيل الآن</button>' : '';
+  const elapsed = pendingMode ? ' (' + elapsedMinutesText(order.createdAt) + ')' : '';
+  return '<div class="list-item"><div style="flex:1;min-width:190px;"><b>' + order.id + '</b> [' + badge + '] — غرفة: <b>' + (order.room || '') +
+    '</b>' + elapsed + ' — ' + (order.dateStr || '') + ' ' + (order.timeStr || '') +
+    '<div style="font-size:12px;color:#334155;">' + freshlyOrderLines(order) + '</div>' +
+    '<div style="font-weight:900;">' + freshlyTotalsText(freshlyOrderTotals(order)) + '</div></div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + settleButton + managerButtons + cancelButton + '</div></div>';
+}
+function renderOrdersAndAccounting() {
+  const pending = state.orders.filter(o => o.status === "pending");
+  document.getElementById("pendingOrdersList").innerHTML = pending.length
+    ? pending.map(o => freshlyRenderOrderCard(o, true)).join("")
+    : '<div style="color:#64748b;font-size:12px;">لا توجد أوردرات معلقة حالياً.</div>';
+  document.getElementById("allOrdersList").innerHTML = state.orders.length
+    ? state.orders.slice(0, 100).map(o => freshlyRenderOrderCard(o, false)).join("")
+    : '<div style="color:#64748b;font-size:12px;">لا توجد طلبات مسجلة بعد.</div>';
+  document.getElementById("expensesList").innerHTML = state.expenses.length
+    ? state.expenses.map(e => '<div class="list-item"><div><b>' + e.title + '</b> (' + e.type + ') — ' + e.dateStr + '</div><b>' + formatMoneyFromEGP(e.amountEGP) + '</b></div>').join("")
+    : '<div style="color:#64748b;font-size:12px;">لا توجد مصروفات مسجلة.</div>';
+  renderPeriodReport();
+}
+function deleteOrder(orderId) {
+  if (!canManagerAction()) { alert("حذف الفواتير السابقة متاح للمدير فقط"); return; }
+  const order = state.orders.find(o => o.id === orderId);
+  if (!order) return;
+  if (!confirm("هل تريد حذف الفاتورة " + order.id + " نهائيًا من سجل المبيعات والتقارير؟")) return;
+  if (String(order.id).startsWith("WEB-")) finishFirebaseMenuOrder(order, "cancelled");
+  state.orders = state.orders.filter(o => o.id !== orderId);
+  addAudit("حذف الفاتورة " + orderId);
+  saveState();
+  renderAll();
+}
+function openEditOrderModal(orderId) {
+  if (!canManagerAction()) { alert("تعديل الفواتير والطلبات متاح لحساب المدير فقط"); return; }
+  const order = state.orders.find(o => o.id === orderId);
+  if (!order) return;
+  const totals = freshlyOrderTotals(order);
+  document.getElementById("editOrderId").value = order.id;
+  document.getElementById("editOrderRoom").value = order.room || "";
+  document.getElementById("editOrderTotal").value = totals.EGP;
+  ["EGP","USD","EUR"].forEach(c => {
+    const el = document.getElementById("editOrderTotal" + c);
+    if (el) el.value = totals[c];
+  });
+  document.getElementById("editOrderStatus").value = order.status;
+  document.getElementById("editOrderModal").classList.add("open");
+}
+function saveOrderEdit() {
+  if (!canManagerAction()) return;
+  const id = document.getElementById("editOrderId").value;
+  const order = state.orders.find(o => o.id === id);
+  if (!order) return;
+  const totals = {};
+  FRESHLY_CURRENCIES.forEach(c => {
+    const el = document.getElementById("editOrderTotal" + c);
+    totals[c] = Math.max(0, Number(el ? el.value : (c === "EGP" ? document.getElementById("editOrderTotal").value : 0)) || 0);
+  });
+  order.room = (document.getElementById("editOrderRoom").value || "").trim() || order.room;
+  order.totalByCurrency = totals;
+  order.totalEGP = FRESHLY_CURRENCIES.reduce((sum, c) => sum + freshlyToEGP(totals[c], c), 0);
+  order.status = document.getElementById("editOrderStatus").value;
+  addAudit("تعديل بيانات الفاتورة " + order.id);
+  saveState();
+  closeEditOrderModal();
+  renderAll();
+}
+function renderPeriodReport() {
+  const fromVal = document.getElementById("reportFromDate").value || state.reportFrom;
+  const toVal = document.getElementById("reportToDate").value || state.reportTo;
+  state.reportFrom = fromVal;
+  state.reportTo = toVal;
+  const modeEl = document.getElementById("reportCurrencyMode");
+  const mode = modeEl ? modeEl.value : (state.reportCurrencyMode || "original");
+  state.reportCurrencyMode = mode;
+  saveState();
+  const paid = state.orders.filter(o => o.status === "paid" && o.dateStr >= fromVal && o.dateStr <= toVal);
+  const pending = state.orders.filter(o => o.status === "pending" && o.dateStr >= fromVal && o.dateStr <= toVal);
+  const expenses = state.expenses.filter(e => e.dateStr >= fromVal && e.dateStr <= toVal);
+  const paidBy = { EGP: 0, USD: 0, EUR: 0 }, pendingBy = { EGP: 0, USD: 0, EUR: 0 };
+  paid.forEach(o => { const t = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => paidBy[c] += t[c]); });
+  pending.forEach(o => { const t = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => pendingBy[c] += t[c]); });
+  const expEGP = expenses.reduce((s, e) => s + Number(e.amountEGP || 0), 0);
+  const paidEGPEq = paid.reduce((s, o) => s + freshlyOrderEGP(o), 0);
+  const pendingEGPEq = pending.reduce((s, o) => s + freshlyOrderEGP(o), 0);
+  const salesHtml = mode === "egp"
+    ? '<div class="stat"><span>المبيعات المحصلة — بالجنيه المعادل</span><b>' + freshlyMoney(paidEGPEq, "EGP") + '</b></div>' +
+      '<div class="stat"><span>الأوردرات المعلقة — بالجنيه المعادل</span><b>' + freshlyMoney(pendingEGPEq, "EGP") + '</b></div>'
+    : '<div class="stat"><span>المبيعات المحصلة — العملات الأصلية</span><b>' + freshlyTotalsText(paidBy) + '</b></div>' +
+      '<div class="stat"><span>الأوردرات المعلقة — العملات الأصلية</span><b>' + freshlyTotalsText(pendingBy) + '</b></div>';
+  const expHtml = '<div class="stat"><span>المصروفات (EGP)</span><b>' + freshlyMoney(expEGP, "EGP") + '</b></div>' +
+    '<div class="stat"><span>صافي الفترة بالجنيه المعادل</span><b>' + freshlyMoney(paidEGPEq - expEGP, "EGP") + '</b></div>';
+  document.getElementById("periodReportBox").innerHTML = '<div class="stats">' + salesHtml + expHtml + '</div>';
+}
+function saveItemEdits() {
+  if (!canManagerAction()) { alert("تعديل الأصناف والصور متاح للمدير فقط"); return; }
+  const itemId = document.getElementById("manageItemSelect").value;
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return;
+  item.names.ar = (document.getElementById("manageItemNameAr").value || "").trim() || item.names.ar;
+  item.names.en = (document.getElementById("manageItemNameEn").value || "").trim() || item.names.en;
+  const egp = Number(document.getElementById("manageItemPriceEGP").value || item.priceEGP);
+  if (!Number.isFinite(egp) || egp < 0) { alert("سعر الجنيه غير صحيح"); return; }
+  item.priceEGP = egp;
+  item.prices = item.prices || {};
+  item.prices.EGP = egp;
+  ["USD","EUR"].forEach(c => {
+    const el = document.getElementById("manageItemPrice" + c);
+    if (el && el.value.trim() !== "") {
+      const value = Number(el.value);
+      if (!Number.isFinite(value) || value < 0) { alert("سعر " + c + " غير صحيح"); return; }
+      item.prices[c] = value;
+    }
+  });
+  item.image = (document.getElementById("manageItemImageUrl").value || "").trim() || item.defaultImage;
+  addAudit("تعديل الصنف وأسعاره: " + item.names.ar);
+  saveState();
+  renderAll();
+  alert("تم حفظ تعديلات الصنف وأسعاره");
+}
+function addHistoricalSale() {
+  if (!canManagerAction()) { alert("إضافة المبيعات السابقة متاحة للمدير فقط"); return; }
+  const dateStr = document.getElementById("histDate").value;
+  const itemId = document.getElementById("histItemSelect").value;
+  const qty = Math.max(1, Number(document.getElementById("histQty").value || 1));
+  const room = (document.getElementById("histRoom").value || "").trim() || "مبيعات سابقة";
+  const item = state.items.find(i => i.id === itemId);
+  if (!dateStr || !item) return;
+  const currencyEl = document.getElementById("histCurrency");
+  const currency = FRESHLY_CURRENCIES.includes(currencyEl && currencyEl.value) ? currencyEl.value : "EGP";
+  const priceEl = document.getElementById("histPrice");
+  const price = priceEl && priceEl.value.trim() !== "" ? Number(priceEl.value) : freshlyItemPrice(item, currency);
+  if (!Number.isFinite(price) || price < 0) { alert("السعر غير صحيح"); return; }
+  const total = price * qty;
+  const totals = { EGP: 0, USD: 0, EUR: 0 }; totals[currency] = total;
+  const ord = {
+    id: "HIST-" + Date.now().toString().slice(-6),
+    createdAt: dateStr + "T12:00:00.000Z", dateStr, timeStr: "سابق", room,
+    note: "مبيعات سابقة", payMethod: "cash", status: "paid",
+    totalByCurrency: totals, totalEGP: freshlyToEGP(total, currency),
+    subtotalByCurrency: { ...totals }, discountsByCurrency: { EGP: 0, USD: 0, EUR: 0 },
+    taxesByCurrency: { EGP: 0, USD: 0, EUR: 0 }, fxAtSale: { USD: state.fx.USD, EUR: state.fx.EUR },
+    items: [{ itemId: item.id, name: item.names.ar, currency, unitPrice: price, priceEGP: freshlyToEGP(price, currency), qty }]
+  };
+  state.orders.unshift(ord);
+  addAudit("إضافة مبيعات سابقة بتاريخ " + dateStr + " (" + item.names.ar + " ×" + qty + ")");
+  saveState();
+  document.getElementById("histQty").value = "";
+  document.getElementById("histRoom").value = "";
+  if (priceEl) priceEl.value = "";
+  renderAll();
+  alert("تمت إضافة المبيعات السابقة بنجاح وتم تفريغ خانات الإدخال.");
+}
+const freshlyOriginalRenderSettings = renderSettings;
+renderSettings = function() {
+  freshlyOriginalRenderSettings();
+  ["USD","EUR"].forEach(c => {
+    const el = document.getElementById("manageItemPrice" + c);
+    const item = state.items.find(i => i.id === document.getElementById("manageItemSelect").value);
+    if (el) el.value = item && item.prices && item.prices[c] !== undefined ? item.prices[c] : "";
+  });
+  const mode = document.getElementById("reportCurrencyMode");
+  if (mode) mode.value = state.reportCurrencyMode || "original";
+};
+function freshlyRefreshManagePrices() {
+  const item = state.items.find(i => i.id === document.getElementById("manageItemSelect").value);
+  ["USD","EUR"].forEach(c => {
+    const el = document.getElementById("manageItemPrice" + c);
+    if (el) el.value = item && item.prices && item.prices[c] !== undefined ? item.prices[c] : "";
+  });
+}
+function installFreshlyMultiCurrencyUI() {
+  const invoice = document.getElementById("tab-invoice");
+  if (!invoice || document.getElementById("posLineCurrency")) return;
+  const filters = document.getElementById("posCategoryFilters");
+  const header = invoice.querySelector(".row2");
+  if (header && filters) invoice.querySelector(".panel").insertBefore(header, filters);
+  if (filters) filters.insertAdjacentHTML("beforebegin",
+    '<div class="panel" style="padding:10px;margin:8px 0;background:#f2faff;"><b>عملة وسعر الصنف التالي</b><div class="row2" style="margin-top:8px;">' +
+    '<div><label>العملة</label><select id="posLineCurrency" onchange="state.curr=this.value;saveState();"><option value="EGP">جنيه مصري EGP</option><option value="USD">دولار USD</option><option value="EUR">يورو EUR</option></select></div>' +
+    '<div><label>سعر يدوي للصنف (اختياري)</label><input id="posLinePrice" type="number" min="0" step="any" placeholder="اتركه فارغًا لاستخدام سعر الصنف"></div></div>' +
+    '<div style="font-size:11px;color:#475569;">كل إضافة تحتفظ بعملتها وسعرها، ويمكن تعديل سعر كل سطر من السلة.</div></div>');
+  const cartBox = document.getElementById("cartItemsBox");
+  if (cartBox) cartBox.insertAdjacentHTML("beforebegin",
+    '<div id="cartAdjustmentsBox" class="panel" style="padding:10px;margin:8px 0;background:#fffdf5;"><b>الخصم والضريبة — مبالغ ثابتة لكل عملة</b>' +
+    '<div class="row2" style="margin-top:8px;">' +
+    '<div><b>EGP</b><label>خصم بالجنيه</label><input id="cartDiscountEGP" type="number" min="0" step="any" onchange="renderCart()"><label>ضريبة بالجنيه</label><input id="cartTaxEGP" type="number" min="0" step="any" onchange="renderCart()"></div>' +
+    '<div><b>USD</b><label>خصم بالدولار</label><input id="cartDiscountUSD" type="number" min="0" step="any" onchange="renderCart()"><label>ضريبة بالدولار</label><input id="cartTaxUSD" type="number" min="0" step="any" onchange="renderCart()"></div>' +
+    '<div><b>EUR</b><label>خصم باليورو</label><input id="cartDiscountEUR" type="number" min="0" step="any" onchange="renderCart()"><label>ضريبة باليورو</label><input id="cartTaxEUR" type="number" min="0" step="any" onchange="renderCart()"></div>' +
+    '</div><div style="font-size:11px;color:#475569;">الخصم والضريبة أرقام نقدية وليسا نسبًا مئوية.</div></div>');
+  const reportButton = document.querySelector('button[onclick="renderPeriodReport()"]');
+  if (reportButton) reportButton.insertAdjacentHTML("beforebegin",
+    '<label style="font-size:12px;font-weight:800;">طريقة عرض العملات في التقرير</label><select id="reportCurrencyMode" onchange="renderPeriodReport()"><option value="original">كل عملة كما هي — دون تحويل</option><option value="egp">تحويل كل العملات إلى الجنيه المصري</option></select>');
+  const editModal = document.getElementById("editOrderModal");
+  if (editModal && !document.getElementById("editOrderTotalUSD")) {
+    const statusLabel = editModal.querySelector('label[for="editOrderStatus"]') || document.getElementById("editOrderStatus").previousElementSibling;
+    const fields = '<div class="row2" style="margin-top:8px;"><div><label>الإجمالي بالجنيه EGP</label><input type="number" min="0" step="any" id="editOrderTotalEGP"></div>' +
+      '<div><label>الإجمالي بالدولار USD</label><input type="number" min="0" step="any" id="editOrderTotalUSD"></div>' +
+      '<div><label>الإجمالي باليورو EUR</label><input type="number" min="0" step="any" id="editOrderTotalEUR"></div></div>';
+    if (statusLabel) statusLabel.insertAdjacentHTML("beforebegin", fields);
+    const oldTotal = document.getElementById("editOrderTotal");
+    if (oldTotal) oldTotal.parentElement.style.display = "none";
+  }
+  const managePrice = document.getElementById("manageItemPriceEGP");
+  if (managePrice && !document.getElementById("manageItemPriceUSD")) {
+    const parent = managePrice.parentElement;
+    parent.insertAdjacentHTML("afterend", '<div><label style="font-size:12px;font-weight:800;">سعر الصنف بالدولار (اختياري)</label><input id="manageItemPriceUSD" type="number" min="0" step="any"></div>' +
+      '<div><label style="font-size:12px;font-weight:800;">سعر الصنف باليورو (اختياري)</label><input id="manageItemPriceEUR" type="number" min="0" step="any"></div>');
+    const selector = document.getElementById("manageItemSelect");
+    if (selector) selector.addEventListener("change", freshlyRefreshManagePrices);
+  }
+  const histSelect = document.getElementById("histItemSelect");
+  if (histSelect && !document.getElementById("histCurrency")) {
+    histSelect.insertAdjacentHTML("afterend", '<label style="font-size:12px;font-weight:800;">عملة المبيعات السابقة</label><select id="histCurrency"><option value="EGP">EGP</option><option value="USD">USD</option><option value="EUR">EUR</option></select><label style="font-size:12px;font-weight:800;">السعر (اختياري)</label><input id="histPrice" type="number" min="0" step="any" placeholder="السعر حسب العملة المختارة">');
+  }
+  const posCurrency = document.getElementById("posLineCurrency");
+  if (posCurrency) posCurrency.value = state.curr || "EGP";
+  freshlyRefreshManagePrices();
+}
+installFreshlyMultiCurrencyUI();
+renderAll();
