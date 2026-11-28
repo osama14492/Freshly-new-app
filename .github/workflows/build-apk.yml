@@ -123,10 +123,40 @@ jobs:
           print(f"Restored {len(manifest)} local product images ({total_bytes:,} bytes).")
           PY
 
-      - name: Build debug APK
+      - name: Prepare stable release signing (when repository secrets are configured)
+        shell: bash
+        env:
+          FRESHLY_KEYSTORE_BASE64: ${{ secrets.FRESHLY_KEYSTORE_BASE64 }}
+          FRESHLY_KEYSTORE_PASSWORD: ${{ secrets.FRESHLY_KEYSTORE_PASSWORD }}
+          FRESHLY_KEY_ALIAS: ${{ secrets.FRESHLY_KEY_ALIAS }}
+          FRESHLY_KEY_PASSWORD: ${{ secrets.FRESHLY_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$FRESHLY_KEYSTORE_BASE64" ] && [ -n "$FRESHLY_KEYSTORE_PASSWORD" ] && [ -n "$FRESHLY_KEY_ALIAS" ] && [ -n "$FRESHLY_KEY_PASSWORD" ]; then
+            KEYSTORE_PATH="$RUNNER_TEMP/freshly-release-signing.jks"
+            printf '%s' "$FRESHLY_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            test -s "$KEYSTORE_PATH"
+            {
+              echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH"
+              echo "ANDROID_KEYSTORE_PASSWORD=$FRESHLY_KEYSTORE_PASSWORD"
+              echo "ANDROID_KEY_ALIAS=$FRESHLY_KEY_ALIAS"
+              echo "ANDROID_KEY_PASSWORD=$FRESHLY_KEY_PASSWORD"
+              echo "FRESHLY_SIGNED_RELEASE=true"
+            } >> "$GITHUB_ENV"
+            echo "Stable release signing key found; preparing signed release APK."
+          else
+            echo "Stable signing secrets are not configured; building a debug APK for testing only."
+            echo "FRESHLY_SIGNED_RELEASE=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build APK
         run: |
           cd "$PROJECT_DIR"
-          gradle --no-daemon --stacktrace assembleDebug
+          if [ "$FRESHLY_SIGNED_RELEASE" = "true" ]; then
+            gradle --no-daemon --stacktrace assembleRelease
+          else
+            gradle --no-daemon --stacktrace assembleDebug
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
