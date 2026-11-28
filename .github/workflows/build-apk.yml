@@ -149,20 +149,43 @@ jobs:
             echo "FRESHLY_SIGNED_RELEASE=false" >> "$GITHUB_ENV"
           fi
 
-      - name: Build APK
+      - name: Build signed release APK
+        shell: bash
         run: |
-          cd "$PROJECT_DIR"
-          if [ "$FRESHLY_SIGNED_RELEASE" = "true" ]; then
-            gradle --no-daemon --stacktrace assembleRelease
-          else
-            gradle --no-daemon --stacktrace assembleDebug
+          set -euo pipefail
+          if [ "$FRESHLY_SIGNED_RELEASE" != "true" ]; then
+            echo "::error::Stable Freshly signing key is required; refusing to publish an unsigned APK."
+            exit 1
           fi
+          cd "$PROJECT_DIR"
+          gradle --no-daemon --stacktrace assembleRelease
+
+      - name: Verify APK signature and alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_PATH="$(find "$PROJECT_DIR/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$APK_PATH"
+          BUILD_TOOLS="$(dirname "$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)")"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          ZIPALIGN="$BUILD_TOOLS/zipalign"
+          test -x "$APKSIGNER"
+          test -x "$ZIPALIGN"
+          VERIFY_OUTPUT="$("$APKSIGNER" verify --verbose --print-certs "$APK_PATH" 2>&1)"
+          printf '%s\\n' "$VERIFY_OUTPUT"
+          ACTUAL_CERT="$(printf '%s\\n' "$VERIFY_OUTPUT" | sed -n 's/.*Signer #1 certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          EXPECTED_CERT="7B040A071BFE46857B2202A91D6E1E631308E2297817DDEF88356927CFCE07FF"
+          if [ "$ACTUAL_CERT" != "$EXPECTED_CERT" ]; then
+            echo "::error::APK signing certificate does not match the established Freshly release certificate."
+            exit 1
+          fi
+          "$ZIPALIGN" -c -v 4 "$APK_PATH"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Freshly-Android-APK
-          path: "**/build/outputs/apk/**/*.apk"
+          path: "**/build/outputs/apk/release/*.apk"
           if-no-files-found: error
           retention-days: 14
 
