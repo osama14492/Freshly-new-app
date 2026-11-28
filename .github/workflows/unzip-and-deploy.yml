@@ -1,8 +1,6 @@
 name: Unzip Uploaded Archive
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +17,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [ -f "settings.gradle" ] && [ -d "app" ]; then
+            echo "The maintained Android project is already present; refusing to overwrite it from an archive."
+            exit 0
+          fi
           shopt -s nullglob
           for z in *.zip; do
             echo "Extracting $z ..."
