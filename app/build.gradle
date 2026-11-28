@@ -14,11 +14,11 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.freshly.premier.v2"
+        applicationId "com.freshly.premier.v3"
         minSdk 24
         targetSdk 34
-        versionCode 4
-        versionName "2.0.2"
+        versionCode 1
+        versionName "2.1.0"
     }
 
     signingConfigs {
