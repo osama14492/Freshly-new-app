@@ -3,6 +3,12 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+def freshlySigningStore = System.getenv("ANDROID_KEYSTORE_PATH")
+def freshlySigningStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+def freshlySigningKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+def freshlySigningKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+def freshlyReleaseSigningReady = [freshlySigningStore, freshlySigningStorePassword, freshlySigningKeyAlias, freshlySigningKeyPassword].every { it != null && !it.trim().isEmpty() }
+
 android {
     namespace 'com.freshly.premier'
     compileSdk 34
@@ -15,9 +21,23 @@ android {
         versionName "2.0.0"
     }
 
+    signingConfigs {
+        if (freshlyReleaseSigningReady) {
+            release {
+                storeFile file(freshlySigningStore)
+                storePassword freshlySigningStorePassword
+                keyAlias freshlySigningKeyAlias
+                keyPassword freshlySigningKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (freshlyReleaseSigningReady) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
