@@ -1,1595 +1,45 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#087bbd">
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js">
-/* === SYNC FIREBASE ID TOKEN TO ANDROID BACKGROUND SERVICE === */
-async function syncFreshlyAuthTokenToAndroid(user) {
-  try {
-    if (!user || !window.FreshlyNotifications || typeof window.FreshlyNotifications.setAuthToken !== "function") return;
-    const token = await user.getIdToken(true);
-    if (token) window.FreshlyNotifications.setAuthToken(token);
-  } catch (_) {}
-}
-
-const _origInitFreshlyFirebase = initFreshlyFirebase;
-initFreshlyFirebase = function() {
-  const ok = _origInitFreshlyFirebase();
-  if (ok && freshlyFirebaseAuth) {
-    freshlyFirebaseAuth.onAuthStateChanged(u => {
-      if (u) syncFreshlyAuthTokenToAndroid(u);
-      else if (window.FreshlyNotifications && typeof window.FreshlyNotifications.setAuthToken === "function") {
-        window.FreshlyNotifications.setAuthToken("");
-      }
-    });
-  }
-  return ok;
+const FRESHLY_FIREBASE_ORDER_SYNC_V1 = true;
+const FRESHLY_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBMH6XnDvVzd_bRYdjq3AKWMq0IqP7F8WU",
+  authDomain: "freshly-pos.firebaseapp.com",
+  projectId: "freshly-pos",
+  storageBucket: "freshly-pos.firebasestorage.app",
+  messagingSenderId: "92150322225",
+  appId: "1:92150322225:web:ced60779ef510197863110",
+  databaseURL: "https://freshly-pos-default-rtdb.firebaseio.com"
 };
 
-setInterval(() => {
-  if (freshlyFirebaseAuth && freshlyFirebaseAuth.currentUser) {
-    syncFreshlyAuthTokenToAndroid(freshlyFirebaseAuth.currentUser);
-  }
-}, 2400000);
-
-</script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-  <title>FRESHLY · PREMIER BEVERIDGE CO</title>
-  <style>
-    :root {
-      --blue: #087bbd;
-      --deep: #063d70;
-      --ink: #07345b;
-      --panel: rgba(255,255,255,0.92);
-      --gold: #f4c35b;
-      --ok: #15803d;
-      --warn: #b45309;
-      --bad: #b91c1c;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, Tahoma, sans-serif;
-      color: var(--ink);
-      background: linear-gradient(180deg, #67d0f4 0%, #e7f8ff 48%, #087dbb 100%) fixed;
-      padding-bottom: 84px;
-    }
-    body:before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background: linear-gradient(180deg, rgba(0,82,140,.16), rgba(0,112,174,.28)),
-                  url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center/cover no-repeat;
-      opacity: .32;
-    }
-    .wrap { max-width: 1120px; margin: auto; padding: 12px; }
-    .head {
-      background: linear-gradient(110deg, rgba(3,65,113,.82), rgba(0,142,190,.46)),
-                  url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center 42%/cover no-repeat;
-      border: 2px solid #fff;
-      border-radius: 22px;
-      padding: 16px 12px;
-      color: #fff;
-      text-align: center;
-      box-shadow: 0 10px 24px rgba(3,70,106,.32);
-    }
-    .brand-main {
-      font-size: clamp(28px, 6.5vw, 46px);
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: #ffffff;
-      text-shadow: 0 3px 0 #064f86, 0 6px 14px rgba(0,25,52,.45);
-    }
-    .brand-sub { font-weight: 800; font-size: 13px; color: #ffe79e; margin-top: 3px; }
-    .brand-tag { font-style: italic; font-size: 13px; color: #eefaff; margin-top: 2px; }
-    .top-meta {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px;
-    }
-    .pill {
-      border: 1px solid rgba(255,255,255,.75);
-      background: rgba(255,255,255,.92);
-      color: var(--deep);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-weight: 800;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .pill.active {
-      background: linear-gradient(145deg, #ffe8a8, #f3b83e);
-      color: var(--deep);
-    }
-    .status-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-      margin: 10px 0; padding: 10px 12px; border-radius: 16px;
-      background: var(--panel); border: 2px solid #fff; font-size: 12px; font-weight: 700;
-    }
-    .panel {
-      background: var(--panel);
-      border: 2px solid #fff;
-      border-radius: 20px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(6,79,120,.16);
-    }
-    .daily-box {
-      border: 2px solid #fff;
-      border-radius: 20px;
-      padding: 14px;
-      margin-bottom: 14px;
-      background: linear-gradient(135deg, rgba(3,94,153,.94), rgba(0,165,207,.85));
-      color: #fff;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-      gap: 10px;
-    }
-    @media (max-width: 520px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    }
-    .card {
-      background: #fff;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1.5px solid #d6f1ff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .card img {
-      width: 100%;
-      aspect-ratio: 1.1;
-      object-fit: contain;
-      background: linear-gradient(145deg, #eafaff, #c9edff);
-      padding: 6px;
-    }
-    .card-body { padding: 9px; }
-    .card-title { font-weight: 800; font-size: 13px; color: var(--deep); min-height: 34px; }
-    .card-price { font-weight: 900; color: var(--blue); margin: 6px 0; font-size: 13px; }
-    .btn {
-      border: 0;
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-weight: 800;
-      font-size: 12px;
-      cursor: pointer;
-      background: var(--blue);
-      color: #fff;
-    }
-    .btn.gold { background: linear-gradient(145deg, #ffe8a8, #f3b83e); color: var(--deep); }
-    .btn.ok { background: var(--ok); color: #fff; }
-    .btn.warn { background: var(--warn); color: #fff; }
-    .btn.bad { background: var(--bad); color: #fff; }
-    .btn.ghost { background: #e3f4fd; color: var(--deep); border: 1px solid #b5e2fa; }
-    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
-    .filters button {
-      border: 1px solid #a9e7ff;
-      background: #fff;
-      color: var(--deep);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-weight: 800;
-      font-size: 12px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .filters button.active { background: linear-gradient(145deg, #ffe8a8, #f3b83e); }
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 12px;
-      border: 1.5px solid #b8e3f8;
-      background: #fff;
-      color: var(--deep);
-      font-family: inherit;
-      font-size: 13px;
-      margin-bottom: 8px;
-    }
-    .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
-    .stat { background: #f2faff; border: 1px solid #cbe9f8; border-radius: 14px; padding: 10px; }
-    .stat b { display: block; font-size: 16px; color: var(--deep); margin-top: 4px; }
-    .list-item {
-      background: #f8fdff; border: 1px solid #cde9f7; border-radius: 14px; padding: 10px; margin-bottom: 8px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      background: linear-gradient(180deg, #075796, #043661);
-      border-top: 2px solid #fff;
-      padding: 6px 4px;
-    }
-    .nav button {
-      background: transparent; border: 0; color: #d8f2ff;
-      font-weight: 800; font-size: 11px; padding: 6px 2px; border-radius: 12px; cursor: pointer;
-    }
-    .nav button.active { background: linear-gradient(145deg, #ffe8a8, #f3b83e); color: var(--deep); }
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 50; background: rgba(2,31,58,.65);
-      display: none; align-items: center; justify-content: center; padding: 12px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal-card {
-      width: min(560px, 100%); max-height: 88vh; overflow-y: auto;
-      background: #f7fcff; border: 2px solid #fff; border-radius: 20px; padding: 14px;
-    }
-    .lock-screen {
-      position: fixed; inset: 0; z-index: 80;
-      background: linear-gradient(180deg, #063d70, #087bbd);
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .lock-screen.open { display: flex; }
-    .lock-card {
-      width: min(400px, 100%); background: #fff; border-radius: 22px; padding: 18px; text-align: center;
-    }
-    [hidden] { display: none !important; }
-  </style>
-</head>
-<body>
-<div class="lock-screen" id="lockScreen">
-  <div class="lock-card">
-    <div style="font-weight:900;font-size:20px;color:#063d70;">FRESHLY · PREMIER</div>
-    <div style="font-size:12px;color:#475569;margin:4px 0 12px;">أدخل رمز الدخول (PIN) لفتح النظام</div>
-    <select id="lockUserSelect"></select>
-    <input type="password" id="lockPinInput" placeholder="رمز PIN" inputmode="numeric">
-    <button class="btn" style="width:100%;" onclick="unlockApp()">دخول</button>
-    <div id="lockError" style="color:#b91c1c;font-size:12px;font-weight:800;margin-top:8px;"></div>
-  </div>
-</div>
-
-<header class="wrap">
-  <div class="head">
-    <div class="brand-main">FRESHLY</div>
-    <div class="brand-sub">PREMIER BEVERIDGE CO</div>
-    <div class="brand-tag">Good Drinks... Good Mood</div>
-
-    <div class="top-meta" id="langBar">
-      <button class="pill active" data-lang="ar" onclick="setLang('ar')">العربية</button>
-      <button class="pill" data-lang="en" onclick="setLang('en')">English</button>
-      <button class="pill" data-lang="de" onclick="setLang('de')">Deutsch</button>
-      <button class="pill" data-lang="fr" onclick="setLang('fr')">Français</button>
-      <button class="pill" data-lang="ru" onclick="setLang('ru')">Русский</button>
-    </div>
-
-    <div class="top-meta" id="currBar">
-      <button class="pill active" data-curr="EGP" onclick="setCurr('EGP')">EGP</button>
-      <button class="pill" data-curr="USD" onclick="setCurr('USD')">USD</button>
-      <button class="pill" data-curr="EUR" onclick="setCurr('EUR')">EUR</button>
-      <button class="pill" onclick="openLockScreen()">🔒 قفل</button>
-    </div>
-  </div>
-
-  <div class="status-bar">
-    <span id="netBadge">● متصل</span>
-    <span id="activeAccountBadge">الحساب: المدير العام</span>
-    <span id="fxSummaryBadge">سعر الصرف: 1$ = 50 ج.م | 1€ = 54 ج.م</span>
-  </div>
-</header>
-
-<main class="wrap">
-  <!-- TAB 1: HOME -->
-  <section id="tab-home">
-    <div class="daily-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div>
-          <div style="font-size:20px;font-weight:900;">⭐ عرض اليوم</div>
-          <div id="todayDateLabel" style="font-size:12px;opacity:.95;"></div>
-        </div>
-        <button class="btn gold" onclick="openDailyModal()">✚ إدارة عرض اليوم</button>
-      </div>
-      <div class="grid" id="dailyGrid" style="margin-top:10px;"></div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">🔎 البحث برقم الغرفة</h3>
-      <div style="display:flex;gap:8px;">
-        <input id="roomSearchInput" placeholder="اكتب رقم الغرفة أو الطاولة (مثال: 102)" style="margin-bottom:0;">
-        <button class="btn" onclick="searchByRoom()">بحث</button>
-        <button class="btn ghost" onclick="clearRoomSearch()">مسح</button>
-      </div>
-      <div id="roomSearchResult" style="margin-top:10px;"></div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">📊 ملخص اليوم</h3>
-      <div class="stats" id="homeStats"></div>
-    </div>
-  </section>
-
-  <!-- TAB 2: MENU -->
-  <section id="tab-menu" hidden>
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">📋 المينيو والأقسام</h3>
-      <div class="filters" id="menuCategoryFilters"></div>
-      <div class="grid" id="menuItemsGrid"></div>
-    </div>
-  </section>
-
-  <!-- TAB 3: INVOICE / POS -->
-  <section id="tab-invoice" hidden>
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">🧾 الكاشير والفاتورة الحالية</h3>
-      <div class="filters" id="posCategoryFilters"></div>
-      <div class="grid" id="posItemsGrid" style="margin-bottom:12px;"></div>
-
-      <div class="row2">
-        <div>
-          <label style="font-size:12px;font-weight:800;">رقم الغرفة / الطاولة</label>
-          <input id="orderRoomInput" placeholder="مثال: غرفة 205 أو طاولة 4">
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">اسم العميل / ملاحظة</label>
-          <input id="orderNoteInput" placeholder="اختياري">
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">طريقة الدفع</label>
-          <select id="orderPayMethod">
-            <option value="cash">كاش</option>
-            <option value="card">فيزا / بطاقة</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="cartItemsBox" style="margin:8px 0;"></div>
-      <div style="font-weight:900;font-size:16px;margin:8px 0;" id="cartTotalText">الإجمالي: 0 ج.م</div>
-
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button class="btn ok" onclick="submitOrder('paid')">✅ تأكيد ودفع الآن</button>
-        <button class="btn warn" onclick="submitOrder('pending')">⏳ حفظ كأوردر معلق حتى الدفع</button>
-        <button class="btn ghost" onclick="clearCart()">تفريغ السلة</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 4: ORDERS & ACCOUNTING -->
-  <section id="tab-orders" hidden>
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">⏳ الأوردرات المعلقة حتى الدفع</h3>
-      <div id="pendingOrdersList"></div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">📜 سجل الطلبات (المدفوعة والمعلقة والملغاة)</h3>
-      <div id="allOrdersList"></div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">💸 المصروفات والطلبيات والمصروفات الشخصية</h3>
-      <div class="row2">
-        <select id="expenseType">
-          <option value="supply">طلبية / خامات</option>
-          <option value="personal">مصروف شخصي</option>
-          <option value="custody">عُهدة / تشغيل</option>
-        </select>
-        <input id="expenseTitle" placeholder="بيان المصروف">
-        <input type="number" step="any" id="expenseAmountEGP" placeholder="المبلغ بالجنيه (EGP)">
-      </div>
-      <button class="btn" onclick="addExpense()">إضافة مصروف</button>
-      <div id="expensesList" style="margin-top:10px;"></div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">📈 تقارير الفترات (من — إلى) وتحويل العملات إلى EGP</h3>
-      <div class="row2">
-        <div>
-          <label style="font-size:12px;font-weight:800;">من تاريخ</label>
-          <input type="date" id="reportFromDate">
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">إلى تاريخ</label>
-          <input type="date" id="reportToDate">
-        </div>
-      </div>
-      <button class="btn" onclick="renderPeriodReport()">عرض التقرير</button>
-      <div id="periodReportBox" style="margin-top:10px;"></div>
-    </div>
-  </section>
-
-  <!-- TAB 5: SETTINGS -->
-  <section id="tab-settings" hidden>
-    <div class="panel" id="exchangeRatesPanel" style="border:2px solid #d6a84f;background:#fffdf5;">
-      <h3 style="margin:0 0 8px;">💱 إعدادات سعر الصرف</h3>
-      <div style="font-size:12px;color:#475569;margin-bottom:8px;">حدد قيمة الدولار واليورو مقابل الجنيه المصري. تُستخدم الأسعار في تحويل وحساب الفواتير والتقارير.</div>
-      <div class="row2">
-        <div><label style="font-size:12px;font-weight:800;">1 دولار USD يساوي كام جنيه؟</label><input type="number" min="0.01" step="any" id="fxUsdInput"></div>
-        <div><label style="font-size:12px;font-weight:800;">1 يورو EUR يساوي كام جنيه؟</label><input type="number" min="0.01" step="any" id="fxEurInput"></div>
-      </div>
-      <button class="btn ok" style="margin-top:8px;" onclick="saveFxRates()">💾 حفظ أسعار الصرف</button>
-    </div>
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">🍹 إدارة الأقسام والأصناف والصور</h3>
-      <div class="row2">
-        <div>
-          <label style="font-size:12px;font-weight:800;">اختر القسم</label>
-          <select id="manageCategorySelect" onchange="onManageCategoryChange()"></select>
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">اختر الصنف</label>
-          <select id="manageItemSelect" onchange="onManageItemChange()"></select>
-        </div>
-      </div>
-      <div class="row2">
-        <div>
-          <label style="font-size:12px;font-weight:800;">اسم الصنف (عربي)</label>
-          <input id="manageItemNameAr">
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">اسم الصنف (إنجليزي)</label>
-          <input id="manageItemNameEn">
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">السعر (EGP)</label>
-          <input type="number" step="any" id="manageItemPriceEGP">
-        </div>
-      </div>
-      <div class="row2">
-        <div>
-          <label style="font-size:12px;font-weight:800;">رابط صورة الصنف</label>
-          <input id="manageItemImageUrl" oninput="previewManageImage()">
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">أو اختر صورة من الهاتف</label>
-          <input type="file" accept="image/*" onchange="onPickItemImageFile(event)">
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-        <img id="manageItemPreview" src="" alt="" style="width:64px;height:64px;object-fit:contain;background:#e8f7ff;border-radius:12px;padding:4px;">
-        <button class="btn ok" onclick="saveItemEdits()">حفظ تعديل الصنف</button>
-        <button class="btn ghost" onclick="resetItemImageToDefault()">استرجاع الصورة الأصلية</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">🕒 إضافة مبيعات سابقة</h3>
-      <div class="row2">
-        <div>
-          <label style="font-size:12px;font-weight:800;">تاريخ البيع السابق</label>
-          <input type="date" id="histDate">
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">الصنف</label>
-          <select id="histItemSelect"></select>
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">الكمية</label>
-          <input type="number" min="1" value="1" id="histQty">
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">رقم الغرفة / ملاحظة</label>
-          <input id="histRoom" placeholder="مثال: غرفة 110">
-        </div>
-      </div>
-      <button class="btn" onclick="addHistoricalSale()">تسجيل مبيعات سابقة</button>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">🔐 الحسابات والصلاحيات (PIN)</h3>
-      <div id="accountsList" style="margin-bottom:10px;"></div>
-      <div class="row2">
-        <input id="newAccName" placeholder="اسم الحساب الجديد">
-        <select id="newAccRole">
-          <option value="cashier">كاشير (Cashier)</option>
-          <option value="staff">موظف (Staff)</option>
-          <option value="manager">مدير (Manager)</option>
-        </select>
-        <input id="newAccPin" placeholder="رمز PIN (مثال: 1234)">
-      </div>
-      <button class="btn" onclick="addAccount()">إضافة حساب</button>
-      <div id="auditLogList" style="margin-top:10px;"></div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin:0 0 8px;">🔔 نغمة استقبال الأوردرات والـ QR والعملات والنسخ الاحتياطي</h3>
-      <div class="row2">
-        <div>
-          <label style="font-size:12px;font-weight:800;">نغمة التنبيه</label>
-          <select id="tonePresetSelect" onchange="saveToneSettings()">
-            <option value="chime">نغمة بحرية هادئة</option>
-            <option value="bell">جرس طلبات سريع</option>
-            <option value="custom">نغمة مخصصة من الهاتف</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;">اختيار ملف صوتي من الهاتف</label>
-          <input type="file" accept="audio/*" onchange="onPickAudioFile(event)">
-        </div>
-      </div>
-      <button class="btn ghost" onclick="playOrderTone()">▶ تجربة النغمة</button>
-
-      <div style="margin-top:10px;">
-        <label style="font-size:12px;font-weight:800;">رابط الـ QR القديم / المنيو البديل</label>
-        <input id="externalQrUrl" placeholder="https://...">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button class="btn" onclick="saveExternalQr()">حفظ رابط QR</button>
-          <button class="btn ghost" onclick="openExternalQr()">فتح الرابط الخارجي</button>
-          <button class="btn ok" onclick="exportBackupJson()">💾 حفظ نسخة احتياطية في مجلد Freshly Backups</button>
-          <button class="btn ghost" onclick="document.getElementById('backupImportFile').click()">استيراد نسخة احتياطية JSON</button>
-          <input id="backupImportFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)">
-        </div>
-      </div>
-    </div>
-    <div class="panel" id="freshlyNotificationPanel">
-      <h3 style="margin:0 0 8px;">🔔 إشعارات الهاتف</h3>
-      <div style="font-size:12px;color:#475569;line-height:1.7;margin-bottom:8px;">فعّل إشعارات Freshly حتى يصلك تنبيه عند وصول طلب جديد من منيو QR.</div>
-      <button class="btn ok" onclick="openFreshlyNotificationSettings()">فتح إعدادات إشعارات الهاتف</button>
-      <button class="btn ghost" onclick="testFreshlyNotification()">تجربة الإشعار</button>
-      <div style="font-size:11px;color:#64748b;margin-top:8px;">إذا كانت الحالة Blocked، فعّل السماح بالإشعارات من صفحة إعدادات الهاتف التي ستفتح.</div>
-    </div>
-    <div class="panel" id="firebaseOrderSyncPanel">
-      <h3 style="margin:0 0 8px;">📡 استقبال طلبات منيو QR على هذا التطبيق</h3>
-      <div style="font-size:12px;color:#475569;line-height:1.7;margin-bottom:8px;">اربط حساب Firebase المصرح له بقراءة طلبات Freshly. تحفظ جلسة الدخول بواسطة Firebase ولا تحفظ كلمة المرور داخل بيانات التطبيق.</div>
-      <div class="row2">
-        <input id="firebaseSyncEmail" type="email" autocomplete="username" placeholder="بريد حساب Firebase">
-        <input id="firebaseSyncPassword" type="password" autocomplete="current-password" placeholder="كلمة مرور حساب Firebase">
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn ok" onclick="connectFirebaseOrderSync()">تفعيل استقبال الطلبات</button>
-        <button class="btn ghost" onclick="disconnectFirebaseOrderSync()">تسجيل الخروج من المزامنة</button>
-      </div>
-      <div id="firebaseSyncStatus" style="font-size:12px;font-weight:800;margin-top:8px;">حالة المزامنة: غير متصل</div>
-    </div>
-  </section>
-</main>
-
-<!-- DAILY PICKS MODAL -->
-<div class="modal-bg" id="dailyModal">
-  <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong>إدارة عرض اليوم</strong>
-      <button class="btn ghost" onclick="closeDailyModal()">✕</button>
-    </div>
-    <input id="dailySearchInput" placeholder="ابحث عن مشروب..." oninput="renderDailyChoices()">
-    <div id="dailyChoicesBox"></div>
-    <div style="position:sticky;bottom:-14px;background:#f7fcff;padding:10px 0 2px;border-top:1px solid #cde9f7;margin-top:10px;">
-      <div id="dailySelectionCount" style="font-size:12px;font-weight:900;color:#063d70;margin-bottom:8px;">الأصناف المختارة: 0</div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn ok" style="flex:1;" onclick="saveDailyChoices()">💾 حفظ عرض اليوم</button>
-        <button class="btn ghost" onclick="closeDailyModal()">إلغاء</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- EDIT ORDER MODAL -->
-<div class="modal-bg" id="editOrderModal">
-  <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong>تعديل الطلب / الفاتورة</strong>
-      <button class="btn ghost" onclick="closeEditOrderModal()">✕</button>
-    </div>
-    <input type="hidden" id="editOrderId">
-    <label style="font-size:12px;font-weight:800;">رقم الغرفة / الطاولة</label>
-    <input id="editOrderRoom">
-    <label style="font-size:12px;font-weight:800;">الإجمالي (EGP)</label>
-    <input type="number" step="any" id="editOrderTotal">
-    <label style="font-size:12px;font-weight:800;">الحالة</label>
-    <select id="editOrderStatus">
-      <option value="paid">مدفوع</option>
-      <option value="pending">معلق حتى الدفع</option>
-      <option value="cancelled">ملغي</option>
-    </select>
-    <div style="display:flex;gap:8px;margin-top:8px;">
-      <button class="btn ok" onclick="saveOrderEdit()">حفظ التعديل</button>
-      <button class="btn ghost" onclick="closeEditOrderModal()">إلغاء</button>
-    </div>
-  </div>
-</div>
-
-<nav class="nav">
-  <button id="nav-home" class="active" onclick="switchTab('home')">🏠 الرئيسية</button>
-  <button id="nav-menu" onclick="switchTab('menu')">🍹 المنيو</button>
-  <button id="nav-invoice" onclick="switchTab('invoice')">🧾 الفاتورة</button>
-  <button id="nav-orders" onclick="switchTab('orders')">📊 الطلبات والحسابات</button>
-  <button id="nav-settings" onclick="switchTab('settings')">⚙️ الإعدادات</button>
-</nav>
-
-<script>
-const IMAGE_BY_ID = Object.freeze({"ms_mango":"images/ms_mango.webp","ms_strawberry":"images/ms_strawberry.webp","ms_chocolate":"images/ms_chocolate.webp","ms_caramel":"images/ms_caramel.webp","ms_oreo":"images/ms_oreo.webp","ms_passion":"images/ms_passion.webp","ms_kiwi":"images/ms_kiwi.jpg","ms_pina":"images/ms_pina.jpg","ms_pineapple":"images/ms_pineapple.jpg","ms_blueberry":"images/ms_blueberry.webp","ms_mixberry":"images/ms_mixberry.jpg","ms_pistachio":"images/ms_pistachio.webp","ms_lotus":"images/ms_lotus.webp","ic_pistachio":"images/ic_pistachio.jpg","ic_caramel_hazelnut":"images/ic_caramel_hazelnut.jpg","ic_mocha":"images/ic_mocha.jpg","ic_hazelnut":"images/ic_hazelnut.jpg","ic_caramel":"images/ic_caramel.jpg","ic_classic":"images/ic_classic.jpg","ic_latte":"images/ic_latte.jpg","ic_chocolate":"images/ic_chocolate.jpg","ic_spanish":"images/ic_spanish.jpg","fj_pomegranate":"images/fj_pomegranate.jpg","fj_apple":"images/fj_apple.jpg","fj_lemon_mint":"images/fj_lemon_mint.jpg","fj_strawberry":"images/fj_strawberry.jpg","fj_mango":"images/fj_mango.jpg","fj_banana_milk":"images/fj_banana_milk.jpg","fj_watermelon":"images/fj_watermelon.jpg","fj_orange":"images/fj_orange.jpg","fj_cantaloupe":"images/fj_cantaloupe.jpg","fp_small":"images/fp_small.webp","fp_medium":"images/fp_medium.webp","fp_large":"images/fp_large.webp","mc_blueberry":"images/mc_blueberry.jpg","mc_coconut":"images/mc_coconut.jpg","mc_mango":"images/mc_mango.jpg","mc_classic":"images/mc_classic.jpg","mc_strawberry":"images/mc_strawberry.jpg","mc_pistachio":"images/mc_pistachio.jpg","mc_caramel":"images/mc_caramel.jpg","mc_vanilla":"images/mc_vanilla.jpg","mc_espresso":"images/mc_espresso.jpg","fr_caramel_cookies":"images/fr_caramel_cookies.jpg","fr_oreo":"images/fr_oreo.jpg","fr_hazelnut":"images/fr_hazelnut.jpg","fr_lotus":"images/fr_lotus.jpg","fr_classic":"images/fr_classic.jpg","fr_caramel":"images/fr_caramel.jpg","fr_choc_hazelnut":"images/fr_choc_hazelnut.jpg","fr_chocolate":"images/fr_chocolate.jpg","fr_pistachio":"images/fr_pistachio.jpg","it_peach":"images/it_peach.jpg","it_passion":"images/it_passion.jpg","it_orange":"images/it_orange.jpg","it_strawberry":"images/it_strawberry.jpg","it_blueberry":"images/it_blueberry.jpg","it_mango":"images/it_mango.jpg","it_classic":"images/it_classic.jpg","it_apple":"images/it_apple.jpg","it_lemon":"images/it_lemon.jpg","sm_lemon_mint":"images/sm_lemon_mint.jpg","sm_banana":"images/sm_banana.jpg","sm_mango":"images/sm_mango.jpg","sm_watermelon":"images/sm_watermelon.jpg","sm_cantaloupe":"images/sm_cantaloupe.jpg","sm_passion":"images/sm_passion.jpg","sm_strawberry":"images/sm_strawberry.jpg","sm_blueberry":"images/sm_blueberry.jpg","sm_peach":"images/sm_peach.jpg","sm_pineapple":"images/sm_pineapple.jpg","sm_kiwi_lemon_mint":"images/sm_kiwi_lemon_mint.jpg","sm_peach_orange":"images/sm_peach_orange.jpg","sm_mixberry":"images/sm_mixberry.jpg","sm_taste_of_love":"images/sm_taste_of_love.jpg","mj_classic":"images/mj_classic.jpg","mj_orange":"images/mj_orange.jpg","mj_mango":"images/mj_mango.jpg","mj_strawberry":"images/mj_strawberry.jpg","mj_peach":"images/mj_peach.jpg","mj_blueberry":"images/mj_blueberry.jpg","mj_pineapple":"images/mj_pineapple.webp","mj_kiwi":"images/mj_kiwi.jpg","mj_blue_ocean":"images/mj_blue_ocean.jpg","mj_red_bull":"images/mj_red_bull.jpg","mj_red_sea":"images/mj_red_sea.jpg","mj_winter_light":"images/mj_winter_light.jpg","hd_turkish":"images/hd_turkish.jpg","hd_french":"images/hd_french.jpg","hd_spanish_latte":"images/hd_spanish_latte.jpg","hd_pistachio_latte":"images/hd_pistachio_latte.jpg","hd_double_macchiato":"images/hd_double_macchiato.jpg","hd_latte":"images/hd_latte.jpg","hd_cappuccino":"images/hd_cappuccino.jpg","hd_american":"images/hd_american.jpg","hd_caramel_latte":"images/hd_caramel_latte.jpg","hd_hot_matcha":"images/hd_hot_matcha.jpg","hd_hot_chocolate":"images/hd_hot_chocolate.jpg","sd_nescafe_can":"images/sd_nescafe_can.jpg","sd_lipton_can":"images/sd_lipton_can.jpg","sd_redbull_can":"images/sd_redbull_can.jpg","sd_coke_triple":"images/sd_coke_triple.jpg","sd_coke_coffee":"images/sd_coke_coffee.jpg","sd_pepsi_zero":"images/sd_pepsi_zero.jpg","sd_pringles":"images/sd_pringles.jpg","ad_brown_sugar":"images/ad_brown_sugar.webp","ad_milk_tea":"images/ad_milk_tea.webp","ad_tiger_milk_tea":"images/ad_tiger_milk_tea.webp","ad_taro_milk_tea":"images/ad_taro_milk_tea.webp","en_mix_mango":"images/en_mix_mango.jpg","en_mix_hazelnut":"images/en_mix_hazelnut.webp","en_mix_classic":"images/en_mix_classic.webp"});
-
-const CATEGORIES = [
-  { id: "milkshake", names: { ar: "ميلك شيك", en: "Milkshake", de: "Milchshake", fr: "Milkshake", ru: "Милкшейк" } },
-  { id: "iced_coffee", names: { ar: "آيس كوفي", en: "Iced Coffee", de: "Eiskaffee", fr: "Café Glacé", ru: "Айс Кофе" } },
-  { id: "fresh_juice", names: { ar: "عصائر فريش", en: "Fresh Juices", de: "Frische Säfte", fr: "Jus Frais", ru: "Свежие соки" } },
-  { id: "fruit_platters", names: { ar: "أطباق فاكهة فريش", en: "Fruit Platters", de: "Obstteller", fr: "Assiettes Fruits", ru: "Фруктовые тарелки" } },
-  { id: "matcha", names: { ar: "الماتشا", en: "Matcha", de: "Matcha", fr: "Matcha", ru: "Матча" } },
-  { id: "frappe", names: { ar: "فرابيه", en: "Frappe", de: "Frappé", fr: "Frappé", ru: "Фраппе" } },
-  { id: "iced_tea", names: { ar: "آيس تي", en: "Iced Tea", de: "Eistee", fr: "Thé Glacé", ru: "Айс Ти" } },
-  { id: "smoothie", names: { ar: "سموزي", en: "Smoothie", de: "Smoothie", fr: "Smoothie", ru: "Смузи" } },
-  { id: "mojito", names: { ar: "موهيتو", en: "Mojito", de: "Mojito", fr: "Mojito", ru: "Мохито" } },
-  { id: "hot_drinks", names: { ar: "مشروبات ساخنة", en: "Hot Drinks", de: "Heißgetränke", fr: "Boissons Chaudes", ru: "Горячие напитки" } },
-  { id: "soft_drinks", names: { ar: "سوفت درينكس", en: "Soft Drinks", de: "Softdrinks", fr: "Boissons Fraîches", ru: "Напитки" } },
-  { id: "asian_drinks", names: { ar: "مشروبات آسيوية", en: "Asian Drinks", de: "Asiatische Getränke", fr: "Boissons Asiatiques", ru: "Азиатские напитки" } },
-  { id: "energy_refresh", names: { ar: "الطاقة والانتعاش", en: "Energy & Refreshment", de: "Energie", fr: "Énergie", ru: "Энергия" } }
-];
-
-const INITIAL_ITEMS = [
-  ["ms_mango","milkshake",300,"ميلك شيك : مانجو","Milkshake : Mango"],
-  ["ms_strawberry","milkshake",300,"ميلك شيك : فراولة","Milkshake : Strawberry"],
-  ["ms_chocolate","milkshake",300,"ميلك شيك : شيكولاتة","Milkshake : Chocolate"],
-  ["ms_caramel","milkshake",300,"ميلك شيك : كراميل","Milkshake : Caramel"],
-  ["ms_oreo","milkshake",300,"ميلك شيك : اوريو","Milkshake : Oreo"],
-  ["ms_passion","milkshake",300,"ميلك شيك : باشون فروت","Milkshake : Passion Fruit"],
-  ["ms_kiwi","milkshake",300,"ميلك شيك : كيوي","Milkshake : Kiwi"],
-  ["ms_pina","milkshake",300,"ميلك شيك : بينا كولادا","Milkshake : Pina Colada"],
-  ["ms_pineapple","milkshake",300,"ميلك شيك : أناناس","Milkshake : Pineapple"],
-  ["ms_blueberry","milkshake",300,"ميلك شيك : بلوبيري","Milkshake : Blueberry"],
-  ["ms_mixberry","milkshake",300,"ميلك شيك : ميكس بيري","Milkshake : Mix Berry"],
-  ["ms_pistachio","milkshake",300,"ميلك شيك : بستاشيو","Milkshake : Pistachio"],
-  ["ms_lotus","milkshake",300,"ميلك شيك : لوتس","Milkshake : Lotus"],
-  ["ic_pistachio","iced_coffee",300,"آيس كوفي : بستاشيو","Iced Coffee : Pistachio"],
-  ["ic_caramel_hazelnut","iced_coffee",300,"آيس كوفي : كراميل بندق","Iced Coffee : Caramel Hazelnut"],
-  ["ic_mocha","iced_coffee",300,"آيس كوفي : آيس موكا","Iced Coffee : Iced Mocha"],
-  ["ic_hazelnut","iced_coffee",300,"آيس كوفي : بندق","Iced Coffee : Hazelnut"],
-  ["ic_caramel","iced_coffee",300,"آيس كوفي : كراميل","Iced Coffee : Caramel"],
-  ["ic_classic","iced_coffee",300,"آيس كوفي : كلاسيك","Iced Coffee : Classic"],
-  ["ic_latte","iced_coffee",300,"آيس كوفي : آيس لاتيه","Iced Coffee : Iced Latte"],
-  ["ic_chocolate","iced_coffee",300,"آيس كوفي : شيكولاتة","Iced Coffee : Chocolate"],
-  ["ic_spanish","iced_coffee",300,"آيس كوفي : آيس سبانيش لاتيه","Iced Coffee : Iced Spanish Latte"],
-  ["fj_pomegranate","fresh_juice",300,"عصائر فريش : رمان","Fresh Juices : Pomegranate"],
-  ["fj_apple","fresh_juice",300,"عصائر فريش : تفاح","Fresh Juices : Apple"],
-  ["fj_lemon_mint","fresh_juice",300,"عصائر فريش : ليمون نعناع","Fresh Juices : Lemon Mint"],
-  ["fj_strawberry","fresh_juice",300,"عصائر فريش : فراولة","Fresh Juices : Strawberry"],
-  ["fj_mango","fresh_juice",300,"عصائر فريش : مانجو","Fresh Juices : Mango"],
-  ["fj_banana_milk","fresh_juice",300,"عصائر فريش : موز باللبن","Fresh Juices : Banana with Milk"],
-  ["fj_watermelon","fresh_juice",300,"عصائر فريش : بطيخ","Fresh Juices : Watermelon"],
-  ["fj_orange","fresh_juice",300,"عصائر فريش : برتقال","Fresh Juices : Orange"],
-  ["fj_cantaloupe","fresh_juice",300,"عصائر فريش : كانتلوب","Fresh Juices : Cantaloupe"],
-  ["fp_small","fruit_platters",300,"اطباق فاكهة فريش : طبق صغير","Fruit Platters : Small Plate"],
-  ["fp_medium","fruit_platters",450,"اطباق فاكهة فريش : طبق وسط","Fruit Platters : Medium Plate"],
-  ["fp_large","fruit_platters",600,"اطباق فاكهة فريش : طبق كبير","Fruit Platters : Large Plate"],
-  ["mc_blueberry","matcha",300,"الماتشا : بلوبيري","Matcha : Blueberry"],
-  ["mc_coconut","matcha",300,"الماتشا : جوز هند","Matcha : Coconut"],
-  ["mc_mango","matcha",300,"الماتشا : مانجو","Matcha : Mango"],
-  ["mc_classic","matcha",300,"الماتشا : كلاسيك","Matcha : Classic"],
-  ["mc_strawberry","matcha",300,"الماتشا : فراولة","Matcha : Strawberry"],
-  ["mc_pistachio","matcha",300,"الماتشا : بستاشيو","Matcha : Pistachio"],
-  ["mc_caramel","matcha",300,"الماتشا : كراميل","Matcha : Caramel"],
-  ["mc_vanilla","matcha",300,"الماتشا : فانيليا","Matcha : Vanilla"],
-  ["mc_espresso","matcha",300,"الماتشا : اسبريسو","Matcha : Espresso"],
-  ["fr_caramel_cookies","frappe",300,"فرابيه : كراميل كوكيز","Frappe : Caramel Cookies"],
-  ["fr_oreo","frappe",300,"فرابيه : اوريو","Frappe : Oreo"],
-  ["fr_hazelnut","frappe",300,"فرابيه : بندق","Frappe : Hazelnut"],
-  ["fr_lotus","frappe",300,"فرابيه : لوتس","Frappe : Lotus"],
-  ["fr_classic","frappe",300,"فرابيه : كلاسيك","Frappe : Classic"],
-  ["fr_caramel","frappe",300,"فرابيه : كراميل","Frappe : Caramel"],
-  ["fr_choc_hazelnut","frappe",300,"فرابيه : شيكولاتة بندق","Frappe : Chocolate Hazelnut"],
-  ["fr_chocolate","frappe",300,"فرابيه : شيكولاتة","Frappe : Chocolate"],
-  ["fr_pistachio","frappe",300,"فرابيه : بستاشيو","Frappe : Pistachio"],
-  ["it_peach","iced_tea",300,"آيس تي : خوخ","Iced Tea : Peach"],
-  ["it_passion","iced_tea",300,"آيس تي : باشون فروت","Iced Tea : Passion Fruit"],
-  ["it_orange","iced_tea",300,"آيس تي : برتقال","Iced Tea : Orange"],
-  ["it_strawberry","iced_tea",300,"آيس تي : فراولة","Iced Tea : Strawberry"],
-  ["it_blueberry","iced_tea",300,"آيس تي : بلوبيري","Iced Tea : Blueberry"],
-  ["it_mango","iced_tea",300,"آيس تي : مانجو","Iced Tea : Mango"],
-  ["it_classic","iced_tea",300,"آيس تي : كلاسيك","Iced Tea : Classic"],
-  ["it_apple","iced_tea",300,"آيس تي : تفاح","Iced Tea : Apple"],
-  ["it_lemon","iced_tea",300,"آيس تي : ليمون","Iced Tea : Lemon"],
-  ["sm_lemon_mint","smoothie",300,"سموزي : ليمون نعناع","Smoothie : Lemon Mint"],
-  ["sm_banana","smoothie",300,"سموزي : موز","Smoothie : Banana"],
-  ["sm_mango","smoothie",300,"سموزي : مانجو","Smoothie : Mango"],
-  ["sm_watermelon","smoothie",300,"سموزي : بطيخ","Smoothie : Watermelon"],
-  ["sm_cantaloupe","smoothie",300,"سموزي : كانتلوب","Smoothie : Cantaloupe"],
-  ["sm_passion","smoothie",300,"سموزي : باشون فروت","Smoothie : Passion Fruit"],
-  ["sm_strawberry","smoothie",300,"سموزي : فراولة","Smoothie : Strawberry"],
-  ["sm_blueberry","smoothie",300,"سموزي : بلوبيري","Smoothie : Blueberry"],
-  ["sm_peach","smoothie",300,"سموزي : خوخ","Smoothie : Peach"],
-  ["sm_pineapple","smoothie",300,"سموزي : أناناس","Smoothie : Pineapple"],
-  ["sm_kiwi_lemon_mint","smoothie",300,"سموزي : كيوي ليمون نعناع","Smoothie : Kiwi Lemon Mint"],
-  ["sm_peach_orange","smoothie",300,"سموزي : خوخ برتقال","Smoothie : Peach Orange"],
-  ["sm_mixberry","smoothie",300,"سموزي : ميكس بيري","Smoothie : Mixberry"],
-  ["sm_taste_of_love","smoothie",300,"سموزي : تيست اوف لوف","Smoothie : Taste Of Love"],
-  ["mj_classic","mojito",300,"موهيتو : كلاسيك","Mojito : Classic"],
-  ["mj_orange","mojito",300,"موهيتو : برتقال","Mojito : Orange"],
-  ["mj_mango","mojito",300,"موهيتو : مانجو","Mojito : Mango"],
-  ["mj_strawberry","mojito",300,"موهيتو : فراولة","Mojito : Strawberry"],
-  ["mj_peach","mojito",300,"موهيتو : خوخ","Mojito : Peach"],
-  ["mj_blueberry","mojito",300,"موهيتو : بلوبيري","Mojito : Blueberry"],
-  ["mj_pineapple","mojito",300,"موهيتو : أناناس","Mojito : Pineapple"],
-  ["mj_kiwi","mojito",300,"موهيتو : كيوي","Mojito : Kiwi"],
-  ["mj_blue_ocean","mojito",300,"موهيتو : بلو اوشن","Mojito : Blue Ocean"],
-  ["mj_red_bull","mojito",300,"موهيتو : ريد بول","Mojito : Red Bull"],
-  ["mj_red_sea","mojito",300,"موهيتو : ريد سي","Mojito : Red Sea Mojito"],
-  ["mj_winter_light","mojito",300,"موهيتو : وينتر لايت","Mojito : Winter light Mojito"],
-  ["hd_turkish","hot_drinks",200,"مشروبات ساخنة : قهوة تركي","Hot Drinks : Turkish Coffee"],
-  ["hd_french","hot_drinks",300,"مشروبات ساخنة : قهوة فرنساوي","Hot Drinks : French Coffee"],
-  ["hd_spanish_latte","hot_drinks",300,"مشروبات ساخنة : سبانيش لاتيه","Hot Drinks : Spanish Latte"],
-  ["hd_pistachio_latte","hot_drinks",300,"مشروبات ساخنة : بستاشيو لاتيه","Hot Drinks : Pistachio Latte"],
-  ["hd_double_macchiato","hot_drinks",300,"مشروبات ساخنة : دبل ميكاتو","Hot Drinks : Double Macchiato"],
-  ["hd_latte","hot_drinks",300,"مشروبات ساخنة : لاتيه","Hot Drinks : Caffè Latte"],
-  ["hd_cappuccino","hot_drinks",300,"مشروبات ساخنة : كابتشينو","Hot Drinks : Cappuccino"],
-  ["hd_american","hot_drinks",300,"مشروبات ساخنة : امريكان كوفي","Hot Drinks : American Coffee"],
-  ["hd_caramel_latte","hot_drinks",300,"مشروبات ساخنة : لاتيه كراميل","Hot Drinks : Caramel Latte"],
-  ["hd_hot_matcha","hot_drinks",300,"مشروبات ساخنة : هوت ماتشا","Hot Drinks : Hot Matcha"],
-  ["hd_hot_chocolate","hot_drinks",300,"مشروبات ساخنة : شوكولاتة ساخنة","Hot Drinks : Hot Chocolate"],
-  ["sd_nescafe_can","soft_drinks",300,"سوفت درينكس : كانز نسكافيه","Soft Drinks : Nescafe Can"],
-  ["sd_lipton_can","soft_drinks",300,"سوفت درينكس : كانز ليبتون آيس تي","Soft Drinks : Lipton Iced Tea Can"],
-  ["sd_redbull_can","soft_drinks",300,"سوفت درينكس : كانز ريد بول","Soft Drinks : Red Bull Can"],
-  ["sd_coke_triple","soft_drinks",300,"سوفت درينكس : كوكاكولا تريبل زيرو","Soft Drinks : Coca-Cola Triple Zero"],
-  ["sd_coke_coffee","soft_drinks",300,"سوفت درينكس : كوكاكولا كوفي","Soft Drinks : Coca-Cola Coffee"],
-  ["sd_pepsi_zero","soft_drinks",300,"سوفت درينكس : بيبسي زيرو","Soft Drinks : Pepsi Zero"],
-  ["sd_pringles","soft_drinks",300,"سوفت درينكس : برنجلز","Soft Drinks : Pringles"],
-  ["ad_brown_sugar","asian_drinks",300,"مشروبات آسيوية : براون شوجر","Asian Drinks : Brown Sugar Milk Tea"],
-  ["ad_milk_tea","asian_drinks",300,"مشروبات آسيوية : ميلك تي","Asian Drinks : Milk Tea"],
-  ["ad_tiger_milk_tea","asian_drinks",300,"مشروبات آسيوية : تايجر ميلك تي","Asian Drinks : Tiger Milk Tea"],
-  ["ad_taro_milk_tea","asian_drinks",300,"مشروبات آسيوية : تارو ميلك تي","Asian Drinks : Taro Milk Tea"],
-  ["en_mix_mango","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس مانجو","Energy & Refreshment : Energy Mix Mango"],
-  ["en_mix_hazelnut","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس بندق","Energy & Refreshment : Energy Mix Hazelnut"],
-  ["en_mix_classic","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس كلاسيك","Energy & Refreshment : Energy Mix Classic"]
-].map(([id, categoryId, priceEGP, ar, en]) => {
-  const image = IMAGE_BY_ID[id] || "images/fallback.svg";
-  return {
-    id,
-    categoryId,
-    priceEGP,
-    defaultImage: image,
-    image,
-    names: { ar, en, de: en, fr: en, ru: en }
-  };
-});
-
-const STORAGE_KEY = "freshly_premier_state_v1";
-
-function defaultState() {
-  const todayStr = new Date().toISOString().slice(0, 10);
-  return {
-    lang: "ar",
-    curr: "EGP",
-    fx: { USD: 50, EUR: 54 },
-    items: INITIAL_ITEMS,
-    dailyIds: ["mj_classic", "ic_caramel", "mc_pistachio", "ms_lotus"],
-    orders: [],
-    expenses: [],
-    accounts: [
-      { id: "acc_mgr", name: "المدير العام", role: "manager", pin: "1111" },
-      { id: "acc_csh", name: "كاشير الوردية", role: "cashier", pin: "2222" },
-      { id: "acc_stf", name: "موظف البار والخدمة", role: "staff", pin: "3333" }
-    ],
-    currentAccountId: "acc_mgr",
-    auditLog: [],
-    tonePreset: "chime",
-    customAudioData: "",
-    externalQrUrl: "",
-    reportFrom: todayStr,
-    reportTo: todayStr
-  };
-}
-
-let state = loadState();
-let cart = [];
-let dailyDraftIds = [];
-let selectedMenuCat = "all";
-let selectedPosCat = "all";
-
-function mergeItemsWithCurrentImages(savedItems, defaultItems) {
-  const defaultsById = new Map(defaultItems.map(item => [item.id, item]));
-  return (Array.isArray(savedItems) ? savedItems : []).map(savedItem => {
-    const base = defaultsById.get(savedItem.id);
-    if (!base) return savedItem;
-    const savedImage = String(savedItem.image || "");
-    const isLegacyDefault = !savedImage ||
-      savedImage === savedItem.defaultImage ||
-      savedImage === `https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/main/images/${savedItem.id}.webp` ||
-      savedImage === `images/${savedItem.id}.webp`;
-    return {
-      ...base,
-      ...savedItem,
-      defaultImage: base.defaultImage,
-      image: isLegacyDefault ? base.image : savedImage
-    };
-  });
-}
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const defaults = defaultState();
-    if (!raw) return defaults;
-    const parsed = JSON.parse(raw);
-    return {
-      ...defaults,
-      ...parsed,
-      items: mergeItemsWithCurrentImages(parsed.items, defaults.items),
-      fx: { ...defaults.fx, ...(parsed.fx || {}) }
-    };
-  } catch (_) {
-    return defaultState();
-  }
-}
-
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function getCurrentAccount() {
-  return state.accounts.find(a => a.id === state.currentAccountId) || state.accounts[0];
-}
-
-function canManagerAction() {
-  return getCurrentAccount().role === "manager";
-}
-
-function canCashierOrManagerAction() {
-  const r = getCurrentAccount().role;
-  return r === "manager" || r === "cashier";
-}
-
-function addAudit(actionText) {
-  state.auditLog.unshift({
-    id: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    by: getCurrentAccount().name,
-    role: getCurrentAccount().role,
-    text: actionText,
-    at: new Date().toLocaleString("ar-EG")
-  });
-  state.auditLog = state.auditLog.slice(0, 80);
-  saveState();
-}
-
-function formatMoneyFromEGP(egpAmount) {
-  const num = Number(egpAmount || 0);
-  if (state.curr === "USD") {
-    return "$" + (num / state.fx.USD).toFixed(2);
-  }
-  if (state.curr === "EUR") {
-    return "€" + (num / state.fx.EUR).toFixed(2);
-  }
-  return Math.round(num).toLocaleString("ar-EG") + " ج.م";
-}
-
-function setLang(l) {
-  state.lang = l;
-  document.documentElement.lang = l;
-  document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
-  document.querySelectorAll("#langBar .pill").forEach(b => b.classList.toggle("active", b.dataset.lang === l));
-  saveState();
-  renderAll();
-}
-
-function setCurr(c) {
-  state.curr = c;
-  document.querySelectorAll("#currBar .pill[data-curr]").forEach(b => b.classList.toggle("active", b.dataset.curr === c));
-  saveState();
-  renderAll();
-}
-
-function switchTab(tabName) {
-  const tabs = ["home", "menu", "invoice", "orders", "settings"];
-  tabs.forEach(t => {
-    const el = document.getElementById("tab-" + t);
-    if (el) el.hidden = (t !== tabName);
-    const navBtn = document.getElementById("nav-" + t);
-    if (navBtn) navBtn.classList.toggle("active", t === tabName);
-  });
-  renderAll();
-}
-
-function openLockScreen() {
-  const sel = document.getElementById("lockUserSelect");
-  sel.innerHTML = state.accounts.map(a => `<option value="${a.id}" ${a.id === state.currentAccountId ? "selected" : ""}>${a.name} (${a.role})</option>`).join("");
-  document.getElementById("lockPinInput").value = "";
-  document.getElementById("lockError").textContent = "";
-  document.getElementById("lockScreen").classList.add("open");
-}
-
-function unlockApp() {
-  const accId = document.getElementById("lockUserSelect").value;
-  const pin = document.getElementById("lockPinInput").value.trim();
-  const acc = state.accounts.find(a => a.id === accId);
-  if (!acc || acc.pin !== pin) {
-    document.getElementById("lockError").textContent = "رمز PIN غير صحيح";
-    return;
-  }
-  state.currentAccountId = acc.id;
-  addAudit("دخول إلى الحساب: " + acc.name);
-  saveState();
-  document.getElementById("lockScreen").classList.remove("open");
-  renderAll();
-}
-
-function itemCardHtml(item, showAddBtn = true) {
-  const title = item.names[state.lang] || item.names.ar;
-  return `
-    <div class="card">
-      <img src="${item.image}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${item.defaultImage}';">
-      <div class="card-body">
-        <div class="card-title">${title}</div>
-        <div class="card-price">${formatMoneyFromEGP(item.priceEGP)}</div>
-        ${showAddBtn ? `<button class="btn" style="width:100%;" onclick="addToCart('${item.id}')">+ إضافة</button>` : ""}
-      </div>
-    </div>
-  `;
-}
-
-function renderDaily() {
-  document.getElementById("todayDateLabel").textContent = new Intl.DateTimeFormat("ar-EG", {
-    weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Africa/Cairo"
-  }).format(new Date());
-
-  const dailyItems = state.items.filter(i => state.dailyIds.includes(i.id));
-  document.getElementById("dailyGrid").innerHTML = dailyItems.length
-    ? dailyItems.map(i => itemCardHtml(i, true)).join("")
-    : `<div style="color:#fff;">لم يتم تحديد أصناف في عرض اليوم بعد.</div>`;
-}
-
-function openDailyModal() {
-  dailyDraftIds = [...state.dailyIds];
-  document.getElementById("dailySearchInput").value = "";
-  renderDailyChoices();
-  document.getElementById("dailyModal").classList.add("open");
-}
-
-function closeDailyModal() {
-  document.getElementById("dailyModal").classList.remove("open");
-}
-
-function renderDailyChoices() {
-  const q = (document.getElementById("dailySearchInput").value || "").trim().toLowerCase();
-  const filtered = state.items.filter(i => (i.names.ar + " " + i.names.en + " " + i.id).toLowerCase().includes(q));
-  document.getElementById("dailyChoicesBox").innerHTML = filtered.map(i => `
-    <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:8px 10px;border-radius:10px;margin-bottom:6px;cursor:pointer;">
-      <input type="checkbox" style="width:auto;margin:0;" value="${i.id}" ${dailyDraftIds.includes(i.id) ? "checked" : ""} onchange="toggleDailyChoice(this)">
-      <img src="${i.image}" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.onerror=null;this.src='${i.defaultImage}';">
-      <span style="font-weight:700;font-size:12px;">${i.names[state.lang] || i.names.ar} — ${formatMoneyFromEGP(i.priceEGP)}</span>
-    </label>
-  `).join("");
-  updateDailySelectionCount();
-}
-
-function toggleDailyChoice(checkbox) {
-  const id = checkbox.value;
-  if (checkbox.checked && !dailyDraftIds.includes(id)) dailyDraftIds.push(id);
-  if (!checkbox.checked) dailyDraftIds = dailyDraftIds.filter(x => x !== id);
-  updateDailySelectionCount();
-}
-
-function updateDailySelectionCount() {
-  const el = document.getElementById("dailySelectionCount");
-  if (el) el.textContent = "الأصناف المختارة: " + dailyDraftIds.length;
-}
-
-function saveDailyChoices() {
-  state.dailyIds = [...new Set(dailyDraftIds)];
-  addAudit("تحديث عرض اليوم (" + state.dailyIds.length + " أصناف)");
-  saveState();
-  closeDailyModal();
-  renderDaily();
-  alert("تم حفظ عرض اليوم بنجاح");
-}
-
-function renderMenuAndPos() {
-  const catButtonsHtml = (activeCat, fnName) =>
-    [`<button class="${activeCat === "all" ? "active" : ""}" onclick="${fnName}('all')">الكل</button>`]
-      .concat(CATEGORIES.map(c => `<button class="${activeCat === c.id ? "active" : ""}" onclick="${fnName}('${c.id}')">${c.names[state.lang] || c.names.ar}</button>`))
-      .join("");
-
-  document.getElementById("menuCategoryFilters").innerHTML = catButtonsHtml(selectedMenuCat, "selectMenuCat");
-  const menuList = state.items.filter(i => selectedMenuCat === "all" || i.categoryId === selectedMenuCat);
-  document.getElementById("menuItemsGrid").innerHTML = menuList.map(i => itemCardHtml(i, true)).join("");
-
-  document.getElementById("posCategoryFilters").innerHTML = catButtonsHtml(selectedPosCat, "selectPosCat");
-  const posList = state.items.filter(i => selectedPosCat === "all" || i.categoryId === selectedPosCat);
-  document.getElementById("posItemsGrid").innerHTML = posList.map(i => itemCardHtml(i, true)).join("");
-}
-
-function selectMenuCat(catId) { selectedMenuCat = catId; renderMenuAndPos(); }
-function selectPosCat(catId) { selectedPosCat = catId; renderMenuAndPos(); }
-
-function addToCart(itemId) {
-  const item = state.items.find(i => i.id === itemId);
-  if (!item) return;
-  const existing = cart.find(c => c.itemId === itemId);
-  if (existing) {
-    existing.qty += 1;
-  } else {
-    cart.push({ itemId, name: item.names[state.lang] || item.names.ar, priceEGP: item.priceEGP, qty: 1 });
-  }
-  playOrderTone();
-  renderCart();
-}
-
-function toggleFreshlyCart() {
-  const details = document.getElementById("freshlyCartDetails");
-  if (!details) return;
-  details.hidden = !details.hidden;
-  const button = document.getElementById("freshlyCartToggle");
-  if (button) button.setAttribute("aria-expanded", String(!details.hidden));
-}
-function changeCartQty(idx, delta) {
-  if (!cart[idx]) return;
-  cart[idx].qty += delta;
-  if (cart[idx].qty <= 0) cart.splice(idx, 1);
-  renderCart();
-}
-
-function clearCart() {
-  cart = [];
-  renderCart();
-}
-
-function renderCart() {
-  const box = document.getElementById("cartItemsBox");
-  if (!cart.length) {
-    box.innerHTML = `<div style="color:#64748b;font-size:12px;">السلة فارغة — اضغط على أي صنف لإضافته.</div>`;
-    document.getElementById("cartTotalText").textContent = "الإجمالي: " + formatMoneyFromEGP(0);
-    return;
-  }
-  const totalEGP = cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
-  box.innerHTML = cart.map((c, idx) => `
-    <div class="list-item">
-      <div><b>${c.name}</b> — ${formatMoneyFromEGP(c.priceEGP * c.qty)}</div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button class="btn ghost" onclick="changeCartQty(${idx}, -1)">-</button>
-        <b>${c.qty}</b>
-        <button class="btn ghost" onclick="changeCartQty(${idx}, 1)">+</button>
-      </div>
-    </div>
-  `).join("");
-  document.getElementById("cartTotalText").textContent = "الإجمالي: " + formatMoneyFromEGP(totalEGP);
-}
-
-function submitOrder(status) {
-  if (!cart.length) {
-    alert("اختر صنفاً واحداً على الأقل أولاً");
-    return;
-  }
-  const room = (document.getElementById("orderRoomInput").value || "").trim() || "بدون غرفة";
-  const note = (document.getElementById("orderNoteInput").value || "").trim();
-  const payMethod = document.getElementById("orderPayMethod").value;
-  const totalEGP = cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
-  const now = new Date();
-
-  const order = {
-    id: "ORD-" + Date.now().toString().slice(-6),
-    createdAt: now.toISOString(),
-    dateStr: now.toISOString().slice(0, 10),
-    timeStr: now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
-    room,
-    note,
-    payMethod,
-    status,
-    totalEGP,
-    items: cart.map(x => ({ ...x }))
-  };
-
-  state.orders.unshift(order);
-  addAudit(`إنشاء طلب ${order.id} للغرفة (${room}) بحالة (${status})`);
-  saveState();
-  cart = [];
-  document.getElementById("orderNoteInput").value = "";
-  renderCart();
-  renderAll();
-  switchTab("orders");
-}
-
-function settlePendingOrder(orderId) {
-  if (!canCashierOrManagerAction()) {
-    alert("صلاحية الكاشير أو المدير مطلوبة لتحصيل الأوردر");
-    return;
-  }
-  const ord = state.orders.find(o => o.id === orderId);
-  if (!ord) return;
-  ord.status = "paid";
-  ord.settledAt = new Date().toISOString();
-  finishFirebaseMenuOrder(ord, "paid");
-  addAudit("تحصيل أوردر معلق " + ord.id + " للغرفة " + ord.room);
-  saveState();
-  renderAll();
-}
-
-function cancelOrder(orderId) {
-  if (!canManagerAction()) {
-    alert("إلغاء الطلبات متاح لحساب المدير فقط");
-    return;
-  }
-  const ord = state.orders.find(o => o.id === orderId);
-  if (!ord) return;
-  ord.status = "cancelled";
-  finishFirebaseMenuOrder(ord, "cancelled");
-  addAudit("إلغاء الطلب " + ord.id);
-  saveState();
-  renderAll();
-}
-
-function openEditOrderModal(orderId) {
-  if (!canManagerAction()) {
-    alert("تعديل الفواتير والطلبات متاح لحساب المدير فقط");
-    return;
-  }
-  const ord = state.orders.find(o => o.id === orderId);
-  if (!ord) return;
-  document.getElementById("editOrderId").value = ord.id;
-  document.getElementById("editOrderRoom").value = ord.room;
-  document.getElementById("editOrderTotal").value = ord.totalEGP;
-  document.getElementById("editOrderStatus").value = ord.status;
-  document.getElementById("editOrderModal").classList.add("open");
-}
-
-function closeEditOrderModal() {
-  document.getElementById("editOrderModal").classList.remove("open");
-}
-
-function saveOrderEdit() {
-  const id = document.getElementById("editOrderId").value;
-  const ord = state.orders.find(o => o.id === id);
-  if (!ord) return;
-  ord.room = (document.getElementById("editOrderRoom").value || "").trim() || ord.room;
-  ord.totalEGP = Number(document.getElementById("editOrderTotal").value || ord.totalEGP);
-  ord.status = document.getElementById("editOrderStatus").value;
-  addAudit("تعديل بيانات الطلب " + ord.id);
-  saveState();
-  closeEditOrderModal();
-  renderAll();
-}
-
-function elapsedMinutesText(isoStr) {
-  const mins = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 60000));
-  if (mins < 60) return `منذ ${mins} دقيقة`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return `منذ ${h} ساعة و ${m} دقيقة`;
-}
-
-function renderOrdersAndAccounting() {
-  const pending = state.orders.filter(o => o.status === "pending");
-  document.getElementById("pendingOrdersList").innerHTML = pending.length
-    ? pending.map(o => `
-      <div class="list-item">
-        <div>
-          <b>${o.id}</b> — غرفة: <b>${o.room}</b> (${elapsedMinutesText(o.createdAt)})
-          <div style="font-size:12px;color:#334155;">${o.items.map(i => `${i.name} ×${i.qty}`).join(" ، ")}</div>
-          <div style="font-weight:900;color:#b45309;">المستحق: ${formatMoneyFromEGP(o.totalEGP)}</div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn ok" onclick="settlePendingOrder('${o.id}')">✔ تحصيل الآن</button>
-          <button class="btn ghost" onclick="openEditOrderModal('${o.id}')">تعديل</button>
-          <button class="btn bad" onclick="cancelOrder('${o.id}')">إلغاء</button>
-        </div>
-      </div>
-    `).join("")
-    : `<div style="color:#64748b;font-size:12px;">لا توجد أوردرات معلقة حالياً.</div>`;
-
-  document.getElementById("allOrdersList").innerHTML = state.orders.length
-    ? state.orders.slice(0, 40).map(o => {
-      const badge = o.status === "paid" ? "مدفوع" : (o.status === "pending" ? "معلق" : "ملغي");
-      return `
-        <div class="list-item">
-          <div>
-            <b>${o.id}</b> [${badge}] — غرفة: <b>${o.room}</b> — ${o.dateStr} ${o.timeStr || ""}
-            <div style="font-size:12px;color:#334155;">${o.items.map(i => `${i.name} ×${i.qty}`).join(" ، ")}</div>
-            <div style="font-weight:800;">${formatMoneyFromEGP(o.totalEGP)}</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button class="btn ghost" onclick="openEditOrderModal('${o.id}')">تعديل</button>
-            ${o.status !== "cancelled" ? `<button class="btn bad" onclick="cancelOrder('${o.id}')">إلغاء</button>` : ""}
-          </div>
-        </div>
-      `;
-    }).join("")
-    : `<div style="color:#64748b;font-size:12px;">لا توجد طلبات مسجلة بعد.</div>`;
-
-  document.getElementById("expensesList").innerHTML = state.expenses.length
-    ? state.expenses.map(e => `
-      <div class="list-item">
-        <div><b>${e.title}</b> (${e.type}) — ${e.dateStr}</div>
-        <b>${formatMoneyFromEGP(e.amountEGP)}</b>
-      </div>
-    `).join("")
-    : `<div style="color:#64748b;font-size:12px;">لا توجد مصروفات مسجلة.</div>`;
-
-  renderPeriodReport();
-}
-
-function addExpense() {
-  if (!canCashierOrManagerAction()) {
-    alert("صلاحية الكاشير أو المدير مطلوبة لتسجيل المصروفات");
-    return;
-  }
-  const type = document.getElementById("expenseType").value;
-  const title = (document.getElementById("expenseTitle").value || "").trim();
-  const amountEGP = Number(document.getElementById("expenseAmountEGP").value || 0);
-  if (!title || amountEGP <= 0) {
-    alert("أدخل بيان المصروف ومبلغاً صحيحاً");
-    return;
-  }
-  const dateStr = new Date().toISOString().slice(0, 10);
-  state.expenses.unshift({ id: "EXP-" + Date.now(), type, title, amountEGP, dateStr });
-  addAudit(`إضافة مصروف (${title}) بقيمة ${amountEGP} EGP`);
-  document.getElementById("expenseTitle").value = "";
-  document.getElementById("expenseAmountEGP").value = "";
-  saveState();
-  renderAll();
-}
-
-function renderPeriodReport() {
-  const fromVal = document.getElementById("reportFromDate").value || state.reportFrom;
-  const toVal = document.getElementById("reportToDate").value || state.reportTo;
-  state.reportFrom = fromVal;
-  state.reportTo = toVal;
-  saveState();
-
-  const paidOrders = state.orders.filter(o => o.status === "paid" && o.dateStr >= fromVal && o.dateStr <= toVal);
-  const pendingOrders = state.orders.filter(o => o.status === "pending" && o.dateStr >= fromVal && o.dateStr <= toVal);
-  const exps = state.expenses.filter(e => e.dateStr >= fromVal && e.dateStr <= toVal);
-
-  const salesEGP = paidOrders.reduce((s, o) => s + Number(o.totalEGP || 0), 0);
-  const pendingEGP = pendingOrders.reduce((s, o) => s + Number(o.totalEGP || 0), 0);
-  const expEGP = exps.reduce((s, e) => s + Number(e.amountEGP || 0), 0);
-  const netEGP = salesEGP - expEGP;
-
-  document.getElementById("periodReportBox").innerHTML = `
-    <div class="stats">
-      <div class="stat"><span>المبيعات المحصلة (EGP)</span><b>${Math.round(salesEGP).toLocaleString("ar-EG")} ج.م</b></div>
-      <div class="stat"><span>ما يعادل بالدولار</span><b>$${(salesEGP / state.fx.USD).toFixed(2)}</b></div>
-      <div class="stat"><span>ما يعادل باليورو</span><b>€${(salesEGP / state.fx.EUR).toFixed(2)}</b></div>
-      <div class="stat"><span>المصروفات</span><b>${Math.round(expEGP).toLocaleString("ar-EG")} ج.م</b></div>
-      <div class="stat"><span>الأوردرات المعلقة</span><b>${Math.round(pendingEGP).toLocaleString("ar-EG")} ج.م</b></div>
-      <div class="stat"><span>صافي الفترة</span><b>${Math.round(netEGP).toLocaleString("ar-EG")} ج.م</b></div>
-    </div>
-  `;
-}
-
-function searchByRoom() {
-  const q = (document.getElementById("roomSearchInput").value || "").trim().toLowerCase();
-  if (!q) {
-    document.getElementById("roomSearchResult").innerHTML = "";
-    return;
-  }
-  const matched = state.orders.filter(o => o.status !== "cancelled" && String(o.room || "").toLowerCase().includes(q));
-  if (!matched.length) {
-    document.getElementById("roomSearchResult").innerHTML = `<div style="color:#64748b;font-size:12px;">لا توجد طلبات مسجلة لهذا الرقم.</div>`;
-    return;
-  }
-  const itemCounts = {};
-  let totalRoomEGP = 0;
-  matched.forEach(o => {
-    totalRoomEGP += Number(o.totalEGP || 0);
-    o.items.forEach(it => {
-      itemCounts[it.name] = (itemCounts[it.name] || 0) + Number(it.qty || 1);
-    });
-  });
-  const listHtml = Object.entries(itemCounts).map(([name, qty]) => `<li><b>${name}</b> × ${qty}</li>`).join("");
-  document.getElementById("roomSearchResult").innerHTML = `
-    <div class="list-item" style="display:block;">
-      <div><b>إجمالي طلبات الغرفة:</b> ${formatMoneyFromEGP(totalRoomEGP)} (${matched.length} طلبات)</div>
-      <ul style="margin:6px 0 0;padding-right:18px;">${listHtml}</ul>
-    </div>
-  `;
-}
-
-function clearRoomSearch() {
-  document.getElementById("roomSearchInput").value = "";
-  document.getElementById("roomSearchResult").innerHTML = "";
-}
-
-function renderHomeStats() {
-  const today = new Date().toISOString().slice(0, 10);
-  const todayPaid = state.orders.filter(o => o.status === "paid" && o.dateStr === today).reduce((s, o) => s + o.totalEGP, 0);
-  const todayPending = state.orders.filter(o => o.status === "pending").reduce((s, o) => s + o.totalEGP, 0);
-  const todayExp = state.expenses.filter(e => e.dateStr === today).reduce((s, e) => s + e.amountEGP, 0);
-  document.getElementById("homeStats").innerHTML = `
-    <div class="stat"><span>مبيعات اليوم</span><b>${formatMoneyFromEGP(todayPaid)}</b></div>
-    <div class="stat"><span>أوردرات معلقة</span><b>${formatMoneyFromEGP(todayPending)}</b></div>
-    <div class="stat"><span>مصروفات اليوم</span><b>${formatMoneyFromEGP(todayExp)}</b></div>
-    <div class="stat"><span>صافي اليوم</span><b>${formatMoneyFromEGP(todayPaid - todayExp)}</b></div>
-  `;
-}
-
-function renderSettings() {
-  const catSel = document.getElementById("manageCategorySelect");
-  const curCat = catSel.value || CATEGORIES[0].id;
-  catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}" ${c.id === curCat ? "selected" : ""}>${c.names.ar}</option>`).join("");
-  onManageCategoryChange();
-
-  const histSel = document.getElementById("histItemSelect");
-  if (!histSel.options.length) {
-    histSel.innerHTML = state.items.map(i => `<option value="${i.id}">${i.names.ar} (${i.priceEGP} ج.م)</option>`).join("");
-  }
-  document.getElementById("histDate").value = document.getElementById("histDate").value || new Date().toISOString().slice(0, 10);
-
-  document.getElementById("accountsList").innerHTML = state.accounts.map(a => `
-    <div class="list-item">
-      <div><b>${a.name}</b> — الصلاحية: <b>${a.role}</b> — PIN: <b>${canManagerAction() ? a.pin : "****"}</b></div>
-      ${a.id !== state.currentAccountId ? `<button class="btn ghost" onclick="quickSwitchAccount('${a.id}')">تبديل الحساب</button>` : `<span style="color:#15803d;font-weight:800;">نشط</span>`}
-    </div>
-  `).join("");
-
-  document.getElementById("auditLogList").innerHTML = state.auditLog.slice(0, 10).map(l => `
-    <div style="font-size:11px;color:#334155;padding:4px 0;border-bottom:1px dashed #cbd5e1;">• ${l.text} — بواسطة <b>${l.by}</b> (${l.at})</div>
-  `).join("");
-
-  document.getElementById("tonePresetSelect").value = state.tonePreset;
-  document.getElementById("fxUsdInput").value = state.fx.USD;
-  document.getElementById("fxEurInput").value = state.fx.EUR;
-  document.getElementById("externalQrUrl").value = state.externalQrUrl || "";
-  document.getElementById("reportFromDate").value = state.reportFrom;
-  document.getElementById("reportToDate").value = state.reportTo;
-}
-
-function quickSwitchAccount(accId) {
-  const pin = prompt("أدخل رمز PIN لهذا الحساب:");
-  if (pin === null) return;
-  const acc = state.accounts.find(a => a.id === accId);
-  if (!acc || acc.pin !== pin.trim()) {
-    alert("رمز PIN غير صحيح");
-    return;
-  }
-  state.currentAccountId = acc.id;
-  addAudit("تبديل الحساب إلى " + acc.name);
-  saveState();
-  renderAll();
-}
-
-function addAccount() {
-  if (!canManagerAction()) {
-    alert("إضافة الحسابات متاحة للمدير فقط");
-    return;
-  }
-  const name = (document.getElementById("newAccName").value || "").trim();
-  const role = document.getElementById("newAccRole").value;
-  const pin = (document.getElementById("newAccPin").value || "").trim();
-  if (!name || !pin) {
-    alert("أدخل الاسم ورمز PIN");
-    return;
-  }
-  state.accounts.push({ id: "acc_" + Date.now(), name, role, pin });
-  addAudit("إضافة حساب جديد: " + name);
-  document.getElementById("newAccName").value = "";
-  document.getElementById("newAccPin").value = "";
-  saveState();
-  renderSettings();
-}
-
-function onManageCategoryChange() {
-  const catId = document.getElementById("manageCategorySelect").value;
-  const list = state.items.filter(i => i.categoryId === catId);
-  const itemSel = document.getElementById("manageItemSelect");
-  itemSel.innerHTML = list.map(i => `<option value="${i.id}">${i.names.ar}</option>`).join("");
-  onManageItemChange();
-}
-
-function onManageItemChange() {
-  const itemId = document.getElementById("manageItemSelect").value;
-  const item = state.items.find(i => i.id === itemId);
-  if (!item) return;
-  document.getElementById("manageItemNameAr").value = item.names.ar;
-  document.getElementById("manageItemNameEn").value = item.names.en;
-  document.getElementById("manageItemPriceEGP").value = item.priceEGP;
-  document.getElementById("manageItemImageUrl").value = item.image;
-  previewManageImage();
-}
-
-function previewManageImage() {
-  const url = (document.getElementById("manageItemImageUrl").value || "").trim();
-  const itemId = document.getElementById("manageItemSelect").value;
-  const item = state.items.find(i => i.id === itemId);
-  const img = document.getElementById("manageItemPreview");
-  img.src = url || (item ? item.defaultImage : "");
-}
-
-function onPickItemImageFile(ev) {
-  const file = ev.target.files && ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    document.getElementById("manageItemImageUrl").value = reader.result;
-    previewManageImage();
-  };
-  reader.readAsDataURL(file);
-}
-
-function resetItemImageToDefault() {
-  const itemId = document.getElementById("manageItemSelect").value;
-  const item = state.items.find(i => i.id === itemId);
-  if (!item) return;
-  item.image = item.defaultImage;
-  document.getElementById("manageItemImageUrl").value = item.defaultImage;
-  previewManageImage();
-  saveState();
-  renderAll();
-}
-
-function saveItemEdits() {
-  if (!canManagerAction()) {
-    alert("تعديل الأصناف والصور متاح للمدير فقط");
-    return;
-  }
-  const itemId = document.getElementById("manageItemSelect").value;
-  const item = state.items.find(i => i.id === itemId);
-  if (!item) return;
-  item.names.ar = (document.getElementById("manageItemNameAr").value || "").trim() || item.names.ar;
-  item.names.en = (document.getElementById("manageItemNameEn").value || "").trim() || item.names.en;
-  item.priceEGP = Number(document.getElementById("manageItemPriceEGP").value || item.priceEGP);
-  item.image = (document.getElementById("manageItemImageUrl").value || "").trim() || item.defaultImage;
-  addAudit("تعديل الصنف: " + item.names.ar);
-  saveState();
-  renderAll();
-  alert("تم حفظ تعديلات الصنف");
-}
-
-function addHistoricalSale() {
-  if (!canManagerAction()) {
-    alert("إضافة المبيعات السابقة متاحة للمدير فقط");
-    return;
-  }
-  const dateStr = document.getElementById("histDate").value;
-  const itemId = document.getElementById("histItemSelect").value;
-  const qty = Math.max(1, Number(document.getElementById("histQty").value || 1));
-  const room = (document.getElementById("histRoom").value || "").trim() || "مبيعات سابقة";
-  const item = state.items.find(i => i.id === itemId);
-  if (!dateStr || !item) return;
-
-  const totalEGP = item.priceEGP * qty;
-  const ord = {
-    id: "HIST-" + Date.now().toString().slice(-6),
-    createdAt: dateStr + "T12:00:00.000Z",
-    dateStr,
-    timeStr: "سابق",
-    room,
-    note: "مبيعات سابقة",
-    payMethod: "cash",
-    status: "paid",
-    totalEGP,
-    items: [{ itemId: item.id, name: item.names.ar, priceEGP: item.priceEGP, qty }]
-  };
-  state.orders.unshift(ord);
-  addAudit(`إضافة مبيعات سابقة بتاريخ ${dateStr} (${item.names.ar} ×${qty})`);
-  saveState();
-  renderAll();
-  alert("تمت إضافة المبيعات السابقة بنجاح");
-}
-
-function saveToneSettings() {
-  state.tonePreset = document.getElementById("tonePresetSelect").value;
-  saveState();
-}
-
-function onPickAudioFile(ev) {
-  const file = ev.target.files && ev.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    state.customAudioData = reader.result;
-    state.tonePreset = "custom";
-    document.getElementById("tonePresetSelect").value = "custom";
-    saveState();
-    playOrderTone();
-  };
-  reader.readAsDataURL(file);
-}
-
-function playOrderTone() {
-  if (state.tonePreset === "custom" && state.customAudioData) {
-    try {
-      const audio = new Audio(state.customAudioData);
-      audio.play().catch(() => {});
-      return;
-    } catch (_) {}
-  }
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = state.tonePreset === "bell" ? "triangle" : "sine";
-    osc.frequency.setValueAtTime(state.tonePreset === "bell" ? 880 : 660, ctx.currentTime);
-    gain.gain.setValueAtTime(0.12, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.35);
-  } catch (_) {}
-}
-
-function saveFxRates() {
-  if (!canManagerAction()) {
-    alert("تعديل أسعار الصرف متاح للمدير فقط");
-    return;
-  }
-  const usd = Number(document.getElementById("fxUsdInput").value || 50);
-  const eur = Number(document.getElementById("fxEurInput").value || 54);
-  if (usd > 0) state.fx.USD = usd;
-  if (eur > 0) state.fx.EUR = eur;
-  addAudit(`تحديث أسعار الصرف: USD=${state.fx.USD}, EUR=${state.fx.EUR}`);
-  saveState();
-  renderAll();
-}
-
-function saveExternalQr() {
-  state.externalQrUrl = (document.getElementById("externalQrUrl").value || "").trim();
-  saveState();
-  alert("تم حفظ رابط الـ QR");
-}
-
-function openExternalQr() {
-  const url = (document.getElementById("externalQrUrl").value || "").trim();
-  if (!url) {
-    alert("أدخل رابط الـ QR أولاً");
-    return;
-  }
-  window.open(url, "_blank");
-}
-
-function exportBackupJson() {
-  const json = JSON.stringify(state, null, 2);
-  const fileName = "Freshly-Backup-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
-  if (window.FreshlyBackup && typeof window.FreshlyBackup.saveBackup === "function") {
-    try {
-      const result = window.FreshlyBackup.saveBackup(json, fileName);
-      if (String(result).startsWith("ERROR:")) throw new Error(String(result).slice(6));
-      alert("تم حفظ النسخة الاحتياطية بنجاح داخل مجلد Documents/Freshly Backups.\\n" + result);
-      return;
-    } catch (error) {
-      alert("تعذر الحفظ في مجلد النسخ الاحتياطية: " + error.message);
-      return;
-    }
-  }
-  const blob = new Blob([json], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = fileName;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-  alert("تم تجهيز ملف النسخة الاحتياطية. إذا لم يظهر في مجلد Freshly Backups، استخدم مجلد التنزيلات.");
-}
-
-function importBackupJson(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  if (!confirm("سيتم استيراد النسخة الاحتياطية واستبدال البيانات الحالية في هذا التطبيق. هل تريد المتابعة؟")) {
-    event.target.value = "";
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const imported = JSON.parse(String(reader.result || ""));
-      if (!imported || !Array.isArray(imported.items) || imported.items.length === 0) {
-        throw new Error("Invalid backup structure");
-      }
-      const defaults = defaultState();
-      const importedFx = { ...defaults.fx, ...(imported.fx || {}) };
-      if (!Number.isFinite(Number(importedFx.USD)) || Number(importedFx.USD) <= 0 || Number(importedFx.USD) === 6) {
-        importedFx.USD = 50;
-      }
-      state = {
-        ...defaults,
-        ...imported,
-        items: mergeItemsWithCurrentImages(imported.items, defaults.items),
-        fx: importedFx
-      };
-      saveState();
-      renderAll();
-      alert("تم استيراد النسخة الاحتياطية بنجاح.");
-    } catch (_) {
-      alert("ملف النسخة الاحتياطية غير صالح أو لا يحتوي على بيانات Freshly.");
-    } finally {
-      event.target.value = "";
-    }
-  };
-  reader.readAsText(file);
-}
-
-const FRESHLY_FIREBASE_ORDER_SYNC_V1 = true;
-const FRESHLY_FIREBASE_CONFIG = { apiKey:"AIzaSyBMH6XnDvVzd_bRYdjq3AKWMq0IqP7F8WU", authDomain:"freshly-pos.firebaseapp.com", projectId:"freshly-pos", storageBucket:"freshly-pos.firebasestorage.app", messagingSenderId:"92150322225", appId:"1:92150322225:web:ced60779ef510197863110", databaseURL:"https://freshly-pos-default-rtdb.firebaseio.com" };
-let freshlyFirebaseAuth = null, freshlyFirebaseDb = null, freshlyPendingOrdersRef = null, freshlyFirebaseListenerStarted = false;
+let freshlyFirebaseAuth = null;
+let freshlyFirebaseDb = null;
+let freshlyPendingOrdersRef = null;
+let freshlyFirebaseListenerStarted = false;
 let freshlyFirebaseSdkLoading = false;
+let freshlySyncInFlight = false;
+
 function loadFreshlyFirebaseScript(src) {
   return new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[src="' + src + '"]');
+    if (existing) {
+      if (existing.dataset.loaded === "1") {
+        resolve();
+        return;
+      }
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error("تعذر تحميل مكتبة Firebase.")), { once: true });
+      return;
+    }
     const script = document.createElement("script");
     script.src = src;
-    script.onload = resolve;
+    script.async = true;
+    script.onload = () => {
+      script.dataset.loaded = "1";
+      resolve();
+    };
     script.onerror = () => reject(new Error("تعذر تحميل مكتبة Firebase."));
     document.head.appendChild(script);
   });
 }
+
 async function ensureFreshlyFirebaseSdk() {
   if (freshlyFirebaseSdkLoading) return;
   if (!navigator.onLine) {
@@ -1614,745 +64,250 @@ async function ensureFreshlyFirebaseSdk() {
     freshlyFirebaseSdkLoading = false;
   }
 }
-function setFirebaseSyncStatus(message, good=false) { const el=document.getElementById("firebaseSyncStatus"); if(!el)return; el.textContent="حالة المزامنة: "+message; el.style.color=good?"#15803d":"#b45309"; }
+
+function setFirebaseSyncStatus(message, good = false) {
+  const el = document.getElementById("firebaseSyncStatus");
+  if (!el) return;
+  el.textContent = "حالة المزامنة: " + message;
+  el.style.color = good ? "#15803d" : "#b45309";
+}
+
 function initFreshlyFirebase() {
-  if(!window.firebase){setFirebaseSyncStatus("مكتبات الاتصال غير متاحة؛ التطبيق المحلي ما زال يعمل.");return false;}
-  try { if(!firebase.apps.length)firebase.initializeApp(FRESHLY_FIREBASE_CONFIG); freshlyFirebaseAuth=firebase.auth(); freshlyFirebaseDb=firebase.database();
-    freshlyFirebaseAuth.onAuthStateChanged(user=>{if(user)startFreshlyPendingOrderListener();else{stopFreshlyPendingOrderListener();setFirebaseSyncStatus("لم يتم تسجيل الدخول إلى حساب استقبال الطلبات.");}},error=>setFirebaseSyncStatus("تعذر التحقق من الحساب: "+error.message)); return true;
-  } catch(error){setFirebaseSyncStatus("فشل تهيئة Firebase: "+error.message);return false;}
+  if (!window.firebase) {
+    setFirebaseSyncStatus("مكتبات الاتصال غير متاحة؛ التطبيق المحلي ما زال يعمل.");
+    return false;
+  }
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(FRESHLY_FIREBASE_CONFIG);
+    }
+    freshlyFirebaseAuth = firebase.auth();
+    freshlyFirebaseDb = firebase.database();
+    if (!freshlyFirebaseAuth._freshlyAuthHookAttached) {
+      freshlyFirebaseAuth._freshlyAuthHookAttached = true;
+      freshlyFirebaseAuth.onAuthStateChanged(user => {
+        if (user) {
+          startFreshlyPendingOrderListener();
+          syncPendingOrdersOnce();
+        } else {
+          stopFreshlyPendingOrderListener();
+          setFirebaseSyncStatus("لم يتم تسجيل الدخول إلى حساب استقبال الطلبات.");
+        }
+      }, error => {
+        setFirebaseSyncStatus("تعذر التحقق من الحساب: " + error.message);
+      });
+    } else if (freshlyFirebaseAuth.currentUser) {
+      startFreshlyPendingOrderListener();
+      syncPendingOrdersOnce();
+    }
+    return true;
+  } catch (error) {
+    setFirebaseSyncStatus("فشل تهيئة Firebase: " + error.message);
+    return false;
+  }
 }
-async function connectFirebaseOrderSync(){
-  if(!initFreshlyFirebase())return; const email=(document.getElementById("firebaseSyncEmail").value||"").trim(); const password=document.getElementById("firebaseSyncPassword").value||"";
-  if(!email||!password){setFirebaseSyncStatus("أدخل بريد وكلمة مرور حساب Firebase المصرح لهما.");return;}
-  setFirebaseSyncStatus("جارٍ التحقق من الحساب..."); try{await freshlyFirebaseAuth.signInWithEmailAndPassword(email,password);document.getElementById("firebaseSyncPassword").value="";setFirebaseSyncStatus("تم تسجيل الدخول؛ جارٍ ربط شاشة الطلبات.",true);}catch(error){setFirebaseSyncStatus("تعذر تسجيل الدخول: "+error.message);}
+
+async function connectFirebaseOrderSync() {
+  if (!initFreshlyFirebase()) return;
+  const emailEl = document.getElementById("firebaseSyncEmail");
+  const passEl = document.getElementById("firebaseSyncPassword");
+  const email = ((emailEl && emailEl.value) || "").trim();
+  const password = (passEl && passEl.value) || "";
+  if (!email || !password) {
+    setFirebaseSyncStatus("أدخل بريد وكلمة مرور حساب Firebase المصرح لهما.");
+    return;
+  }
+  setFirebaseSyncStatus("جارٍ التحقق من الحساب...");
+  try {
+    await freshlyFirebaseAuth.signInWithEmailAndPassword(email, password);
+    if (passEl) passEl.value = "";
+    setFirebaseSyncStatus("تم تسجيل الدخول؛ جارٍ ربط شاشة الطلبات.", true);
+    startFreshlyPendingOrderListener();
+    await syncPendingOrdersOnce();
+  } catch (error) {
+    setFirebaseSyncStatus("تعذر تسجيل الدخول: " + error.message);
+  }
 }
-async function disconnectFirebaseOrderSync(){try{stopFreshlyPendingOrderListener();if(freshlyFirebaseAuth)await freshlyFirebaseAuth.signOut();setFirebaseSyncStatus("تم تسجيل الخروج من المزامنة.");}catch(error){setFirebaseSyncStatus("تعذر تسجيل الخروج: "+error.message);}}
-function stopFreshlyPendingOrderListener(){if(freshlyPendingOrdersRef)freshlyPendingOrdersRef.off("child_added");freshlyPendingOrdersRef=null;freshlyFirebaseListenerStarted=false;}
-function openFreshlyNotificationSettings(){
-  if(window.FreshlyNotifications && typeof window.FreshlyNotifications.openNotificationSettings==="function"){
+
+async function disconnectFirebaseOrderSync() {
+  try {
+    stopFreshlyPendingOrderListener();
+    if (freshlyFirebaseAuth) await freshlyFirebaseAuth.signOut();
+    setFirebaseSyncStatus("تم تسجيل الخروج من المزامنة.");
+  } catch (error) {
+    setFirebaseSyncStatus("تعذر تسجيل الخروج: " + error.message);
+  }
+}
+
+function stopFreshlyPendingOrderListener() {
+  if (freshlyPendingOrdersRef) {
+    freshlyPendingOrdersRef.off("child_added");
+    freshlyPendingOrdersRef = null;
+  }
+  freshlyFirebaseListenerStarted = false;
+}
+
+function openFreshlyNotificationSettings() {
+  if (window.FreshlyNotifications && typeof window.FreshlyNotifications.openNotificationSettings === "function") {
     window.FreshlyNotifications.openNotificationSettings();
   } else {
     alert("افتح إعدادات الهاتف ثم التطبيقات ثم FRESHLY PREMIER ثم الإشعارات وفعّل السماح.");
   }
 }
-function testFreshlyNotification(){
-  if(window.FreshlyNotifications && typeof window.FreshlyNotifications.showOrderNotification==="function"){
-    window.FreshlyNotifications.showOrderNotification("Freshly — اختبار إشعار","الإشعارات تعمل على هذا الهاتف.");
+
+function testFreshlyNotification() {
+  if (window.FreshlyNotifications && typeof window.FreshlyNotifications.showOrderNotification === "function") {
+    window.FreshlyNotifications.showOrderNotification("Freshly — اختبار إشعار", "الإشعارات تعمل على هذا الهاتف.");
     alert("تم إرسال إشعار تجريبي. إذا لم يظهر، راجع السماح بالإشعارات من إعدادات الهاتف.");
   } else {
     alert("ميزة الإشعارات غير متاحة في هذه النسخة.");
   }
 }
 
-function importFreshlyMenuOrder(snapshot){
-  const remote=snapshot.val(); if(!remote||remote.source!=="freshly-public-menu"||String(remote.status||"pending")==="delivered")return; const id=String(remote.id||snapshot.key); if(state.orders.some(order=>String(order.id)===id))return;
-  const rawItems=Array.isArray(remote.cart)?remote.cart:Object.values(remote.cart||{});
-  const items=rawItems.map(item=>{const price=Number(item.priceEGP!==undefined?item.priceEGP:(item.price||0));return{id:String(item.id||item.itemId||""),itemId:String(item.itemId||item.id||""),name:String(item.name||"صنف من المنيو"),qty:Math.max(1,Number(item.qty||1)),priceEGP:price,size:item.size||"كبير",sugar:item.sugar||"عادي",ice:item.ice||"وسط",note:item.note||""};});
-  const totalEGP=Number(remote.total!==undefined?remote.total:(remote.totalEGP!==undefined?remote.totalEGP:items.reduce((sum,item)=>sum+item.priceEGP*item.qty,0))); const createdAt=remote.createdAt||new Date().toISOString();
-  const order={id:id,createdAt:createdAt,dateStr:remote.date||createdAt.slice(0,10),timeStr:remote.time||new Date(createdAt).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}),room:String(remote.customer||remote.customerName||"طلب من منيو QR"),note:[remote.note||"",remote.customerPhone?"هاتف: "+remote.customerPhone:""].filter(Boolean).join(" · "),payMethod:remote.payMethod||"cash",status:"pending",totalEGP:totalEGP,items:items,source:"freshly-public-menu"};
-  state.orders.unshift(order); addAudit("استقبال طلب من منيو QR "+id); saveState(); renderAll(); setFirebaseSyncStatus("متصل — تم استقبال الطلب "+id,true); try{if(window.FreshlyNotifications&&typeof window.FreshlyNotifications.showOrderNotification==="function")window.FreshlyNotifications.showOrderNotification("طلب جديد من Freshly","وصل طلب جديد: "+id+" — "+formatMoneyFromEGP(totalEGP));}catch(_){} try{if(typeof playOrderTone==="function")playOrderTone();}catch(_){}
-}
-function startFreshlyPendingOrderListener(){
-  if(!freshlyFirebaseDb||!freshlyFirebaseAuth||!freshlyFirebaseAuth.currentUser||freshlyFirebaseListenerStarted)return; freshlyFirebaseListenerStarted=true; freshlyPendingOrdersRef=freshlyFirebaseDb.ref("pendingOrders");
-  freshlyPendingOrdersRef.on("child_added",importFreshlyMenuOrder,error=>{freshlyFirebaseListenerStarted=false;setFirebaseSyncStatus("رفضت قاعدة البيانات القراءة: "+error.message+" — راجع صلاحية حساب Firebase.");}); setFirebaseSyncStatus("متصل — في انتظار طلبات المنيو.",true);
-}
-async function finishFirebaseMenuOrder(order,finalStatus){
-  if(!String(order.id||"").startsWith("WEB-")||!freshlyFirebaseDb||!freshlyFirebaseAuth||!freshlyFirebaseAuth.currentUser)return;
-  const id=String(order.id),now=new Date().toISOString(),trackingStatus=finalStatus==="paid"?"delivered":"cancelled";
-  try {
-    // Save the final tracking state first; only remove the pending order after that succeeds.
-    await freshlyFirebaseDb.ref("orderTracking/"+id).update({status:trackingStatus,updatedAt:now});
-    await freshlyFirebaseDb.ref("pendingOrders/"+id).remove();
-    setFirebaseSyncStatus("تم تحديث حالة طلب المنيو "+id,true);
-  } catch(error) {
-    console.error("Firebase menu order finalization failed:",error);
-    setFirebaseSyncStatus("تعذر إغلاق الطلب على Firebase؛ الطلب محفوظ للمراجعة: "+error.message);
-  }
-}
-function updateNetBadge() {
-  const online = navigator.onLine;
-  const el = document.getElementById("netBadge");
-  el.textContent = online ? "● متصل (أونلاين + أوفلاين)" : "● وضع أوفلاين (حفظ محلي)";
-  el.style.color = online ? "#15803d" : "#b45309";
-}
+function importFreshlyMenuOrder(snapshot, options = {}) {
+  const silent = Boolean(options.silent);
+  const remote = snapshot && typeof snapshot.val === "function" ? snapshot.val() : snapshot;
+  if (!remote || remote.source !== "freshly-public-menu") return false;
+  const statusVal = String(remote.status || "pending").toLowerCase();
+  if (statusVal === "delivered" || statusVal === "cancelled" || statusVal === "paid") return false;
 
-function renderTopBadges() {
-  const acc = getCurrentAccount();
-  document.getElementById("activeAccountBadge").textContent = `الحساب: ${acc.name}`;
-  document.getElementById("fxSummaryBadge").textContent = `سعر الصرف: 1$ = ${state.fx.USD} ج.م | 1€ = ${state.fx.EUR} ج.م`;
-}
-
-function renderAll() {
-  renderTopBadges();
-  renderHomeStats();
-  renderDaily();
-  renderMenuAndPos();
-  renderCart();
-  renderOrdersAndAccounting();
-  renderSettings();
-}
-
-window.addEventListener("online", () => { updateNetBadge(); ensureFreshlyFirebaseSdk(); });
-window.addEventListener("offline", updateNetBadge);
-updateNetBadge();
-ensureFreshlyFirebaseSdk();
-
-
-
-/* FRESHLY MULTI-CURRENCY INVOICE V2 — additive migration; legacy EGP records remain valid. */
-const FRESHLY_CURRENCIES = ["EGP", "USD", "EUR"];
-function freshlySymbol(c) { return c === "USD" ? "$" : c === "EUR" ? "€" : "ج.م"; }
-function freshlyToEGP(amount, currency) {
-  const n = Number(amount || 0);
-  return currency === "USD" ? n * Number(state.fx.USD || 50) :
-    currency === "EUR" ? n * Number(state.fx.EUR || 54) : n;
-}
-function freshlyFromEGP(amount, currency) {
-  const n = Number(amount || 0);
-  return currency === "USD" ? n / Number(state.fx.USD || 50) :
-    currency === "EUR" ? n / Number(state.fx.EUR || 54) : n;
-}
-function freshlyMoney(amount, currency) {
-  const n = Number(amount || 0);
-  return currency === "EGP"
-    ? n.toLocaleString("ar-EG", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " ج.م"
-    : freshlySymbol(currency) + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-function freshlyItemPrice(item, currency) {
-  if (item && item.prices && item.prices[currency] !== undefined && Number.isFinite(Number(item.prices[currency])) && Number(item.prices[currency]) >= 0) return Number(item.prices[currency]);
-  return freshlyFromEGP(item ? item.priceEGP : 0, currency);
-}
-function freshlyOrderTotals(order) {
-  if (order && order.totalByCurrency && typeof order.totalByCurrency === "object") {
-    return {
-      EGP: Number(order.totalByCurrency.EGP || 0),
-      USD: Number(order.totalByCurrency.USD || 0),
-      EUR: Number(order.totalByCurrency.EUR || 0)
-    };
-  }
-  return { EGP: Number(order && order.totalEGP || 0), USD: 0, EUR: 0 };
-}
-function freshlyOrderEGP(order) {
-  if (order && Number.isFinite(Number(order.totalEGP))) return Number(order.totalEGP);
-  const t = freshlyOrderTotals(order);
-  return freshlyToEGP(t.EGP, "EGP") + freshlyToEGP(t.USD, "USD") + freshlyToEGP(t.EUR, "EUR");
-}
-function freshlyTotalsText(totals) {
-  return FRESHLY_CURRENCIES.filter(c => Number(totals[c] || 0) !== 0)
-    .map(c => freshlyMoney(totals[c], c)).join(" + ") || "0 ج.م";
-}
-function freshlyAdjustments() {
-  const out = { discount: {}, tax: {} };
-  FRESHLY_CURRENCIES.forEach(c => {
-    const d = document.getElementById("cartDiscount" + c);
-    const t = document.getElementById("cartTax" + c);
-    out.discount[c] = Math.max(0, Number(d && d.value || 0));
-    out.tax[c] = Math.max(0, Number(t && t.value || 0));
-  });
-  return out;
-}
-function freshlyCartTotals() {
-  const subtotal = { EGP: 0, USD: 0, EUR: 0 };
-  cart.forEach(line => {
-    const c = FRESHLY_CURRENCIES.includes(line.currency) ? line.currency : "EGP";
-    const p = Number(line.unitPrice !== undefined ? line.unitPrice : freshlyFromEGP(line.priceEGP, c));
-    subtotal[c] += p * Number(line.qty || 0);
-  });
-  const a = freshlyAdjustments();
-  const discount = { ...a.discount };
-  const tax = { ...a.tax };
-  const total = {};
-  FRESHLY_CURRENCIES.forEach(c => {
-    discount[c] = Math.min(discount[c], subtotal[c]);
-    total[c] = Math.max(0, subtotal[c] - discount[c] + tax[c]);
-  });
-  return { subtotal, discount, tax, total };
-}
-function freshlyClearAdjustments() {
-  FRESHLY_CURRENCIES.forEach(c => {
-    const d = document.getElementById("cartDiscount" + c);
-    const t = document.getElementById("cartTax" + c);
-    if (d) d.value = "";
-    if (t) t.value = "";
-  });
-}
-function setCartLinePrice(index, value) {
-  const line = cart[index];
-  const price = Number(value);
-  if (!line || !Number.isFinite(price) || price < 0) {
-    alert("أدخل سعرًا صحيحًا");
-    renderCart();
-    return;
-  }
-  line.unitPrice = price;
-  line.currency = FRESHLY_CURRENCIES.includes(line.currency) ? line.currency : "EGP";
-  line.priceEGP = freshlyToEGP(price, line.currency);
-  saveState();
-  renderCart();
-}
-function addToCart(itemId) {
-  const item = state.items.find(i => i.id === itemId);
-  if (!item) return;
-  const currencyEl = document.getElementById("posLineCurrency");
-  const priceEl = document.getElementById("posLinePrice");
-  const currency = FRESHLY_CURRENCIES.includes(currencyEl && currencyEl.value) ? currencyEl.value : (state.curr || "EGP");
-  const typedPrice = priceEl && priceEl.value.trim() !== "" ? Number(priceEl.value) : null;
-  const unitPrice = typedPrice !== null && Number.isFinite(typedPrice) && typedPrice >= 0
-    ? typedPrice : freshlyItemPrice(item, currency);
-  const existing = cart.find(c => c.itemId === itemId && (c.currency || "EGP") === currency && Number(c.unitPrice !== undefined ? c.unitPrice : c.priceEGP) === unitPrice);
-  if (existing) existing.qty += 1;
-  else cart.push({
-    itemId,
-    name: item.names[state.lang] || item.names.ar,
-    currency,
-    unitPrice,
-    priceEGP: freshlyToEGP(unitPrice, currency),
-    qty: 1
-  });
-  if (priceEl) priceEl.value = "";
-  playOrderTone();
-  renderCart();
-}
-function itemCardHtml(item, showAddBtn) {
-  const title = item.names[state.lang] || item.names.ar;
-  const lineCurrency = document.getElementById("posLineCurrency");
-  const currency = FRESHLY_CURRENCIES.includes(lineCurrency && lineCurrency.value) ? lineCurrency.value : (state.curr || "EGP");
-  const price = freshlyItemPrice(item, currency);
-  return '<div class="card"><img src="' + item.image + '" alt="' + title + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + item.defaultImage + '\'"><div class="card-body"><div class="card-title">' + title + '</div><div class="card-price">' + freshlyMoney(price, currency) + '</div>' +
-    (showAddBtn ? '<button class="btn" style="width:100%;" onclick="addToCart(\'' + item.id + '\')">+ إضافة</button>' : '') +
-    '</div></div>';
-}
-function renderCart() {
-  const box = document.getElementById("cartItemsBox");
-  if (!box) return;
-  const totals = freshlyCartTotals();
-  if (!cart.length) {
-    box.innerHTML = '<div style="color:#64748b;font-size:12px;">السلة فارغة — اضغط على أي صنف لإضافته.</div>';
-  } else {
-    box.innerHTML = cart.map((line, idx) => {
-      const c = FRESHLY_CURRENCIES.includes(line.currency) ? line.currency : "EGP";
-      const p = Number(line.unitPrice !== undefined ? line.unitPrice : freshlyFromEGP(line.priceEGP, c));
-      return '<div class="list-item"><div style="flex:1;min-width:150px;"><b>' + line.name + '</b><div style="font-size:12px;">' +
-        freshlyMoney(p * line.qty, c) + ' — سعر الوحدة: ' + freshlyMoney(p, c) + '</div>' +
-        '<label style="font-size:11px;font-weight:800;">تعديل سعر الوحدة (' + c + ')</label><input type="number" min="0" step="any" value="' + p + '" onchange="setCartLinePrice(' + idx + ',this.value)" style="max-width:160px;margin:3px 0;"></div>' +
-        '<div style="display:flex;align-items:center;gap:6px;"><button class="btn ghost" onclick="changeCartQty(' + idx + ',-1)">-</button><b>' + line.qty + '</b><button class="btn ghost" onclick="changeCartQty(' + idx + ',1)">+</button></div></div>';
-    }).join("");
-  }
-  const adjustmentBox = document.getElementById("cartAdjustmentsBox");
-  if (adjustmentBox) {
-    FRESHLY_CURRENCIES.forEach(c => {
-      const d = document.getElementById("cartDiscount" + c);
-      const t = document.getElementById("cartTax" + c);
-      if (d && document.activeElement !== d && d.dataset.lastValue !== d.value) d.dataset.lastValue = d.value;
-      if (t && document.activeElement !== t && t.dataset.lastValue !== t.value) t.dataset.lastValue = t.value;
-    });
-  }
-  const parts = [];
-  FRESHLY_CURRENCIES.forEach(c => {
-    if (totals.subtotal[c] || totals.discount[c] || totals.tax[c]) {
-      parts.push('<div style="display:flex;justify-content:space-between;gap:8px;"><span>' + c + ' — قبل الخصم/الضريبة</span><b>' + freshlyMoney(totals.subtotal[c], c) + '</b></div>');
-      if (totals.discount[c]) parts.push('<div style="display:flex;justify-content:space-between;gap:8px;color:#b91c1c;"><span>خصم ' + c + '</span><b>-' + freshlyMoney(totals.discount[c], c) + '</b></div>');
-      if (totals.tax[c]) parts.push('<div style="display:flex;justify-content:space-between;gap:8px;"><span>ضريبة ' + c + '</span><b>+' + freshlyMoney(totals.tax[c], c) + '</b></div>');
-      parts.push('<div style="display:flex;justify-content:space-between;gap:8px;font-weight:900;"><span>الإجمالي ' + c + '</span><b>' + freshlyMoney(totals.total[c], c) + '</b></div>');
-    }
-  });
-  document.getElementById("cartTotalText").innerHTML = parts.join("") || "الإجمالي: 0";
-  const cartSummary = document.getElementById("freshlyCartSummary");
-  if (cartSummary) {
-    const count = cart.reduce((sum, line) => sum + Number(line.qty || 0), 0);
-    cartSummary.textContent = count + " قطعة · " + FRESHLY_CURRENCIES.filter(c => totals.total[c] !== 0).map(c => freshlyMoney(totals.total[c], c)).join(" + ") + " · اضغط للعرض";
-  }
-}
-function changeCartQty(idx, delta) {
-  if (!cart[idx]) return;
-  cart[idx].qty += delta;
-  if (cart[idx].qty <= 0) cart.splice(idx, 1);
-  renderCart();
-}
-function clearCart() {
-  cart = [];
-  freshlyClearAdjustments();
-  renderCart();
-}
-function submitOrder(status) {
-  if (!cart.length) {
-    alert("اختر صنفاً واحداً على الأقل أولاً");
-    return;
-  }
-  const room = (document.getElementById("orderRoomInput").value || "").trim() || "بدون غرفة";
-  const note = (document.getElementById("orderNoteInput").value || "").trim();
-  const payMethod = document.getElementById("orderPayMethod").value;
-  const totals = freshlyCartTotals();
-  const now = new Date();
-  const totalEGP = FRESHLY_CURRENCIES.reduce((sum, c) => sum + freshlyToEGP(totals.total[c], c), 0);
-  const order = {
-    id: "ORD-" + Date.now().toString().slice(-6),
-    createdAt: now.toISOString(),
-    dateStr: now.toISOString().slice(0, 10),
-    timeStr: now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
-    room, note, payMethod, status, totalEGP,
-    subtotalByCurrency: totals.subtotal,
-    discountsByCurrency: totals.discount,
-    taxesByCurrency: totals.tax,
-    totalByCurrency: totals.total,
-    fxAtSale: { USD: Number(state.fx.USD), EUR: Number(state.fx.EUR) },
-    items: cart.map(x => ({ ...x, priceEGP: freshlyToEGP(x.unitPrice, x.currency) }))
-  };
-  state.orders.unshift(order);
-  addAudit("إنشاء فاتورة متعددة العملات " + order.id + " للغرفة (" + room + ")");
-  saveState();
-  cart = [];
-  freshlyClearAdjustments();
-  document.getElementById("orderNoteInput").value = "";
-  document.getElementById("orderRoomInput").value = "";
-  renderAll();
-  switchTab("orders");
-}
-function freshlyOrderLines(order) {
-  return (order.items || []).map(i => i.name + " ×" + i.qty).join(" ، ");
-}
-function freshlyRenderOrderCard(order, pendingMode) {
-  const badge = order.status === "paid" ? "مدفوع" : (order.status === "pending" ? "معلق" : "ملغي");
-  const managerButtons = canManagerAction()
-    ? '<button class="btn ghost" onclick="openEditOrderModal(\'' + order.id + '\')">تعديل</button><button class="btn bad" onclick="deleteOrder(\'' + order.id + '\')">حذف</button>'
-    : '';
-  const cancelButton = order.status !== "cancelled" && canManagerAction()
-    ? '<button class="btn bad" onclick="cancelOrder(\'' + order.id + '\')">إلغاء</button>' : '';
-  const settleButton = pendingMode && canCashierOrManagerAction()
-    ? '<button class="btn ok" onclick="settlePendingOrder(\'' + order.id + '\')">✔ تحصيل الآن</button>' : '';
-  const elapsed = pendingMode ? ' (' + elapsedMinutesText(order.createdAt) + ')' : '';
-  return '<div class="list-item"><div style="flex:1;min-width:190px;"><b>' + order.id + '</b> [' + badge + '] — غرفة: <b>' + (order.room || '') +
-    '</b>' + elapsed + ' — ' + (order.dateStr || '') + ' ' + (order.timeStr || '') +
-    '<div style="font-size:12px;color:#334155;">' + freshlyOrderLines(order) + '</div>' +
-    '<div style="font-weight:900;">' + freshlyTotalsText(freshlyOrderTotals(order)) + '</div></div>' +
-    '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + settleButton + managerButtons + cancelButton + '</div></div>';
-}
-function renderOrdersAndAccounting() {
-  const pending = state.orders.filter(o => o.status === "pending");
-  document.getElementById("pendingOrdersList").innerHTML = pending.length
-    ? pending.map(o => freshlyRenderOrderCard(o, true)).join("")
-    : '<div style="color:#64748b;font-size:12px;">لا توجد أوردرات معلقة حالياً.</div>';
-  document.getElementById("allOrdersList").innerHTML = state.orders.length
-    ? state.orders.slice(0, 100).map(o => freshlyRenderOrderCard(o, false)).join("")
-    : '<div style="color:#64748b;font-size:12px;">لا توجد طلبات مسجلة بعد.</div>';
-  document.getElementById("expensesList").innerHTML = state.expenses.length
-    ? state.expenses.map(e => '<div class="list-item"><div><b>' + e.title + '</b> (' + e.type + ') — ' + e.dateStr + '</div><b>' + formatMoneyFromEGP(e.amountEGP) + '</b></div>').join("")
-    : '<div style="color:#64748b;font-size:12px;">لا توجد مصروفات مسجلة.</div>';
-  renderPeriodReport();
-}
-function deleteOrder(orderId) {
-  if (!canManagerAction()) { alert("حذف الفواتير السابقة متاح للمدير فقط"); return; }
-  const order = state.orders.find(o => o.id === orderId);
-  if (!order) return;
-  if (!confirm("هل تريد حذف الفاتورة " + order.id + " نهائيًا من سجل المبيعات والتقارير؟")) return;
-  if (String(order.id).startsWith("WEB-")) finishFirebaseMenuOrder(order, "cancelled");
-  state.orders = state.orders.filter(o => o.id !== orderId);
-  addAudit("حذف الفاتورة " + orderId);
-  saveState();
-  renderAll();
-}
-function openEditOrderModal(orderId) {
-  if (!canManagerAction()) { alert("تعديل الفواتير والطلبات متاح لحساب المدير فقط"); return; }
-  const order = state.orders.find(o => o.id === orderId);
-  if (!order) return;
-  const totals = freshlyOrderTotals(order);
-  document.getElementById("editOrderId").value = order.id;
-  document.getElementById("editOrderRoom").value = order.room || "";
-  document.getElementById("editOrderTotal").value = totals.EGP;
-  ["EGP","USD","EUR"].forEach(c => {
-    const el = document.getElementById("editOrderTotal" + c);
-    if (el) el.value = totals[c];
-  });
-  document.getElementById("editOrderStatus").value = order.status;
-  document.getElementById("editOrderModal").classList.add("open");
-}
-function saveOrderEdit() {
-  if (!canManagerAction()) return;
-  const id = document.getElementById("editOrderId").value;
-  const order = state.orders.find(o => o.id === id);
-  if (!order) return;
-  const totals = {};
-  FRESHLY_CURRENCIES.forEach(c => {
-    const el = document.getElementById("editOrderTotal" + c);
-    totals[c] = Math.max(0, Number(el ? el.value : (c === "EGP" ? document.getElementById("editOrderTotal").value : 0)) || 0);
-  });
-  order.room = (document.getElementById("editOrderRoom").value || "").trim() || order.room;
-  order.totalByCurrency = totals;
-  order.totalEGP = FRESHLY_CURRENCIES.reduce((sum, c) => sum + freshlyToEGP(totals[c], c), 0);
-  order.status = document.getElementById("editOrderStatus").value;
-  addAudit("تعديل بيانات الفاتورة " + order.id);
-  saveState();
-  closeEditOrderModal();
-  renderAll();
-}
-function renderPeriodReport() {
-  const fromVal = document.getElementById("reportFromDate").value || state.reportFrom;
-  const toVal = document.getElementById("reportToDate").value || state.reportTo;
-  state.reportFrom = fromVal;
-  state.reportTo = toVal;
-  const modeEl = document.getElementById("reportCurrencyMode");
-  const mode = modeEl ? modeEl.value : (state.reportCurrencyMode || "original");
-  state.reportCurrencyMode = mode;
-  saveState();
-  const paid = state.orders.filter(o => o.status === "paid" && o.dateStr >= fromVal && o.dateStr <= toVal);
-  const pending = state.orders.filter(o => o.status === "pending" && o.dateStr >= fromVal && o.dateStr <= toVal);
-  const expenses = state.expenses.filter(e => e.dateStr >= fromVal && e.dateStr <= toVal);
-  const paidBy = { EGP: 0, USD: 0, EUR: 0 }, pendingBy = { EGP: 0, USD: 0, EUR: 0 };
-  paid.forEach(o => { const t = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => paidBy[c] += t[c]); });
-  pending.forEach(o => { const t = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => pendingBy[c] += t[c]); });
-  const expEGP = expenses.reduce((s, e) => s + Number(e.amountEGP || 0), 0);
-  const paidEGPEq = paid.reduce((s, o) => s + freshlyOrderEGP(o), 0);
-  const pendingEGPEq = pending.reduce((s, o) => s + freshlyOrderEGP(o), 0);
-  const salesHtml = mode === "egp"
-    ? '<div class="stat"><span>المبيعات المحصلة — بالجنيه المعادل</span><b>' + freshlyMoney(paidEGPEq, "EGP") + '</b></div>' +
-      '<div class="stat"><span>الأوردرات المعلقة — بالجنيه المعادل</span><b>' + freshlyMoney(pendingEGPEq, "EGP") + '</b></div>'
-    : '<div class="stat"><span>المبيعات المحصلة — العملات الأصلية</span><b>' + freshlyTotalsText(paidBy) + '</b></div>' +
-      '<div class="stat"><span>الأوردرات المعلقة — العملات الأصلية</span><b>' + freshlyTotalsText(pendingBy) + '</b></div>';
-  const expHtml = '<div class="stat"><span>المصروفات (EGP)</span><b>' + freshlyMoney(expEGP, "EGP") + '</b></div>' +
-    '<div class="stat"><span>صافي الفترة بالجنيه المعادل</span><b>' + freshlyMoney(paidEGPEq - expEGP, "EGP") + '</b></div>';
-  document.getElementById("periodReportBox").innerHTML = '<div class="stats">' + salesHtml + expHtml + '</div>';
-}
-function saveItemEdits() {
-  if (!canManagerAction()) { alert("تعديل الأصناف والصور متاح للمدير فقط"); return; }
-  const itemId = document.getElementById("manageItemSelect").value;
-  const item = state.items.find(i => i.id === itemId);
-  if (!item) return;
-  item.names.ar = (document.getElementById("manageItemNameAr").value || "").trim() || item.names.ar;
-  item.names.en = (document.getElementById("manageItemNameEn").value || "").trim() || item.names.en;
-  const egp = Number(document.getElementById("manageItemPriceEGP").value || item.priceEGP);
-  if (!Number.isFinite(egp) || egp < 0) { alert("سعر الجنيه غير صحيح"); return; }
-  item.priceEGP = egp;
-  item.prices = item.prices || {};
-  item.prices.EGP = egp;
-  for (const c of ["USD","EUR"]) {
-    const el = document.getElementById("manageItemPrice" + c);
-    if (el && el.value.trim() !== "") {
-      const value = Number(el.value);
-      if (!Number.isFinite(value) || value < 0) { alert("سعر " + c + " غير صحيح"); return; }
-      item.prices[c] = value;
-    }
-  }
-  item.image = (document.getElementById("manageItemImageUrl").value || "").trim() || item.defaultImage;
-  addAudit("تعديل الصنف وأسعاره: " + item.names.ar);
-  saveState();
-  renderAll();
-  alert("تم حفظ تعديلات الصنف وأسعاره");
-}
-function addHistoricalSale() {
-  if (!canManagerAction()) { alert("إضافة المبيعات السابقة متاحة للمدير فقط"); return; }
-  const dateStr = document.getElementById("histDate").value;
-  const itemId = document.getElementById("histItemSelect").value;
-  const qty = Math.max(1, Number(document.getElementById("histQty").value || 1));
-  const room = (document.getElementById("histRoom").value || "").trim() || "مبيعات سابقة";
-  const item = state.items.find(i => i.id === itemId);
-  if (!dateStr || !item) return;
-  const currencyEl = document.getElementById("histCurrency");
-  const currency = FRESHLY_CURRENCIES.includes(currencyEl && currencyEl.value) ? currencyEl.value : "EGP";
-  const priceEl = document.getElementById("histPrice");
-  const price = priceEl && priceEl.value.trim() !== "" ? Number(priceEl.value) : freshlyItemPrice(item, currency);
-  if (!Number.isFinite(price) || price < 0) { alert("السعر غير صحيح"); return; }
-  const total = price * qty;
-  const totals = { EGP: 0, USD: 0, EUR: 0 }; totals[currency] = total;
-  const ord = {
-    id: "HIST-" + Date.now().toString().slice(-6),
-    createdAt: dateStr + "T12:00:00.000Z", dateStr, timeStr: "سابق", room,
-    note: "مبيعات سابقة", payMethod: "cash", status: "paid",
-    totalByCurrency: totals, totalEGP: freshlyToEGP(total, currency),
-    subtotalByCurrency: { ...totals }, discountsByCurrency: { EGP: 0, USD: 0, EUR: 0 },
-    taxesByCurrency: { EGP: 0, USD: 0, EUR: 0 }, fxAtSale: { USD: state.fx.USD, EUR: state.fx.EUR },
-    items: [{ itemId: item.id, name: item.names.ar, currency, unitPrice: price, priceEGP: freshlyToEGP(price, currency), qty }]
-  };
-  state.orders.unshift(ord);
-  addAudit("إضافة مبيعات سابقة بتاريخ " + dateStr + " (" + item.names.ar + " ×" + qty + ")");
-  saveState();
-  document.getElementById("histQty").value = "";
-  document.getElementById("histRoom").value = "";
-  if (priceEl) priceEl.value = "";
-  renderAll();
-  alert("تمت إضافة المبيعات السابقة بنجاح وتم تفريغ خانات الإدخال.");
-}
-const freshlyOriginalRenderSettings = renderSettings;
-renderSettings = function() {
-  freshlyOriginalRenderSettings();
-  ["USD","EUR"].forEach(c => {
-    const el = document.getElementById("manageItemPrice" + c);
-    const item = state.items.find(i => i.id === document.getElementById("manageItemSelect").value);
-    if (el) el.value = item && item.prices && item.prices[c] !== undefined ? item.prices[c] : "";
-  });
-  const mode = document.getElementById("reportCurrencyMode");
-  if (mode) mode.value = state.reportCurrencyMode || "original";
-};
-function freshlyRefreshManagePrices() {
-  const item = state.items.find(i => i.id === document.getElementById("manageItemSelect").value);
-  ["USD","EUR"].forEach(c => {
-    const el = document.getElementById("manageItemPrice" + c);
-    if (el) el.value = item && item.prices && item.prices[c] !== undefined ? item.prices[c] : "";
-  });
-}
-function installFreshlyMultiCurrencyUI() {
-  const invoice = document.getElementById("tab-invoice");
-  if (!invoice || document.getElementById("posLineCurrency")) return;
-  const filters = document.getElementById("posCategoryFilters");
-  const header = invoice.querySelector(".row2");
-  if (header && filters) invoice.querySelector(".panel").insertBefore(header, filters);
-  if (filters) filters.insertAdjacentHTML("beforebegin",
-    '<div class="panel" style="padding:10px;margin:8px 0;background:#f2faff;"><b>عملة وسعر الصنف التالي</b><div class="row2" style="margin-top:8px;">' +
-    '<div><label>العملة</label><select id="posLineCurrency" onchange="renderMenuAndPos()"><option value="EGP">جنيه مصري EGP</option><option value="USD">دولار USD</option><option value="EUR">يورو EUR</option></select></div>' +
-    '<div><label>سعر يدوي للصنف (اختياري)</label><input id="posLinePrice" type="number" min="0" step="any" placeholder="اتركه فارغًا لاستخدام سعر الصنف"></div></div>' +
-    '<div style="font-size:11px;color:#475569;">كل إضافة تحتفظ بعملتها وسعرها، ويمكن تعديل سعر كل سطر من السلة.</div></div>');
-  const cartBox = document.getElementById("cartItemsBox");
-  if (cartBox) cartBox.insertAdjacentHTML("beforebegin",
-    '<div id="cartAdjustmentsBox" class="panel" style="padding:10px;margin:8px 0;background:#fffdf5;"><b>الخصم والضريبة — مبالغ ثابتة لكل عملة</b>' +
-    '<div class="row2" style="margin-top:8px;">' +
-    '<div><b>EGP</b><label>خصم بالجنيه</label><input id="cartDiscountEGP" type="number" min="0" step="any" onchange="renderCart()"><label>ضريبة بالجنيه</label><input id="cartTaxEGP" type="number" min="0" step="any" onchange="renderCart()"></div>' +
-    '<div><b>USD</b><label>خصم بالدولار</label><input id="cartDiscountUSD" type="number" min="0" step="any" onchange="renderCart()"><label>ضريبة بالدولار</label><input id="cartTaxUSD" type="number" min="0" step="any" onchange="renderCart()"></div>' +
-    '<div><b>EUR</b><label>خصم باليورو</label><input id="cartDiscountEUR" type="number" min="0" step="any" onchange="renderCart()"><label>ضريبة باليورو</label><input id="cartTaxEUR" type="number" min="0" step="any" onchange="renderCart()"></div>' +
-    '</div><div style="font-size:11px;color:#475569;">الخصم والضريبة أرقام نقدية وليسا نسبًا مئوية.</div></div>');
-  const adjustmentBox = document.getElementById("cartAdjustmentsBox");
-  if (adjustmentBox && filters) filters.insertAdjacentElement("beforebegin", adjustmentBox);
-  // Compact cart dock above products: details expand on demand.
-  const cartItems = document.getElementById("cartItemsBox");
-  const cartTotal = document.getElementById("cartTotalText");
-  const cartActions = cartTotal && cartTotal.nextElementSibling;
-  if (filters && cartItems && cartTotal && cartActions && !document.getElementById("freshlyCartDock")) {
-    const dock = document.createElement("div");
-    dock.id = "freshlyCartDock";
-    dock.className = "panel";
-    dock.style.cssText = "padding:10px;margin:8px 0;background:#f2faff;border:1px solid #b9dff5;";
-    dock.innerHTML = '<button type="button" class="btn" id="freshlyCartToggle" onclick="toggleFreshlyCart()" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>🛒 سلة المشتريات</span><span id="freshlyCartSummary">0 صنف · اضغط للعرض</span></button><div id="freshlyCartDetails" hidden style="padding-top:8px;"></div>';
-    filters.insertAdjacentElement("beforebegin", dock);
-    const details = document.getElementById("freshlyCartDetails");
-    if (adjustmentBox) details.appendChild(adjustmentBox);
-    details.appendChild(cartItems);
-    details.appendChild(cartTotal);
-    details.appendChild(cartActions);
-  }
-  const reportButton = document.querySelector('button[onclick="renderPeriodReport()"]');
-  if (reportButton) reportButton.insertAdjacentHTML("beforebegin",
-    '<label style="font-size:12px;font-weight:800;">طريقة عرض العملات في التقرير</label><select id="reportCurrencyMode" onchange="renderPeriodReport()"><option value="original">كل عملة كما هي — دون تحويل</option><option value="egp">تحويل كل العملات إلى الجنيه المصري</option></select>');
-  const editModal = document.getElementById("editOrderModal");
-  if (editModal && !document.getElementById("editOrderTotalUSD")) {
-    const statusLabel = editModal.querySelector('label[for="editOrderStatus"]') || document.getElementById("editOrderStatus").previousElementSibling;
-    const fields = '<div class="row2" style="margin-top:8px;"><div><label>الإجمالي بالجنيه EGP</label><input type="number" min="0" step="any" id="editOrderTotalEGP"></div>' +
-      '<div><label>الإجمالي بالدولار USD</label><input type="number" min="0" step="any" id="editOrderTotalUSD"></div>' +
-      '<div><label>الإجمالي باليورو EUR</label><input type="number" min="0" step="any" id="editOrderTotalEUR"></div></div>';
-    if (statusLabel) statusLabel.insertAdjacentHTML("beforebegin", fields);
-    const oldTotal = document.getElementById("editOrderTotal");
-    if (oldTotal) { oldTotal.style.display = "none"; if (oldTotal.previousElementSibling) oldTotal.previousElementSibling.style.display = "none"; }
-  }
-  const managePrice = document.getElementById("manageItemPriceEGP");
-  if (managePrice && !document.getElementById("manageItemPriceUSD")) {
-    const parent = managePrice.parentElement;
-    parent.insertAdjacentHTML("afterend", '<div><label style="font-size:12px;font-weight:800;">سعر الصنف بالدولار (اختياري)</label><input id="manageItemPriceUSD" type="number" min="0" step="any"></div>' +
-      '<div><label style="font-size:12px;font-weight:800;">سعر الصنف باليورو (اختياري)</label><input id="manageItemPriceEUR" type="number" min="0" step="any"></div>');
-    const selector = document.getElementById("manageItemSelect");
-    if (selector) selector.addEventListener("change", freshlyRefreshManagePrices);
-  }
-  const histSelect = document.getElementById("histItemSelect");
-  if (histSelect && !document.getElementById("histCurrency")) {
-    histSelect.insertAdjacentHTML("afterend", '<label style="font-size:12px;font-weight:800;">عملة المبيعات السابقة</label><select id="histCurrency"><option value="EGP">EGP</option><option value="USD">USD</option><option value="EUR">EUR</option></select><label style="font-size:12px;font-weight:800;">السعر (اختياري)</label><input id="histPrice" type="number" min="0" step="any" placeholder="السعر حسب العملة المختارة">');
-  }
-  const posCurrency = document.getElementById("posLineCurrency");
-  if (posCurrency) posCurrency.value = state.curr || "EGP";
-  freshlyRefreshManagePrices();
-}
-installFreshlyMultiCurrencyUI();
-const freshlyOriginalSetCurr = setCurr;
-setCurr = function(c) { freshlyOriginalSetCurr(c); const el = document.getElementById("posLineCurrency"); if (el) el.value = c; renderMenuAndPos(); };
-renderAll();
-
-/* === FRESHLY BACKGROUND SYNC & OFFLINE ROUTER LAN SYSTEM === */
-state.pendingCloudSync = Array.isArray(state.pendingCloudSync) ? state.pendingCloudSync : [];
-state.lanHubUrl = state.lanHubUrl || "";
-
-function syncKnownOrdersWithAndroid() {
-  try {
-    if (window.FreshlyNotifications && typeof window.FreshlyNotifications.syncKnownOrders === "function") {
-      const ids = (state.orders || []).map(o => String(o.id || "")).filter(Boolean);
-      window.FreshlyNotifications.syncKnownOrders(JSON.stringify(ids));
-    }
-  } catch (_) {}
-}
-
-function queueCloudSync(entry) {
-  state.pendingCloudSync = Array.isArray(state.pendingCloudSync) ? state.pendingCloudSync : [];
-  state.pendingCloudSync.push({ ...entry, queuedAt: new Date().toISOString() });
-  saveState();
-}
-
-async function pushOrderToLanHub(order, actionType = "upsert") {
-  const hub = (state.lanHubUrl || "").trim().replace(/\/+$/, "");
-  if (!hub) return false;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(hub + "/freshly-sync", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: actionType, order, sentAt: new Date().toISOString() }),
-      signal: controller.signal
-    });
-    clearTimeout(timer);
-    return res.ok;
-  } catch (_) {
+  const id = String(remote.id || (snapshot && snapshot.key) || "").trim();
+  if (!id) return false;
+  if (Array.isArray(state.orders) && state.orders.some(order => String(order.id) === id)) {
     return false;
   }
-}
 
-async function pollLanHubOrders() {
-  const hub = (state.lanHubUrl || "").trim().replace(/\/+$/, "");
-  if (!hub) return;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(hub + "/freshly-orders", { signal: controller.signal });
-    clearTimeout(timer);
-    if (!res.ok) return;
-    const data = await res.json();
-    const list = Array.isArray(data) ? data : (Array.isArray(data.orders) ? data.orders : []);
-    let added = false;
-    list.forEach(remoteOrd => {
-      if (!remoteOrd || !remoteOrd.id) return;
-      const exists = state.orders.find(o => String(o.id) === String(remoteOrd.id));
-      if (!exists) {
-        state.orders.unshift(remoteOrd);
-        added = true;
-      } else if (remoteOrd.status && exists.status === "pending" && remoteOrd.status !== "pending") {
-        exists.status = remoteOrd.status;
-        added = true;
-      }
-    });
-    if (added) {
-      saveState();
-      renderAll();
-      try { if (typeof playOrderTone === "function") playOrderTone(); } catch (_) {}
-    }
-  } catch (_) {}
-}
+  const rawItems = Array.isArray(remote.cart)
+    ? remote.cart
+    : (remote.items && Array.isArray(remote.items)
+        ? remote.items
+        : Object.values(remote.cart || remote.items || {}));
 
-async function flushPendingCloudSync() {
-  if (!navigator.onLine) return;
-  if (!Array.isArray(state.pendingCloudSync) || !state.pendingCloudSync.length) return;
-  if (!freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) return;
+  const items = rawItems.map(item => {
+    const price = Number(item.priceEGP !== undefined ? item.priceEGP : (item.price || 0));
+    return {
+      id: String(item.id || item.itemId || ""),
+      itemId: String(item.itemId || item.id || ""),
+      name: String(item.name || "صنف من المنيو"),
+      qty: Math.max(1, Number(item.qty || 1)),
+      priceEGP: isNaN(price) ? 0 : price,
+      size: item.size || "كبير",
+      sugar: item.sugar || "عادي",
+      ice: item.ice || "وسط",
+      note: item.note || ""
+    };
+  });
 
-  const remaining = [];
-  for (const item of state.pendingCloudSync) {
+  const computedSum = items.reduce((sum, item) => sum + item.priceEGP * item.qty, 0);
+  const rawTotal = remote.total !== undefined ? remote.total : (remote.totalEGP !== undefined ? remote.totalEGP : computedSum);
+  const totalEGP = isNaN(Number(rawTotal)) ? computedSum : Number(rawTotal);
+  const createdAt = remote.createdAt || new Date().toISOString();
+
+  const order = {
+    id: id,
+    createdAt: createdAt,
+    dateStr: remote.date || String(createdAt).slice(0, 10),
+    timeStr: remote.time || new Date(createdAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
+    room: String(remote.customer || remote.customerName || "طلب من منيو QR"),
+    note: [remote.note || "", remote.customerPhone ? "هاتف: " + remote.customerPhone : ""].filter(Boolean).join(" · "),
+    payMethod: remote.payMethod || "cash",
+    status: "pending",
+    totalEGP: totalEGP,
+    items: items,
+    source: "freshly-public-menu"
+  };
+
+  if (!Array.isArray(state.orders)) state.orders = [];
+  state.orders.unshift(order);
+  if (typeof addAudit === "function") addAudit("استقبال طلب من منيو QR " + id);
+  if (typeof saveState === "function") saveState();
+  if (typeof renderAll === "function") renderAll();
+  setFirebaseSyncStatus("متصل — تم استقبال الطلب " + id, true);
+
+  if (!silent) {
     try {
-      if (item.type === "finishOrder") {
-        await freshlyFirebaseDb.ref("orderTracking/" + item.id).update({
-          status: item.trackingStatus,
-          updatedAt: item.updatedAt || new Date().toISOString()
-        });
-        await freshlyFirebaseDb.ref("pendingOrders/" + item.id).remove();
-      } else if (item.type === "saveOrder" && item.order) {
-        await freshlyFirebaseDb.ref("orders/" + item.order.id).set(item.order);
+      if (window.FreshlyNotifications && typeof window.FreshlyNotifications.showOrderNotification === "function") {
+        window.FreshlyNotifications.showOrderNotification("طلب جديد من Freshly", "وصل طلب جديد: " + id + " — " + (typeof formatMoneyFromEGP === "function" ? formatMoneyFromEGP(totalEGP) : totalEGP + " EGP"));
       }
-    } catch (_) {
-      remaining.push(item);
-    }
+    } catch (_) {}
+    try {
+      if (typeof playOrderTone === "function") playOrderTone();
+    } catch (_) {}
   }
-  state.pendingCloudSync = remaining;
-  saveState();
-  updateNetBadge();
+  return true;
 }
 
-const _origFinishFirebaseMenuOrder = finishFirebaseMenuOrder;
-finishFirebaseMenuOrder = async function(order, finalStatus) {
-  const id = String(order.id || "");
-  const trackingStatus = finalStatus === "paid" ? "delivered" : "cancelled";
-  const now = new Date().toISOString();
-
-  pushOrderToLanHub(order, "finish_" + trackingStatus);
-
-  if (!navigator.onLine || !freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) {
-    if (id.startsWith("WEB-")) {
-      queueCloudSync({ type: "finishOrder", id, trackingStatus, updatedAt: now });
-      setFirebaseSyncStatus("أوفلاين: تم حفظ إغلاق الطلب محلياً وسيُزامن عند عودة الإنترنت.");
-    }
-    return;
-  }
-
+async function syncPendingOrdersOnce() {
+  if (!freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) return;
+  if (freshlySyncInFlight) return;
+  freshlySyncInFlight = true;
   try {
-    await _origFinishFirebaseMenuOrder(order, finalStatus);
-  } catch (_) {
-    if (id.startsWith("WEB-")) {
-      queueCloudSync({ type: "finishOrder", id, trackingStatus, updatedAt: now });
+    const snap = await freshlyFirebaseDb.ref("pendingOrders").once("value");
+    let importedCount = 0;
+    if (snap && snap.exists()) {
+      snap.forEach(childSnap => {
+        if (importFreshlyMenuOrder(childSnap, { silent: false })) {
+          importedCount++;
+        }
+      });
     }
-  }
-};
-
-const _origSubmitOrder = submitOrder;
-submitOrder = function(status) {
-  _origSubmitOrder(status);
-  const latest = state.orders && state.orders[0];
-  if (latest) {
-    pushOrderToLanHub(latest, "new_order");
-    if (!navigator.onLine) {
-      queueCloudSync({ type: "saveOrder", order: latest });
+    if (importedCount > 0) {
+      setFirebaseSyncStatus("متصل — تمت مزامنة " + importedCount + " طلب جديد", true);
+    } else {
+      setFirebaseSyncStatus("متصل — في انتظار طلبات المنيو.", true);
     }
+  } catch (error) {
+    setFirebaseSyncStatus("تعذر مزامنة الطلبات المعلقة: " + error.message);
+  } finally {
+    freshlySyncInFlight = false;
   }
-  syncKnownOrdersWithAndroid();
-};
-
-const _origImportFreshlyMenuOrder = importFreshlyMenuOrder;
-importFreshlyMenuOrder = function(snapshot) {
-  _origImportFreshlyMenuOrder(snapshot);
-  syncKnownOrdersWithAndroid();
-};
-
-function installLanHubSettingsBox() {
-  const settingsTab = document.getElementById("tab-settings");
-  if (!settingsTab || document.getElementById("freshlyLanHubPanel")) return;
-  const html = `
-    <div class="panel" id="freshlyLanHubPanel">
-      <h3 style="margin:0 0 8px;">🖧 العمل أوفلاين على الراوتر + المزامنة المحلية (LAN)</h3>
-      <div style="font-size:12px;color:#475569;line-height:1.7;margin-bottom:8px;">
-        المنيو والكاشير يعملان محلياً بالكامل بدون إنترنت وتُحفظ كل الفواتير وتُزامن تلقائياً عند عودة النت. للربط بين أكثر من جهاز على نفس الراوتر بدون إنترنت، أدخل عنوان الجهاز المضيف المحلي (اختياري):
-      </div>
-      <input id="lanHubUrlInput" placeholder="مثال: http://192.168.1.50:8080">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn ok" onclick="saveLanHubUrl()">حفظ عنوان الشبكة المحلية</button>
-        <button class="btn ghost" onclick="flushPendingCloudSync()">مزامنة العمليات المؤجلة الآن</button>
-      </div>
-      <div style="font-size:11px;color:#64748b;margin-top:6px;">العمليات بانتظار الإنترنت: <b id="pendingSyncCount">0</b></div>
-    </div>
-  `;
-  settingsTab.insertAdjacentHTML("beforeend", html);
-  document.getElementById("lanHubUrlInput").value = state.lanHubUrl || "";
-  const cntEl = document.getElementById("pendingSyncCount");
-  if (cntEl) cntEl.textContent = String((state.pendingCloudSync || []).length);
 }
 
-function saveLanHubUrl() {
-  const inp = document.getElementById("lanHubUrlInput");
-  state.lanHubUrl = (inp ? inp.value : "").trim();
-  saveState();
-  alert("تم حفظ إعدادات الشبكة المحلية بنجاح");
+function startFreshlyPendingOrderListener() {
+  if (!freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) return;
+  if (freshlyFirebaseListenerStarted && freshlyPendingOrdersRef) return;
+  stopFreshlyPendingOrderListener();
+  freshlyFirebaseListenerStarted = true;
+  freshlyPendingOrdersRef = freshlyFirebaseDb.ref("pendingOrders");
+  freshlyPendingOrdersRef.on("child_added", snap => {
+    importFreshlyMenuOrder(snap, { silent: false });
+  }, error => {
+    freshlyFirebaseListenerStarted = false;
+    setFirebaseSyncStatus("رفضت قاعدة البيانات القراءة: " + error.message + " — راجع صلاحية حساب Firebase.");
+  });
+  setFirebaseSyncStatus("متصل — في انتظار طلبات المنيو.", true);
 }
 
-const _origUpdateNetBadge = updateNetBadge;
-updateNetBadge = function() {
-  _origUpdateNetBadge();
-  const el = document.getElementById("netBadge");
-  if (el) {
-    const qLen = (state.pendingCloudSync || []).length;
-    el.textContent = navigator.onLine
-      ? (qLen ? `● متصل (بانتظار مزامنة ${qLen} عملية)` : "● متصل (أونلاين + أوفلاين جاهز)")
-      : "● وضع الراوتر / أوفلاين (المنيو والكاشير يعملان)";
+async function finishFirebaseMenuOrder(order, finalStatus) {
+  if (!order || !String(order.id || "").startsWith("WEB-") || !freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) return;
+  const id = String(order.id);
+  const now = new Date().toISOString();
+  const trackingStatus = finalStatus === "paid" ? "delivered" : "cancelled";
+  try {
+    await freshlyFirebaseDb.ref("orderTracking/" + id).update({ status: trackingStatus, updatedAt: now });
+    await freshlyFirebaseDb.ref("pendingOrders/" + id).remove();
+    setFirebaseSyncStatus("تم تحديث حالة طلب المنيو " + id, true);
+  } catch (error) {
+    console.error("Firebase menu order finalization failed:", error);
+    setFirebaseSyncStatus("تعذر إغلاق الطلب على Firebase؛ الطلب محفوظ للمراجعة: " + error.message);
   }
-  const cntEl = document.getElementById("pendingSyncCount");
-  if (cntEl) cntEl.textContent = String((state.pendingCloudSync || []).length);
-  if (navigator.onLine) flushPendingCloudSync();
-};
+}
 
-installLanHubSettingsBox();
-syncKnownOrdersWithAndroid();
-updateNetBadge();
-setInterval(() => {
-  pollLanHubOrders();
-  if (navigator.onLine) flushPendingCloudSync();
-}, 10000);
-
-</script>
-</body>
-</html>
+if (!window._freshlySyncHooksAttached) {
+  window._freshlySyncHooksAttached = true;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && navigator.onLine) {
+      ensureFreshlyFirebaseSdk();
+      if (freshlyFirebaseAuth && freshlyFirebaseAuth.currentUser) {
+        startFreshlyPendingOrderListener();
+        syncPendingOrdersOnce();
+      }
+    }
+  });
+  window.addEventListener("focus", () => {
+    if (navigator.onLine && freshlyFirebaseAuth && freshlyFirebaseAuth.currentUser) {
+      startFreshlyPendingOrderListener();
+      syncPendingOrdersOnce();
+    }
+  });
+}
