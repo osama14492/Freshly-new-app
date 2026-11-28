@@ -1,19 +1,23 @@
 package com.freshly.premier
 
+import android.Manifest
 import android.annotation.SuppressLint
-import android.content.ContentValues
-import android.content.Intent
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ContentValues
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.net.Uri
-import android.os.Bundle
-import android.Manifest
 import android.os.Build
+import android.os.Bundle
 import android.os.Environment
+import android.os.PowerManager
 import android.provider.MediaStore
+import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -34,7 +38,7 @@ class MainActivity : AppCompatActivity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val fileChooserRequestCode = 1001
     private val notificationRequestCode = 2001
-    private val orderChannelId = "freshly_orders"
+    private val orderChannelId = "freshly_orders_v2"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,6 +48,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(webView)
         createOrderNotificationChannel()
         requestNotificationPermissionIfNeeded()
+        requestIgnoreBatteryOptimizationIfNeeded()
+        startOrderBackgroundService()
 
         val settings = webView.settings
         settings.javaScriptEnabled = true
@@ -102,14 +108,21 @@ class MainActivity : AppCompatActivity() {
 
     private fun createOrderNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            val audioAttrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
             val channel = NotificationChannel(
                 orderChannelId,
-                "طلبات Freshly",
+                "طلبات Freshly الفورية",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "تنبيهات وصول طلبات العملاء من منيو QR"
                 enableVibration(true)
+                vibrationPattern = longArrayOf(0, 400, 200, 400)
                 setShowBadge(true)
+                setSound(soundUri, audioAttrs)
             }
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
@@ -124,6 +137,34 @@ class MainActivity : AppCompatActivity() {
                 arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                 notificationRequestCode
             )
+        }
+    }
+
+    private fun requestIgnoreBatteryOptimizationIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val pm = getSystemService(PowerManager::class.java)
+            if (pm != null && !pm.isIgnoringBatteryOptimizations(packageName)) {
+                try {
+                    val intent = Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:$packageName")
+                    )
+                    startActivity(intent)
+                } catch (_: Exception) {
+                }
+            }
+        }
+    }
+
+    private fun startOrderBackgroundService() {
+        val intent = Intent(this, OrderBackgroundService::class.java)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(intent)
+            } else {
+                startService(intent)
+            }
+        } catch (_: Exception) {
         }
     }
 
@@ -164,14 +205,22 @@ class MainActivity : AppCompatActivity() {
         fun openNotificationSettings() {
             runOnUiThread {
                 val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(
-                        android.provider.Settings.EXTRA_APP_PACKAGE, packageName
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(
+                        Settings.EXTRA_APP_PACKAGE, packageName
                     )
                 } else {
-                    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
                 }
                 startActivity(intent)
             }
+        }
+
+        @JavascriptInterface
+        fun syncKnownOrders(jsonIds: String) {
+            getSharedPreferences("freshly_bg_prefs", MODE_PRIVATE)
+                .edit()
+                .putString("known_ids", jsonIds)
+                .apply()
         }
     }
 
