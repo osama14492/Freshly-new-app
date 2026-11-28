@@ -1686,7 +1686,7 @@ function freshlyMoney(amount, currency) {
     : freshlySymbol(currency) + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function freshlyItemPrice(item, currency) {
-  if (item && item.prices && Number(item.prices[currency]) > 0) return Number(item.prices[currency]);
+  if (item && item.prices && item.prices[currency] !== undefined && Number.isFinite(Number(item.prices[currency])) && Number(item.prices[currency]) >= 0) return Number(item.prices[currency]);
   return freshlyFromEGP(item ? item.priceEGP : 0, currency);
 }
 function freshlyOrderTotals(order) {
@@ -1782,7 +1782,8 @@ function addToCart(itemId) {
 }
 function itemCardHtml(item, showAddBtn) {
   const title = item.names[state.lang] || item.names.ar;
-  const currency = state.curr || "EGP";
+  const lineCurrency = document.getElementById("posLineCurrency");
+  const currency = FRESHLY_CURRENCIES.includes(lineCurrency && lineCurrency.value) ? lineCurrency.value : (state.curr || "EGP");
   const price = freshlyItemPrice(item, currency);
   return '<div class="card"><img src="' + item.image + '" alt="' + title + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + item.defaultImage + '\'"><div class="card-body"><div class="card-title">' + title + '</div><div class="card-price">' + freshlyMoney(price, currency) + '</div>' +
     (showAddBtn ? '<button class="btn" style="width:100%;" onclick="addToCart(\'' + item.id + '\')">+ إضافة</button>' : '') +
@@ -2058,7 +2059,7 @@ function installFreshlyMultiCurrencyUI() {
   if (header && filters) invoice.querySelector(".panel").insertBefore(header, filters);
   if (filters) filters.insertAdjacentHTML("beforebegin",
     '<div class="panel" style="padding:10px;margin:8px 0;background:#f2faff;"><b>عملة وسعر الصنف التالي</b><div class="row2" style="margin-top:8px;">' +
-    '<div><label>العملة</label><select id="posLineCurrency" onchange=""><option value="EGP">جنيه مصري EGP</option><option value="USD">دولار USD</option><option value="EUR">يورو EUR</option></select></div>' +
+    '<div><label>العملة</label><select id="posLineCurrency" onchange="renderMenuAndPos()"><option value="EGP">جنيه مصري EGP</option><option value="USD">دولار USD</option><option value="EUR">يورو EUR</option></select></div>' +
     '<div><label>سعر يدوي للصنف (اختياري)</label><input id="posLinePrice" type="number" min="0" step="any" placeholder="اتركه فارغًا لاستخدام سعر الصنف"></div></div>' +
     '<div style="font-size:11px;color:#475569;">كل إضافة تحتفظ بعملتها وسعرها، ويمكن تعديل سعر كل سطر من السلة.</div></div>');
   const cartBox = document.getElementById("cartItemsBox");
@@ -2099,4 +2100,6 @@ function installFreshlyMultiCurrencyUI() {
   freshlyRefreshManagePrices();
 }
 installFreshlyMultiCurrencyUI();
+const freshlyOriginalSetCurr = setCurr;
+setCurr = function(c) { freshlyOriginalSetCurr(c); const el = document.getElementById("posLineCurrency"); if (el) el.value = c; renderMenuAndPos(); };
 renderAll();
