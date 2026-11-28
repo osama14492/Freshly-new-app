@@ -1505,6 +1505,40 @@ function importBackupJson(event) {
 const FRESHLY_FIREBASE_ORDER_SYNC_V1 = true;
 const FRESHLY_FIREBASE_CONFIG = { apiKey:"AIzaSyBMH6XnDvVzd_bRYdjq3AKWMq0IqP7F8WU", authDomain:"freshly-pos.firebaseapp.com", projectId:"freshly-pos", storageBucket:"freshly-pos.firebasestorage.app", messagingSenderId:"92150322225", appId:"1:92150322225:web:ced60779ef510197863110", databaseURL:"https://freshly-pos-default-rtdb.firebaseio.com" };
 let freshlyFirebaseAuth = null, freshlyFirebaseDb = null, freshlyPendingOrdersRef = null, freshlyFirebaseListenerStarted = false;
+let freshlyFirebaseSdkLoading = false;
+function loadFreshlyFirebaseScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("تعذر تحميل مكتبة Firebase."));
+    document.head.appendChild(script);
+  });
+}
+async function ensureFreshlyFirebaseSdk() {
+  if (freshlyFirebaseSdkLoading) return;
+  if (!navigator.onLine) {
+    setFirebaseSyncStatus("بانتظار اتصال الإنترنت لتفعيل استقبال طلبات QR.");
+    return;
+  }
+  freshlyFirebaseSdkLoading = true;
+  try {
+    if (!window.firebase) {
+      await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js");
+    }
+    if (!window.firebase || typeof window.firebase.auth !== "function") {
+      await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js");
+    }
+    if (!window.firebase || typeof window.firebase.database !== "function") {
+      await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js");
+    }
+    initFreshlyFirebase();
+  } catch (error) {
+    setFirebaseSyncStatus("تعذر تحميل الاتصال؛ سيُعاد المحاولة عند عودة الإنترنت.");
+  } finally {
+    freshlyFirebaseSdkLoading = false;
+  }
+}
 function setFirebaseSyncStatus(message, good=false) { const el=document.getElementById("firebaseSyncStatus"); if(!el)return; el.textContent="حالة المزامنة: "+message; el.style.color=good?"#15803d":"#b45309"; }
 function initFreshlyFirebase() {
   if(!window.firebase){setFirebaseSyncStatus("مكتبات الاتصال غير متاحة؛ التطبيق المحلي ما زال يعمل.");return false;}
@@ -1558,11 +1592,11 @@ function renderAll() {
   renderSettings();
 }
 
-window.addEventListener("online", updateNetBadge);
+window.addEventListener("online", () => { updateNetBadge(); ensureFreshlyFirebaseSdk(); });
 window.addEventListener("offline", updateNetBadge);
 updateNetBadge();
 renderAll();
-initFreshlyFirebase();
+ensureFreshlyFirebaseSdk();
 </script>
 </body>
 </html>
