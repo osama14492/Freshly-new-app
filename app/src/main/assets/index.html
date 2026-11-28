@@ -480,7 +480,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button class="btn" onclick="saveExternalQr()">حفظ رابط QR</button>
           <button class="btn ghost" onclick="openExternalQr()">فتح الرابط الخارجي</button>
-          <button class="btn ok" onclick="exportBackupJson()">تصدير نسخة احتياطية JSON</button>
+          <button class="btn ok" onclick="exportBackupJson()">💾 حفظ نسخة احتياطية في مجلد Freshly Backups</button>
           <button class="btn ghost" onclick="document.getElementById('backupImportFile').click()">استيراد نسخة احتياطية JSON</button>
           <input id="backupImportFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)">
         </div>
@@ -511,9 +511,12 @@
     </div>
     <input id="dailySearchInput" placeholder="ابحث عن مشروب..." oninput="renderDailyChoices()">
     <div id="dailyChoicesBox"></div>
-    <div style="display:flex;gap:8px;margin-top:10px;">
-      <button class="btn ok" onclick="saveDailyChoices()">حفظ عرض اليوم</button>
-      <button class="btn ghost" onclick="closeDailyModal()">إلغاء</button>
+    <div style="position:sticky;bottom:-14px;background:#f7fcff;padding:10px 0 2px;border-top:1px solid #cde9f7;margin-top:10px;">
+      <div id="dailySelectionCount" style="font-size:12px;font-weight:900;color:#063d70;margin-bottom:8px;">الأصناف المختارة: 0</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn ok" style="flex:1;" onclick="saveDailyChoices()">💾 حفظ عرض اليوم</button>
+        <button class="btn ghost" onclick="closeDailyModal()">إلغاء</button>
+      </div>
     </div>
   </div>
 </div>
@@ -724,6 +727,7 @@ function defaultState() {
 
 let state = loadState();
 let cart = [];
+let dailyDraftIds = [];
 let selectedMenuCat = "all";
 let selectedPosCat = "all";
 
@@ -879,6 +883,7 @@ function renderDaily() {
 }
 
 function openDailyModal() {
+  dailyDraftIds = [...state.dailyIds];
   document.getElementById("dailySearchInput").value = "";
   renderDailyChoices();
   document.getElementById("dailyModal").classList.add("open");
@@ -892,21 +897,34 @@ function renderDailyChoices() {
   const q = (document.getElementById("dailySearchInput").value || "").trim().toLowerCase();
   const filtered = state.items.filter(i => (i.names.ar + " " + i.names.en + " " + i.id).toLowerCase().includes(q));
   document.getElementById("dailyChoicesBox").innerHTML = filtered.map(i => `
-    <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:6px 10px;border-radius:10px;margin-bottom:6px;cursor:pointer;">
-      <input type="checkbox" style="width:auto;margin:0;" value="${i.id}" ${state.dailyIds.includes(i.id) ? "checked" : ""}>
+    <label style="display:flex;align-items:center;gap:8px;background:#fff;padding:8px 10px;border-radius:10px;margin-bottom:6px;cursor:pointer;">
+      <input type="checkbox" style="width:auto;margin:0;" value="${i.id}" ${dailyDraftIds.includes(i.id) ? "checked" : ""} onchange="toggleDailyChoice(this)">
       <img src="${i.image}" style="width:36px;height:36px;object-fit:contain;border-radius:8px;" onerror="this.onerror=null;this.src='${i.defaultImage}';">
       <span style="font-weight:700;font-size:12px;">${i.names[state.lang] || i.names.ar} — ${formatMoneyFromEGP(i.priceEGP)}</span>
     </label>
   `).join("");
+  updateDailySelectionCount();
+}
+
+function toggleDailyChoice(checkbox) {
+  const id = checkbox.value;
+  if (checkbox.checked && !dailyDraftIds.includes(id)) dailyDraftIds.push(id);
+  if (!checkbox.checked) dailyDraftIds = dailyDraftIds.filter(x => x !== id);
+  updateDailySelectionCount();
+}
+
+function updateDailySelectionCount() {
+  const el = document.getElementById("dailySelectionCount");
+  if (el) el.textContent = "الأصناف المختارة: " + dailyDraftIds.length;
 }
 
 function saveDailyChoices() {
-  const checked = [...document.querySelectorAll("#dailyChoicesBox input[type=checkbox]:checked")].map(x => x.value);
-  state.dailyIds = checked;
-  addAudit("تحديث عرض اليوم (" + checked.length + " أصناف)");
+  state.dailyIds = [...new Set(dailyDraftIds)];
+  addAudit("تحديث عرض اليوم (" + state.dailyIds.length + " أصناف)");
   saveState();
   closeDailyModal();
   renderDaily();
+  alert("تم حفظ عرض اليوم بنجاح");
 }
 
 function renderMenuAndPos() {
@@ -1458,11 +1476,26 @@ function openExternalQr() {
 }
 
 function exportBackupJson() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const json = JSON.stringify(state, null, 2);
+  const fileName = "Freshly-Backup-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+  if (window.FreshlyBackup && typeof window.FreshlyBackup.saveBackup === "function") {
+    try {
+      const result = window.FreshlyBackup.saveBackup(json, fileName);
+      if (String(result).startsWith("ERROR:")) throw new Error(String(result).slice(6));
+      alert("تم حفظ النسخة الاحتياطية بنجاح داخل مجلد Documents/Freshly Backups.\\n" + result);
+      return;
+    } catch (error) {
+      alert("تعذر الحفظ في مجلد النسخ الاحتياطية: " + error.message);
+      return;
+    }
+  }
+  const blob = new Blob([json], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "freshly-premier-backup.json";
+  a.download = fileName;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  alert("تم تجهيز ملف النسخة الاحتياطية. إذا لم يظهر في مجلد Freshly Backups، استخدم مجلد التنزيلات.");
 }
 
 function importBackupJson(event) {
