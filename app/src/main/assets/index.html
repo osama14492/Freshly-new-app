@@ -2130,6 +2130,199 @@ installFreshlyMultiCurrencyUI();
 const freshlyOriginalSetCurr = setCurr;
 setCurr = function(c) { freshlyOriginalSetCurr(c); const el = document.getElementById("posLineCurrency"); if (el) el.value = c; renderMenuAndPos(); };
 renderAll();
+
+/* === FRESHLY BACKGROUND SYNC & OFFLINE ROUTER LAN SYSTEM === */
+state.pendingCloudSync = Array.isArray(state.pendingCloudSync) ? state.pendingCloudSync : [];
+state.lanHubUrl = state.lanHubUrl || "";
+
+function syncKnownOrdersWithAndroid() {
+  try {
+    if (window.FreshlyNotifications && typeof window.FreshlyNotifications.syncKnownOrders === "function") {
+      const ids = (state.orders || []).map(o => String(o.id || "")).filter(Boolean);
+      window.FreshlyNotifications.syncKnownOrders(JSON.stringify(ids));
+    }
+  } catch (_) {}
+}
+
+function queueCloudSync(entry) {
+  state.pendingCloudSync = Array.isArray(state.pendingCloudSync) ? state.pendingCloudSync : [];
+  state.pendingCloudSync.push({ ...entry, queuedAt: new Date().toISOString() });
+  saveState();
+}
+
+async function pushOrderToLanHub(order, actionType = "upsert") {
+  const hub = (state.lanHubUrl || "").trim().replace(/\/+$/, "");
+  if (!hub) return false;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(hub + "/freshly-sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: actionType, order, sentAt: new Date().toISOString() }),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    return res.ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function pollLanHubOrders() {
+  const hub = (state.lanHubUrl || "").trim().replace(/\/+$/, "");
+  if (!hub) return;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(hub + "/freshly-orders", { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : (Array.isArray(data.orders) ? data.orders : []);
+    let added = false;
+    list.forEach(remoteOrd => {
+      if (!remoteOrd || !remoteOrd.id) return;
+      const exists = state.orders.find(o => String(o.id) === String(remoteOrd.id));
+      if (!exists) {
+        state.orders.unshift(remoteOrd);
+        added = true;
+      } else if (remoteOrd.status && exists.status === "pending" && remoteOrd.status !== "pending") {
+        exists.status = remoteOrd.status;
+        added = true;
+      }
+    });
+    if (added) {
+      saveState();
+      renderAll();
+      try { if (typeof playOrderTone === "function") playOrderTone(); } catch (_) {}
+    }
+  } catch (_) {}
+}
+
+async function flushPendingCloudSync() {
+  if (!navigator.onLine) return;
+  if (!Array.isArray(state.pendingCloudSync) || !state.pendingCloudSync.length) return;
+  if (!freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) return;
+
+  const remaining = [];
+  for (const item of state.pendingCloudSync) {
+    try {
+      if (item.type === "finishOrder") {
+        await freshlyFirebaseDb.ref("orderTracking/" + item.id).update({
+          status: item.trackingStatus,
+          updatedAt: item.updatedAt || new Date().toISOString()
+        });
+        await freshlyFirebaseDb.ref("pendingOrders/" + item.id).remove();
+      } else if (item.type === "saveOrder" && item.order) {
+        await freshlyFirebaseDb.ref("orders/" + item.order.id).set(item.order);
+      }
+    } catch (_) {
+      remaining.push(item);
+    }
+  }
+  state.pendingCloudSync = remaining;
+  saveState();
+  updateNetBadge();
+}
+
+const _origFinishFirebaseMenuOrder = finishFirebaseMenuOrder;
+finishFirebaseMenuOrder = async function(order, finalStatus) {
+  const id = String(order.id || "");
+  const trackingStatus = finalStatus === "paid" ? "delivered" : "cancelled";
+  const now = new Date().toISOString();
+
+  pushOrderToLanHub(order, "finish_" + trackingStatus);
+
+  if (!navigator.onLine || !freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) {
+    if (id.startsWith("WEB-")) {
+      queueCloudSync({ type: "finishOrder", id, trackingStatus, updatedAt: now });
+      setFirebaseSyncStatus("أوفلاين: تم حفظ إغلاق الطلب محلياً وسيُزامن عند عودة الإنترنت.");
+    }
+    return;
+  }
+
+  try {
+    await _origFinishFirebaseMenuOrder(order, finalStatus);
+  } catch (_) {
+    if (id.startsWith("WEB-")) {
+      queueCloudSync({ type: "finishOrder", id, trackingStatus, updatedAt: now });
+    }
+  }
+};
+
+const _origSubmitOrder = submitOrder;
+submitOrder = function(status) {
+  _origSubmitOrder(status);
+  const latest = state.orders && state.orders[0];
+  if (latest) {
+    pushOrderToLanHub(latest, "new_order");
+    if (!navigator.onLine) {
+      queueCloudSync({ type: "saveOrder", order: latest });
+    }
+  }
+  syncKnownOrdersWithAndroid();
+};
+
+const _origImportFreshlyMenuOrder = importFreshlyMenuOrder;
+importFreshlyMenuOrder = function(snapshot) {
+  _origImportFreshlyMenuOrder(snapshot);
+  syncKnownOrdersWithAndroid();
+};
+
+function installLanHubSettingsBox() {
+  const settingsTab = document.getElementById("tab-settings");
+  if (!settingsTab || document.getElementById("freshlyLanHubPanel")) return;
+  const html = `
+    <div class="panel" id="freshlyLanHubPanel">
+      <h3 style="margin:0 0 8px;">🖧 العمل أوفلاين على الراوتر + المزامنة المحلية (LAN)</h3>
+      <div style="font-size:12px;color:#475569;line-height:1.7;margin-bottom:8px;">
+        المنيو والكاشير يعملان محلياً بالكامل بدون إنترنت وتُحفظ كل الفواتير وتُزامن تلقائياً عند عودة النت. للربط بين أكثر من جهاز على نفس الراوتر بدون إنترنت، أدخل عنوان الجهاز المضيف المحلي (اختياري):
+      </div>
+      <input id="lanHubUrlInput" placeholder="مثال: http://192.168.1.50:8080">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn ok" onclick="saveLanHubUrl()">حفظ عنوان الشبكة المحلية</button>
+        <button class="btn ghost" onclick="flushPendingCloudSync()">مزامنة العمليات المؤجلة الآن</button>
+      </div>
+      <div style="font-size:11px;color:#64748b;margin-top:6px;">العمليات بانتظار الإنترنت: <b id="pendingSyncCount">0</b></div>
+    </div>
+  `;
+  settingsTab.insertAdjacentHTML("beforeend", html);
+  document.getElementById("lanHubUrlInput").value = state.lanHubUrl || "";
+  const cntEl = document.getElementById("pendingSyncCount");
+  if (cntEl) cntEl.textContent = String((state.pendingCloudSync || []).length);
+}
+
+function saveLanHubUrl() {
+  const inp = document.getElementById("lanHubUrlInput");
+  state.lanHubUrl = (inp ? inp.value : "").trim();
+  saveState();
+  alert("تم حفظ إعدادات الشبكة المحلية بنجاح");
+}
+
+const _origUpdateNetBadge = updateNetBadge;
+updateNetBadge = function() {
+  _origUpdateNetBadge();
+  const el = document.getElementById("netBadge");
+  if (el) {
+    const qLen = (state.pendingCloudSync || []).length;
+    el.textContent = navigator.onLine
+      ? (qLen ? `● متصل (بانتظار مزامنة ${qLen} عملية)` : "● متصل (أونلاين + أوفلاين جاهز)")
+      : "● وضع الراوتر / أوفلاين (المنيو والكاشير يعملان)";
+  }
+  const cntEl = document.getElementById("pendingSyncCount");
+  if (cntEl) cntEl.textContent = String((state.pendingCloudSync || []).length);
+  if (navigator.onLine) flushPendingCloudSync();
+};
+
+installLanHubSettingsBox();
+syncKnownOrdersWithAndroid();
+updateNetBadge();
+setInterval(() => {
+  pollLanHubOrders();
+  if (navigator.onLine) flushPendingCloudSync();
+}, 10000);
+
 </script>
 </body>
 </html>
