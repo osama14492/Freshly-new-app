@@ -478,6 +478,8 @@
           <button class="btn" onclick="saveExternalQr()">حفظ رابط QR</button>
           <button class="btn ghost" onclick="openExternalQr()">فتح الرابط الخارجي</button>
           <button class="btn ok" onclick="exportBackupJson()">تصدير نسخة احتياطية JSON</button>
+          <button class="btn ghost" onclick="document.getElementById('backupImportFile').click()">استيراد نسخة احتياطية JSON</button>
+          <input id="backupImportFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)">
         </div>
       </div>
     </div>
@@ -534,7 +536,7 @@
 </nav>
 
 <script>
-const BASE_IMG = "https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/main/images/";
+const IMAGE_BY_ID = Object.freeze({"ms_mango":"images/ms_mango.webp","ms_strawberry":"images/ms_strawberry.webp","ms_chocolate":"images/ms_chocolate.webp","ms_caramel":"images/ms_caramel.webp","ms_oreo":"images/ms_oreo.webp","ms_passion":"images/ms_passion.webp","ms_kiwi":"images/ms_kiwi.jpg","ms_pina":"images/ms_pina.jpg","ms_pineapple":"images/ms_pineapple.jpg","ms_blueberry":"images/ms_blueberry.webp","ms_mixberry":"images/ms_mixberry.jpg","ms_pistachio":"images/ms_pistachio.webp","ms_lotus":"images/ms_lotus.webp","ic_pistachio":"images/ic_pistachio.jpg","ic_caramel_hazelnut":"images/ic_caramel_hazelnut.jpg","ic_mocha":"images/ic_mocha.jpg","ic_hazelnut":"images/ic_hazelnut.jpg","ic_caramel":"images/ic_caramel.jpg","ic_classic":"images/ic_classic.jpg","ic_latte":"images/ic_latte.jpg","ic_chocolate":"images/ic_chocolate.jpg","ic_spanish":"images/ic_spanish.jpg","fj_pomegranate":"images/fj_pomegranate.jpg","fj_apple":"images/fj_apple.jpg","fj_lemon_mint":"images/fj_lemon_mint.jpg","fj_strawberry":"images/fj_strawberry.jpg","fj_mango":"images/fj_mango.jpg","fj_banana_milk":"images/fj_banana_milk.jpg","fj_watermelon":"images/fj_watermelon.jpg","fj_orange":"images/fj_orange.jpg","fj_cantaloupe":"images/fj_cantaloupe.jpg","fp_small":"images/fp_small.webp","fp_medium":"images/fp_medium.webp","fp_large":"images/fp_large.webp","mc_blueberry":"images/mc_blueberry.jpg","mc_coconut":"images/mc_coconut.jpg","mc_mango":"images/mc_mango.jpg","mc_classic":"images/mc_classic.jpg","mc_strawberry":"images/mc_strawberry.jpg","mc_pistachio":"images/mc_pistachio.jpg","mc_caramel":"images/mc_caramel.jpg","mc_vanilla":"images/mc_vanilla.jpg","mc_espresso":"images/mc_espresso.jpg","fr_caramel_cookies":"images/fr_caramel_cookies.jpg","fr_oreo":"images/fr_oreo.jpg","fr_hazelnut":"images/fr_hazelnut.jpg","fr_lotus":"images/fr_lotus.jpg","fr_classic":"images/fr_classic.jpg","fr_caramel":"images/fr_caramel.jpg","fr_choc_hazelnut":"images/fr_choc_hazelnut.jpg","fr_chocolate":"images/fr_chocolate.jpg","fr_pistachio":"images/fr_pistachio.jpg","it_peach":"images/it_peach.jpg","it_passion":"images/it_passion.jpg","it_orange":"images/it_orange.jpg","it_strawberry":"images/it_strawberry.jpg","it_blueberry":"images/it_blueberry.jpg","it_mango":"images/it_mango.jpg","it_classic":"images/it_classic.jpg","it_apple":"images/it_apple.jpg","it_lemon":"images/it_lemon.jpg","sm_lemon_mint":"images/sm_lemon_mint.jpg","sm_banana":"images/sm_banana.jpg","sm_mango":"images/sm_mango.jpg","sm_watermelon":"images/sm_watermelon.jpg","sm_cantaloupe":"images/sm_cantaloupe.jpg","sm_passion":"images/sm_passion.jpg","sm_strawberry":"images/sm_strawberry.jpg","sm_blueberry":"images/sm_blueberry.jpg","sm_peach":"images/sm_peach.jpg","sm_pineapple":"images/sm_pineapple.jpg","sm_kiwi_lemon_mint":"images/sm_kiwi_lemon_mint.jpg","sm_peach_orange":"images/sm_peach_orange.jpg","sm_mixberry":"images/sm_mixberry.jpg","sm_taste_of_love":"images/sm_taste_of_love.jpg","mj_classic":"images/mj_classic.jpg","mj_orange":"images/mj_orange.jpg","mj_mango":"images/mj_mango.jpg","mj_strawberry":"images/mj_strawberry.jpg","mj_peach":"images/mj_peach.jpg","mj_blueberry":"images/mj_blueberry.jpg","mj_pineapple":"images/mj_pineapple.webp","mj_kiwi":"images/mj_kiwi.jpg","mj_blue_ocean":"images/mj_blue_ocean.jpg","mj_red_bull":"images/mj_red_bull.jpg","mj_red_sea":"images/mj_red_sea.jpg","mj_winter_light":"images/mj_winter_light.jpg","hd_turkish":"images/hd_turkish.jpg","hd_french":"images/hd_french.jpg","hd_spanish_latte":"images/hd_spanish_latte.jpg","hd_pistachio_latte":"images/hd_pistachio_latte.jpg","hd_double_macchiato":"images/hd_double_macchiato.jpg","hd_latte":"images/hd_latte.jpg","hd_cappuccino":"images/hd_cappuccino.jpg","hd_american":"images/hd_american.jpg","hd_caramel_latte":"images/hd_caramel_latte.jpg","hd_hot_matcha":"images/hd_hot_matcha.jpg","hd_hot_chocolate":"images/hd_hot_chocolate.jpg","sd_nescafe_can":"images/sd_nescafe_can.jpg","sd_lipton_can":"images/sd_lipton_can.jpg","sd_redbull_can":"images/sd_redbull_can.jpg","sd_coke_triple":"images/sd_coke_triple.jpg","sd_coke_coffee":"images/sd_coke_coffee.jpg","sd_pepsi_zero":"images/sd_pepsi_zero.jpg","sd_pringles":"images/sd_pringles.jpg","ad_brown_sugar":"images/ad_brown_sugar.webp","ad_milk_tea":"images/ad_milk_tea.webp","ad_tiger_milk_tea":"images/ad_tiger_milk_tea.webp","ad_taro_milk_tea":"images/ad_taro_milk_tea.webp","en_mix_mango":"images/en_mix_mango.jpg","en_mix_hazelnut":"images/en_mix_hazelnut.webp","en_mix_classic":"images/en_mix_classic.webp"});
 
 const CATEGORIES = [
   { id: "milkshake", names: { ar: "ميلك شيك", en: "Milkshake", de: "Milchshake", fr: "Milkshake", ru: "Милкшейк" } },
@@ -665,14 +667,17 @@ const INITIAL_ITEMS = [
   ["en_mix_mango","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس مانجو","Energy & Refreshment : Energy Mix Mango"],
   ["en_mix_hazelnut","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس بندق","Energy & Refreshment : Energy Mix Hazelnut"],
   ["en_mix_classic","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس كلاسيك","Energy & Refreshment : Energy Mix Classic"]
-].map(([id, categoryId, priceEGP, ar, en]) => ({
-  id,
-  categoryId,
-  priceEGP,
-  defaultImage: BASE_IMG + id + ".webp",
-  image: BASE_IMG + id + ".webp",
-  names: { ar, en, de: en, fr: en, ru: en }
-}));
+].map(([id, categoryId, priceEGP, ar, en]) => {
+  const image = IMAGE_BY_ID[id] || "images/fallback.svg";
+  return {
+    id,
+    categoryId,
+    priceEGP,
+    defaultImage: image,
+    image,
+    names: { ar, en, de: en, fr: en, ru: en }
+  };
+});
 
 const STORAGE_KEY = "freshly_premier_state_v1";
 
@@ -706,12 +711,37 @@ let cart = [];
 let selectedMenuCat = "all";
 let selectedPosCat = "all";
 
+function mergeItemsWithCurrentImages(savedItems, defaultItems) {
+  const defaultsById = new Map(defaultItems.map(item => [item.id, item]));
+  return (Array.isArray(savedItems) ? savedItems : []).map(savedItem => {
+    const base = defaultsById.get(savedItem.id);
+    if (!base) return savedItem;
+    const savedImage = String(savedItem.image || "");
+    const isLegacyDefault = !savedImage ||
+      savedImage === savedItem.defaultImage ||
+      savedImage === `https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/main/images/${savedItem.id}.webp` ||
+      savedImage === `images/${savedItem.id}.webp`;
+    return {
+      ...base,
+      ...savedItem,
+      defaultImage: base.defaultImage,
+      image: isLegacyDefault ? base.image : savedImage
+    };
+  });
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState();
+    const defaults = defaultState();
+    if (!raw) return defaults;
     const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed, fx: { ...defaultState().fx, ...(parsed.fx || {}) } };
+    return {
+      ...defaults,
+      ...parsed,
+      items: mergeItemsWithCurrentImages(parsed.items, defaults.items),
+      fx: { ...defaults.fx, ...(parsed.fx || {}) }
+    };
   } catch (_) {
     return defaultState();
   }
@@ -1415,6 +1445,43 @@ function exportBackupJson() {
   a.href = URL.createObjectURL(blob);
   a.download = "freshly-premier-backup.json";
   a.click();
+}
+
+function importBackupJson(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!confirm("سيتم استيراد النسخة الاحتياطية واستبدال البيانات الحالية في هذا التطبيق. هل تريد المتابعة؟")) {
+    event.target.value = "";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(String(reader.result || ""));
+      if (!imported || !Array.isArray(imported.items) || imported.items.length === 0) {
+        throw new Error("Invalid backup structure");
+      }
+      const defaults = defaultState();
+      const importedFx = { ...defaults.fx, ...(imported.fx || {}) };
+      if (!Number.isFinite(Number(importedFx.USD)) || Number(importedFx.USD) <= 0 || Number(importedFx.USD) === 6) {
+        importedFx.USD = 50;
+      }
+      state = {
+        ...defaults,
+        ...imported,
+        items: mergeItemsWithCurrentImages(imported.items, defaults.items),
+        fx: importedFx
+      };
+      saveState();
+      renderAll();
+      alert("تم استيراد النسخة الاحتياطية بنجاح.");
+    } catch (_) {
+      alert("ملف النسخة الاحتياطية غير صالح أو لا يحتوي على بيانات Freshly.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsText(file);
 }
 
 function updateNetBadge() {
