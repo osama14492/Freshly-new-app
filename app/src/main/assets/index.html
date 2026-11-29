@@ -3982,5 +3982,151 @@ renderAll();
 })();
 </script>
 
+<script>
+(function seedFreshlyAllPeriodsLedger() {
+  const SEED_FLAG = "freshly_seed_all_periods_v1";
+  if (localStorage.getItem(SEED_FLAG) === "done") return;
+
+  const usdRate = (typeof state !== "undefined" && state.fx && Number(state.fx.USD)) ? Number(state.fx.USD) : 50;
+  const eurRate = (typeof state !== "undefined" && state.fx && Number(state.fx.EUR)) ? Number(state.fx.EUR) : 54;
+
+  function toEgp(egp, usd, eur) {
+    return Number(egp || 0) + (Number(usd || 0) * usdRate) + (Number(eur || 0) * eurRate);
+  }
+
+  function makeOrder(id, dateStr, egp, usd, eur, noteText) {
+    const e = Number(egp || 0);
+    const u = Number(usd || 0);
+    const r = Number(eur || 0);
+    const totalEGP = toEgp(e, u, r);
+    const items = [];
+    if (e > 0) items.push({ itemId: "hist_egp", name: `إيراد مبيعات (${dateStr}) - ج.م`, currency: "EGP", unitPrice: e, priceEGP: e, qty: 1 });
+    if (u > 0) items.push({ itemId: "hist_usd", name: `إيراد مبيعات (${dateStr}) - USD`, currency: "USD", unitPrice: u, priceEGP: u * usdRate, qty: 1 });
+    if (r > 0) items.push({ itemId: "hist_eur", name: `إيراد مبيعات (${dateStr}) - EUR`, currency: "EUR", unitPrice: r, priceEGP: r * eurRate, qty: 1 });
+
+    return {
+      id,
+      createdAt: `${dateStr}T18:00:00.000Z`,
+      dateStr,
+      timeStr: "سجل يومي",
+      room: "رويال كروز",
+      note: noteText || "سجل الحركة المالية اليومية",
+      payMethod: "cash",
+      status: "paid",
+      totalEGP,
+      subtotalByCurrency: { EGP: e, USD: u, EUR: r },
+      discountsByCurrency: { EGP: 0, USD: 0, EUR: 0 },
+      taxesByCurrency: { EGP: 0, USD: 0, EUR: 0 },
+      totalByCurrency: { EGP: e, USD: u, EUR: r },
+      items
+    };
+  }
+
+  function makeExpense(id, dateStr, amountEGP, title) {
+    return {
+      id,
+      type: "supply",
+      title,
+      amountEGP: Number(amountEGP || 0),
+      dateStr
+    };
+  }
+
+  // 1) سبتمبر 2026: مبيعات 8/9 إلى 30/9 + مجموع المصروفات بالكامل في يوم 30/9 (51,270 ج.م)
+  const sepSales = [
+    ["2026-09-08", 750],  ["2026-09-09", 0],    ["2026-09-10", 1000], ["2026-09-11", 2600],
+    ["2026-09-12", 1500], ["2026-09-13", 3050], ["2026-09-14", 3900], ["2026-09-15", 200],
+    ["2026-09-16", 3700], ["2026-09-17", 3100], ["2026-09-18", 1500], ["2026-09-19", 2150],
+    ["2026-09-20", 2300], ["2026-09-21", 2100], ["2026-09-22", 1900], ["2026-09-23", 2750],
+    ["2026-09-24", 0],    ["2026-09-25", 0],    ["2026-09-26", 2900], ["2026-09-27", 500],
+    ["2026-09-28", 3250], ["2026-09-29", 2250], ["2026-09-30", 1100]
+  ];
+
+  // 2) أكتوبر 2026: مبيعات ومصروفات 1/10 إلى 31/10
+  const octRows = [
+    ["2026-10-01", 1550, 150],   ["2026-10-02", 1200, 250],   ["2026-10-03", 2150, 1025],
+    ["2026-10-04", 4850, 3275],  ["2026-10-05", 1300, 0],     ["2026-10-06", 1500, 0],
+    ["2026-10-07", 2800, 100],   ["2026-10-08", 1400, 11300], ["2026-10-09", 1000, 0],
+    ["2026-10-10", 4100, 3570],  ["2026-10-11", 1600, 0],     ["2026-10-12", 3300, 870],
+    ["2026-10-13", 900,  300],   ["2026-10-14", 3400, 200],   ["2026-10-15", 900,  0],
+    ["2026-10-16", 300,  150],   ["2026-10-17", 3500, 11600], ["2026-10-18", 0,    0],
+    ["2026-10-19", 900,  0],     ["2026-10-20", 1200, 1150],  ["2026-10-21", 1700, 200],
+    ["2026-10-22", 1700, 0],     ["2026-10-23", 0,    0],     ["2026-10-24", 2700, 1245],
+    ["2026-10-25", 0,    0],     ["2026-10-26", 900,  170],   ["2026-10-27", 1200, 1000],
+    ["2026-10-28", 1400, 450],   ["2026-10-29", 3000, 750],   ["2026-10-30", 0,    0],
+    ["2026-10-31", 0,    0]
+  ];
+
+  // 3) نوفمبر 2026: 1/11 إلى 10/11 (date, egp, usd, eur, expEgp, note)
+  const novRows = [
+    ["2026-11-01", 0,    0,  20, 400,  "إيراد 20 يورو / مصروفات 400 ج.م"],
+    ["2026-11-02", 1200, 40, 0,  0,    "إيراد 1200 ج.م + 40 دولار"],
+    ["2026-11-03", 0,    0,  0,  3415, "مصروفات 3415 ج.م"],
+    ["2026-11-04", 0,    0,  0,  0,    ""],
+    ["2026-11-05", 0,    0,  15, 1750, "إيراد 15 يورو / مصروفات 1750 ج.م (1500 عهدة + 250)"],
+    ["2026-11-06", 0,    0,  0,  0,    "عهدة 2000"],
+    ["2026-11-07", 0,    0,  10, 350,  "إيراد 10 يورو / مصروفات 350 ج.م"],
+    ["2026-11-08", 0,    5,  10, 0,    "إيراد 5 دولار + 10 يورو"],
+    ["2026-11-09", 1200, 0,  10, 100,  "إيراد 1200 ج.م + 10 يورو / مصروفات 100 ج.م"],
+    ["2026-11-10", 2400, 0,  0,  2150, "إيراد 2400 ج.م / مصروفات 2150 ج.م (2000 عهدة + 150)"]
+  ];
+
+  const newOrders = [];
+  const newExpenses = [];
+
+  sepSales.forEach(([d, s]) => {
+    if (s > 0) {
+      newOrders.push(makeOrder(`HIST-SEP-${d.replace(/-/g, "")}`, d, s, 0, 0, "سجل سبتمبر 2026 - رويال كروز"));
+    }
+  });
+  newExpenses.push(
+    makeExpense(
+      "EXP-SEP-20260930-ALL",
+      "2026-09-30",
+      7320 + 5980 + 32970 + 5000,
+      "مجموع مصروفات الفترة حتى يوم 30/9 (7320 + 5980 + 32970 إدريس + 5000 راتب) — رويال كروز"
+    )
+  );
+
+  octRows.forEach(([d, s, exp]) => {
+    if (s > 0) {
+      newOrders.push(makeOrder(`HIST-OCT-${d.replace(/-/g, "")}`, d, s, 0, 0, "سجل أكتوبر 2026 - رويال كروز"));
+    }
+    if (exp > 0) {
+      newExpenses.push(makeExpense(`EXP-OCT-${d.replace(/-/g, "")}`, d, exp, `مصروفات تشغيل يوم ${d} — رويال كروز`));
+    }
+  });
+
+  novRows.forEach(([d, egp, usd, eur, exp, note]) => {
+    if (egp > 0 || usd > 0 || eur > 0) {
+      newOrders.push(makeOrder(`HIST-NOV-${d.replace(/-/g, "")}`, d, egp, usd, eur, note || "سجل نوفمبر 2026 - رويال كروز"));
+    }
+    if (exp > 0) {
+      newExpenses.push(makeExpense(`EXP-NOV-${d.replace(/-/g, "")}`, d, exp, `مصروفات تشغيل يوم ${d} — رويال كروز`));
+    }
+  });
+
+  if (typeof state !== "undefined") {
+    const existingOrderIds = new Set((state.orders || []).map(o => o.id));
+    const existingExpIds = new Set((state.expenses || []).map(e => e.id));
+
+    state.orders = [
+      ...newOrders.filter(o => !existingOrderIds.has(o.id)),
+      ...(state.orders || [])
+    ];
+    state.expenses = [
+      ...newExpenses.filter(e => !existingExpIds.has(e.id)),
+      ...(state.expenses || [])
+    ];
+
+    if (typeof addAudit === "function") {
+      addAudit("إدخال سجل مبيعات ومصروفات سبتمبر وأكتوبر ونوفمبر (حتى 10/11/2026)");
+    }
+    if (typeof saveState === "function") saveState();
+    if (typeof renderAll === "function") renderAll();
+    localStorage.setItem(SEED_FLAG, "done");
+  }
+})();
+</script>
 </body>
 </html>
