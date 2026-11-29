@@ -15,6 +15,8 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.PowerManager
+import android.print.PrintAttributes
+import android.print.PrintManager
 import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.JavascriptInterface
@@ -34,6 +36,7 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var reportPrintWebView: WebView? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val fileChooserRequestCode = 1001
     private val notificationRequestCode = 2001
@@ -62,6 +65,7 @@ class MainActivity : AppCompatActivity() {
 
         webView.addJavascriptInterface(FreshlyBackupBridge(), "FreshlyBackup")
         webView.addJavascriptInterface(FreshlyNotificationBridge(), "FreshlyNotifications")
+        webView.addJavascriptInterface(FreshlyPrintBridge(), "FreshlyPrint")
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
@@ -223,6 +227,42 @@ class MainActivity : AppCompatActivity() {
                 .edit()
                 .putString("firebase_id_token", token)
                 .apply()
+        }
+    }
+
+
+    private inner class FreshlyPrintBridge {
+        @JavascriptInterface
+        fun printReport(html: String) {
+            if (html.isBlank()) return
+            runOnUiThread {
+                try {
+                    val printView = WebView(this@MainActivity)
+                    reportPrintWebView = printView
+                    printView.settings.javaScriptEnabled = false
+                    printView.settings.defaultTextEncodingName = "UTF-8"
+                    printView.webViewClient = object : WebViewClient() {
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            if (view == null) return
+                            try {
+                                val manager = getSystemService(Context.PRINT_SERVICE) as PrintManager
+                                val adapter = view.createPrintDocumentAdapter("FRESHLY Reports")
+                                val attributes = PrintAttributes.Builder()
+                                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4.asLandscape())
+                                    .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                                    .build()
+                                manager.print("FRESHLY Reports", adapter, attributes)
+                            } catch (_: Exception) {
+                                android.widget.Toast.makeText(this@MainActivity, "تعذر فتح نافذة الطباعة", android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                    printView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(this@MainActivity, "تعذر تجهيز التقرير للطباعة", android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
         }
     }
 
