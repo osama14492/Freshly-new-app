@@ -13,7 +13,7 @@
       --blue: #087bbd;
       --deep: #063d70;
       --ink: #07345b;
-      --panel: rgba(255,255,255,0.92);
+      --panel: rgba(255,255,255,0.94);
       --gold: #f4c35b;
       --ok: #15803d;
       --warn: #b45309;
@@ -124,7 +124,7 @@
     .btn {
       border: 0;
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 9px 13px;
       font-weight: 800;
       font-size: 12px;
       cursor: pointer;
@@ -160,10 +160,14 @@
       font-size: 13px;
       margin-bottom: 8px;
     }
-    .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
-    .stat { background: #f2faff; border: 1px solid #cbe9f8; border-radius: 14px; padding: 10px; }
-    .stat b { display: block; font-size: 16px; color: var(--deep); margin-top: 4px; }
+    .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 680px) {
+      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .stat { background: #f2faff; border: 1.5px solid #cbe9f8; border-radius: 14px; padding: 11px; }
+    .stat span { font-size: 12px; color: #475569; font-weight: 700; }
+    .stat b { display: block; font-size: 17px; color: var(--deep); margin-top: 4px; }
     .list-item {
       background: #f8fdff; border: 1px solid #cde9f7; border-radius: 14px; padding: 10px; margin-bottom: 8px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
@@ -198,41 +202,97 @@
     .lock-card {
       width: min(400px, 100%); background: #fff; border-radius: 22px; padding: 18px; text-align: center;
     }
-    .fr-report-hero {
-      background: linear-gradient(135deg, #053969 0%, #087bbd 62%, #00a5cf 100%);
+
+    /* Simple Clean Reports Styles */
+    .rep-header {
+      background: linear-gradient(135deg, #053969 0%, #087bbd 100%);
       color: #fff;
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
-      border: 1.5px solid #e0f4ff;
-      box-shadow: 0 8px 18px rgba(6, 61, 112, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .fr-zebra-table {
+    .rep-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .rep-presets button {
+      padding: 9px 6px;
+      border-radius: 11px;
+      border: 1.5px solid #b5e2fa;
+      background: #fff;
+      color: var(--deep);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .rep-presets button.active {
+      background: linear-gradient(145deg, #ffe8a8, #f3b83e);
+      border-color: #d99b26;
+    }
+    .rep-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .rep-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #cde6f5;
+      background: #fff;
+    }
+    .rep-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
-      background: #fff;
     }
-    .fr-zebra-table thead tr {
-      background: linear-gradient(90deg, #063d70, #087bbd);
+    .rep-table thead th {
+      background: #063d70;
       color: #fff;
-    }
-    .fr-zebra-table th,
-    .fr-zebra-table td {
-      padding: 8px 9px;
-      border-bottom: 1px solid #d6eaf7;
+      padding: 9px 8px;
       text-align: right;
+      white-space: nowrap;
     }
-    .fr-zebra-table tbody tr:nth-child(odd) {
+    .rep-table tbody td {
+      padding: 8px;
+      border-bottom: 1px solid #e2f1fa;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .rep-table tbody tr:nth-child(odd) {
       background: #ffffff;
     }
-    .fr-zebra-table tbody tr:nth-child(even) {
+    .rep-table tbody tr:nth-child(even) {
       background: #eef8ff;
     }
-    .fr-zebra-table tbody tr.fr-selected-row {
+    .rep-table tbody tr.rep-row-active {
       background: #fde68a !important;
     }
     [hidden] { display: none !important; }
+
+    /* Print Landscape Mode directly inside the app */
+    @media print {
+      @page { size: landscape; margin: 8mm; }
+      body { background: #fff !important; padding: 0 !important; }
+      body:before, header, .nav, .modal-bg, .lock-screen,
+      #tab-home, #tab-menu, #tab-invoice, #tab-orders, #tab-settings,
+      .no-print { display: none !important; }
+      #tab-reports { display: block !important; }
+      .wrap { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .panel { border: 0 !important; box-shadow: none !important; padding: 0 !important; background: #fff !important; }
+      .rep-header { background: #063d70 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .rep-table thead th { background: #063d70 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .rep-table tbody tr:nth-child(even) { background: #eef8ff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .rep-table-wrap { overflow: visible !important; border: 1px solid #94a3b8 !important; }
+      .rep-table th, .rep-table td { white-space: normal !important; font-size: 11px !important; }
+    }
   </style>
 </head>
 <body>
@@ -272,7 +332,7 @@
   <div class="status-bar">
     <span id="netBadge">● متصل</span>
     <span id="activeAccountBadge">الحساب: المدير العام</span>
-    <span id="fxSummaryBadge">سعر الصرف: 1$ = 50 ج.م | 1€ = 54 ج.م</span>
+    <span id="fxSummaryBadge">سعر الصرف: 1$ = 50 EGP | 1€ = 54 EGP</span>
   </div>
 </header>
 
@@ -379,7 +439,7 @@
     </div>
 
     <div class="panel">
-      <h3 style="margin:0 0 8px;">📈 تقارير الفترات (من — إلى) وتحويل العملات إلى EGP</h3>
+      <h3 style="margin:0 0 8px;">📈 ملخص الفترة السريع</h3>
       <div class="row2">
         <div>
           <label style="font-size:12px;font-weight:800;">من تاريخ</label>
@@ -391,45 +451,80 @@
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <button class="btn" onclick="renderPeriodReport()">عرض التقرير</button>
-        <button type="button" class="btn gold" onclick="switchTab('reports')">📑 فتح شاشة التقارير الكاملة</button>
+        <button class="btn" onclick="renderPeriodReport()">تحديث الملخص</button>
+        <button type="button" class="btn gold" onclick="switchTab('reports')">📑 فتح صفحة التقارير الكاملة</button>
       </div>
       <div id="periodReportBox" style="margin-top:10px;"></div>
     </div>
   </section>
 
-  <!-- TAB 6: DEDICATED REPORTS -->
+  <!-- TAB 6: SIMPLE CLEAN REPORTS -->
   <section id="tab-reports" hidden>
-    <div class="panel" id="freshlyDedicatedReportSection">
-      <div class="fr-report-hero">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <div>
-            <div style="font-size:19px;font-weight:900;">📑 مركز التقارير والمحاسبة — FRESHLY</div>
-            <div style="font-size:12px;opacity:.92;">عرض تفصيلي بالعرض (Landscape) · صفوف مظللة بالتناوب · أرقام إنجليزية</div>
-          </div>
-          <button type="button" class="btn gold" onclick="frGoBackFromReport()">↩ رجوع للقائمة السابقة</button>
+    <div class="panel">
+      <div class="rep-header">
+        <div>
+          <div style="font-size:18px;font-weight:900;">📑 تقارير المبيعات والحسابات — FRESHLY</div>
+          <div id="repSubTitle" style="font-size:12px;opacity:.92;margin-top:2px;">تقرير مبسط بالعرض (Landscape)</div>
         </div>
+        <button type="button" class="btn gold no-print" onclick="frGoBackFromReport()">↩ رجوع</button>
       </div>
 
-      <div class="row2">
+      <!-- 1. Simple Quick Period Buttons -->
+      <div class="rep-presets no-print" id="repPresetBar">
+        <button type="button" data-preset="today" class="active" onclick="repSetPreset('today')">اليوم</button>
+        <button type="button" data-preset="week" onclick="repSetPreset('week')">آخر 7 أيام</button>
+        <button type="button" data-preset="month" onclick="repSetPreset('month')">هذا الشهر</button>
+        <button type="button" data-preset="all" onclick="repSetPreset('all')">الكل</button>
+      </div>
+
+      <!-- 2. Simple Date & Search Row -->
+      <div class="row2 no-print">
         <div>
           <label style="font-size:12px;font-weight:800;">من تاريخ</label>
-          <input type="date" id="frDedFromDate" onchange="frSyncFromDedicatedInputs()">
+          <input type="date" id="repFromInput" onchange="repOnDateOrFilterChange()">
         </div>
         <div>
           <label style="font-size:12px;font-weight:800;">إلى تاريخ</label>
-          <input type="date" id="frDedToDate" onchange="frSyncFromDedicatedInputs()">
+          <input type="date" id="repToInput" onchange="repOnDateOrFilterChange()">
         </div>
         <div>
-          <label style="font-size:12px;font-weight:800;">طريقة عرض العملات</label>
-          <select id="frDedCurrencyMode" onchange="frSyncFromDedicatedInputs()">
-            <option value="original">كل عملة كما هي — دون تحويل</option>
-            <option value="egp">تحويل كل العملات إلى EGP</option>
+          <label style="font-size:12px;font-weight:800;">بحث سريع (غرفة / صنف / رقم طلب)</label>
+          <input type="search" id="repSearchInput" placeholder="اكتب للبحث..." oninput="repOnDateOrFilterChange()">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;">عرض المبالغ</label>
+          <select id="repCurrencyMode" onchange="repOnDateOrFilterChange()">
+            <option value="egp">تحويل الكل إلى EGP</option>
+            <option value="original">كل عملة كما هي (EGP / USD / EUR)</option>
           </select>
         </div>
       </div>
 
-      <div id="frDedicatedReportMount"></div>
+      <!-- 3. Working Print & Save Buttons -->
+      <div class="rep-actions no-print">
+        <button type="button" class="btn ok" onclick="repPrintLandscape()">🖨️ طباعة بالعرض (Landscape)</button>
+        <button type="button" class="btn gold" onclick="repSavePdfFile()">📄 حفظ التقرير (PDF / ملف)</button>
+      </div>
+
+      <div id="repActiveDayBanner" class="no-print" hidden style="margin-bottom:10px;padding:8px 12px;border-radius:12px;background:#fef3c7;border:1px solid #f59e0b;display:flex;justify-content:space-between;align-items:center;">
+        <span id="repActiveDayText" style="font-size:12px;font-weight:800;color:#92400e;"></span>
+        <button type="button" class="btn ghost" style="padding:4px 10px;" onclick="repClearSelectedDay()">إظهار كل الأيام</button>
+      </div>
+
+      <!-- 4. 4 Clear Summary Cards -->
+      <div class="stats" id="repSummaryCards"></div>
+
+      <!-- 5. Clean Daily Table -->
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:900;font-size:14px;margin-bottom:6px;color:#063d70;">📅 ملخص الأيام (اضغط على أي يوم لعرض طلباته)</div>
+        <div class="rep-table-wrap" id="repDailyTableWrap"></div>
+      </div>
+
+      <!-- 6. Clean Orders Details Table -->
+      <div>
+        <div style="font-weight:900;font-size:14px;margin-bottom:6px;color:#063d70;" id="repOrdersTableTitle">🧾 تفاصيل الطلبات</div>
+        <div class="rep-table-wrap" id="repOrdersTableWrap"></div>
+      </div>
     </div>
   </section>
 
@@ -1193,56 +1288,6 @@ function elapsedMinutesText(isoStr) {
   return `منذ ${toEnglishDigits(h)} ساعة و ${toEnglishDigits(m)} دقيقة`;
 }
 
-function renderOrdersAndAccounting() {
-  const pending = state.orders.filter(o => o.status === "pending");
-  document.getElementById("pendingOrdersList").innerHTML = pending.length
-    ? pending.map(o => `
-      <div class="list-item">
-        <div>
-          <b>${toEnglishDigits(o.id)}</b> — غرفة: <b>${toEnglishDigits(o.room)}</b> (${elapsedMinutesText(o.createdAt)})
-          <div style="font-size:12px;color:#334155;">${o.items.map(i => `${i.name} ×${toEnglishDigits(i.qty)}`).join(" ، ")}</div>
-          <div style="font-weight:900;color:#b45309;">المستحق: ${formatMoneyFromEGP(o.totalEGP)}</div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn ok" onclick="settlePendingOrder('${o.id}')">✔ تحصيل الآن</button>
-          <button class="btn ghost" onclick="openEditOrderModal('${o.id}')">تعديل</button>
-          <button class="btn bad" onclick="cancelOrder('${o.id}')">إلغاء</button>
-        </div>
-      </div>
-    `).join("")
-    : `<div style="color:#64748b;font-size:12px;">لا توجد أوردرات معلقة حالياً.</div>`;
-
-  document.getElementById("allOrdersList").innerHTML = state.orders.length
-    ? state.orders.slice(0, 40).map(o => {
-      const badge = o.status === "paid" ? "مدفوع" : (o.status === "pending" ? "معلق" : "ملغي");
-      return `
-        <div class="list-item">
-          <div>
-            <b>${toEnglishDigits(o.id)}</b> [${badge}] — غرفة: <b>${toEnglishDigits(o.room)}</b> — ${toEnglishDigits(o.dateStr)} ${toEnglishDigits(o.timeStr || "")}
-            <div style="font-size:12px;color:#334155;">${o.items.map(i => `${i.name} ×${toEnglishDigits(i.qty)}`).join(" ، ")}</div>
-            <div style="font-weight:800;">${formatMoneyFromEGP(o.totalEGP)}</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button class="btn ghost" onclick="openEditOrderModal('${o.id}')">تعديل</button>
-            ${o.status !== "cancelled" ? `<button class="btn bad" onclick="cancelOrder('${o.id}')">إلغاء</button>` : ""}
-          </div>
-        </div>
-      `;
-    }).join("")
-    : `<div style="color:#64748b;font-size:12px;">لا توجد طلبات مسجلة بعد.</div>`;
-
-  document.getElementById("expensesList").innerHTML = state.expenses.length
-    ? state.expenses.map(e => `
-      <div class="list-item">
-        <div><b>${e.title}</b> (${e.type}) — ${toEnglishDigits(e.dateStr)}</div>
-        <b>${formatMoneyFromEGP(e.amountEGP)}</b>
-      </div>
-    `).join("")
-    : `<div style="color:#64748b;font-size:12px;">لا توجد مصروفات مسجلة.</div>`;
-
-  renderPeriodReport();
-}
-
 function addExpense() {
   if (!canCashierOrManagerAction()) {
     alert("صلاحية الكاشير أو المدير مطلوبة لتسجيل المصروفات");
@@ -1262,34 +1307,6 @@ function addExpense() {
   document.getElementById("expenseAmountEGP").value = "";
   saveState();
   renderAll();
-}
-
-function renderPeriodReport() {
-  const fromVal = toEnglishDigits(document.getElementById("reportFromDate").value || state.reportFrom);
-  const toVal = toEnglishDigits(document.getElementById("reportToDate").value || state.reportTo);
-  state.reportFrom = fromVal;
-  state.reportTo = toVal;
-  saveState();
-
-  const paidOrders = state.orders.filter(o => o.status === "paid" && o.dateStr >= fromVal && o.dateStr <= toVal);
-  const pendingOrders = state.orders.filter(o => o.status === "pending" && o.dateStr >= fromVal && o.dateStr <= toVal);
-  const exps = state.expenses.filter(e => e.dateStr >= fromVal && e.dateStr <= toVal);
-
-  const salesEGP = paidOrders.reduce((s, o) => s + Number(o.totalEGP || 0), 0);
-  const pendingEGP = pendingOrders.reduce((s, o) => s + Number(o.totalEGP || 0), 0);
-  const expEGP = exps.reduce((s, e) => s + Number(e.amountEGP || 0), 0);
-  const netEGP = salesEGP - expEGP;
-
-  document.getElementById("periodReportBox").innerHTML = `
-    <div class="stats">
-      <div class="stat"><span>المبيعات المحصلة (EGP)</span><b>${toEnglishDigits(Math.round(salesEGP).toLocaleString("en-US"))} EGP</b></div>
-      <div class="stat"><span>ما يعادل بالدولار</span><b>$${toEnglishDigits((salesEGP / state.fx.USD).toFixed(2))}</b></div>
-      <div class="stat"><span>ما يعادل باليورو</span><b>€${toEnglishDigits((salesEGP / state.fx.EUR).toFixed(2))}</b></div>
-      <div class="stat"><span>المصروفات</span><b>${toEnglishDigits(Math.round(expEGP).toLocaleString("en-US"))} EGP</b></div>
-      <div class="stat"><span>الأوردرات المعلقة</span><b>${toEnglishDigits(Math.round(pendingEGP).toLocaleString("en-US"))} EGP</b></div>
-      <div class="stat"><span>صافي الفترة</span><b>${toEnglishDigits(Math.round(netEGP).toLocaleString("en-US"))} EGP</b></div>
-    </div>
-  `;
 }
 
 function searchByRoom() {
@@ -1450,56 +1467,6 @@ function resetItemImageToDefault() {
   previewManageImage();
   saveState();
   renderAll();
-}
-
-function saveItemEdits() {
-  if (!canManagerAction()) {
-    alert("تعديل الأصناف والصور متاح للمدير فقط");
-    return;
-  }
-  const itemId = document.getElementById("manageItemSelect").value;
-  const item = state.items.find(i => i.id === itemId);
-  if (!item) return;
-  item.names.ar = (document.getElementById("manageItemNameAr").value || "").trim() || item.names.ar;
-  item.names.en = (document.getElementById("manageItemNameEn").value || "").trim() || item.names.en;
-  item.priceEGP = Number(toEnglishDigits(document.getElementById("manageItemPriceEGP").value) || item.priceEGP);
-  item.image = (document.getElementById("manageItemImageUrl").value || "").trim() || item.defaultImage;
-  addAudit("تعديل الصنف: " + item.names.ar);
-  saveState();
-  renderAll();
-  alert("تم حفظ تعديلات الصنف");
-}
-
-function addHistoricalSale() {
-  if (!canManagerAction()) {
-    alert("إضافة المبيعات السابقة متاحة للمدير فقط");
-    return;
-  }
-  const dateStr = toEnglishDigits(document.getElementById("histDate").value);
-  const itemId = document.getElementById("histItemSelect").value;
-  const qty = Math.max(1, Number(toEnglishDigits(document.getElementById("histQty").value) || 1));
-  const room = toEnglishDigits((document.getElementById("histRoom").value || "").trim()) || "مبيعات سابقة";
-  const item = state.items.find(i => i.id === itemId);
-  if (!dateStr || !item) return;
-
-  const totalEGP = item.priceEGP * qty;
-  const ord = {
-    id: "HIST-" + toEnglishDigits(Date.now().toString().slice(-6)),
-    createdAt: dateStr + "T12:00:00.000Z",
-    dateStr,
-    timeStr: "سابق",
-    room,
-    note: "مبيعات سابقة",
-    payMethod: "cash",
-    status: "paid",
-    totalEGP,
-    items: [{ itemId: item.id, name: item.names.ar, priceEGP: item.priceEGP, qty }]
-  };
-  state.orders.unshift(ord);
-  addAudit(`إضافة مبيعات سابقة بتاريخ ${dateStr} (${item.names.ar} ×${toEnglishDigits(qty)})`);
-  saveState();
-  renderAll();
-  alert("تمت إضافة المبيعات السابقة بنجاح");
 }
 
 function saveToneSettings() {
@@ -1962,9 +1929,7 @@ window.addEventListener("offline", updateNetBadge);
 updateNetBadge();
 if (typeof ensureFreshlyFirebaseSdk === "function") ensureFreshlyFirebaseSdk();
 
-
-
-/* FRESHLY MULTI-CURRENCY INVOICE V2 — additive migration; legacy EGP records remain valid. */
+/* FRESHLY MULTI-CURRENCY INVOICE V2 */
 const FRESHLY_CURRENCIES = ["EGP", "USD", "EUR"];
 function freshlySymbol(c) { return c === "USD" ? "$" : c === "EUR" ? "€" : "EGP"; }
 function freshlyToEGP(amount, currency) {
@@ -2104,15 +2069,6 @@ function renderCart() {
         '<div style="display:flex;align-items:center;gap:6px;"><button class="btn ghost" onclick="changeCartQty(' + idx + ',-1)">-</button><b>' + toEnglishDigits(line.qty) + '</b><button class="btn ghost" onclick="changeCartQty(' + idx + ',1)">+</button></div></div>';
     }).join("");
   }
-  const adjustmentBox = document.getElementById("cartAdjustmentsBox");
-  if (adjustmentBox) {
-    FRESHLY_CURRENCIES.forEach(c => {
-      const d = document.getElementById("cartDiscount" + c);
-      const t = document.getElementById("cartTax" + c);
-      if (d && document.activeElement !== d && d.dataset.lastValue !== d.value) d.dataset.lastValue = d.value;
-      if (t && document.activeElement !== t && t.dataset.lastValue !== t.value) t.dataset.lastValue = t.value;
-    });
-  }
   const parts = [];
   FRESHLY_CURRENCIES.forEach(c => {
     if (totals.subtotal[c] || totals.discount[c] || totals.tax[c]) {
@@ -2231,7 +2187,6 @@ function freshlyCloseShift() {
     return;
   }
   const today = freshlyTodayStr();
-  const shift = freshlyGetActiveShift();
   if (!confirm("هل تريد إغلاق الوردية وإنهاء اليوم الحالي؟ سيتم أرشفة ملخص الوردية وتصفير عرض الأوردرات المعلقة لليوم.")) {
     return;
   }
@@ -2441,33 +2396,6 @@ function saveOrderEdit() {
   closeEditOrderModal();
   renderAll();
 }
-function renderPeriodReport() {
-  const fromVal = toEnglishDigits(document.getElementById("reportFromDate").value || state.reportFrom);
-  const toVal = toEnglishDigits(document.getElementById("reportToDate").value || state.reportTo);
-  state.reportFrom = fromVal;
-  state.reportTo = toVal;
-  const modeEl = document.getElementById("reportCurrencyMode");
-  const mode = modeEl ? modeEl.value : (state.reportCurrencyMode || "original");
-  state.reportCurrencyMode = mode;
-  saveState();
-  const paid = state.orders.filter(o => o.status === "paid" && o.dateStr >= fromVal && o.dateStr <= toVal);
-  const pending = state.orders.filter(o => o.status === "pending" && o.dateStr >= fromVal && o.dateStr <= toVal);
-  const expenses = state.expenses.filter(e => e.dateStr >= fromVal && e.dateStr <= toVal);
-  const paidBy = { EGP: 0, USD: 0, EUR: 0 }, pendingBy = { EGP: 0, USD: 0, EUR: 0 };
-  paid.forEach(o => { const t = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => paidBy[c] += t[c]); });
-  pending.forEach(o => { const t = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => pendingBy[c] += t[c]); });
-  const expEGP = expenses.reduce((s, e) => s + Number(e.amountEGP || 0), 0);
-  const paidEGPEq = paid.reduce((s, o) => s + freshlyOrderEGP(o), 0);
-  const pendingEGPEq = pending.reduce((s, o) => s + freshlyOrderEGP(o), 0);
-  const salesHtml = mode === "egp"
-    ? '<div class="stat"><span>المبيعات المحصلة — بالجنيه المعادل</span><b>' + freshlyMoney(paidEGPEq, "EGP") + '</b></div>' +
-      '<div class="stat"><span>الأوردرات المعلقة — بالجنيه المعادل</span><b>' + freshlyMoney(pendingEGPEq, "EGP") + '</b></div>'
-    : '<div class="stat"><span>المبيعات المحصلة — العملات الأصلية</span><b>' + freshlyTotalsText(paidBy) + '</b></div>' +
-      '<div class="stat"><span>الأوردرات المعلقة — العملات الأصلية</span><b>' + freshlyTotalsText(pendingBy) + '</b></div>';
-  const expHtml = '<div class="stat"><span>المصروفات (EGP)</span><b>' + freshlyMoney(expEGP, "EGP") + '</b></div>' +
-    '<div class="stat"><span>صافي الفترة بالجنيه المعادل</span><b>' + freshlyMoney(paidEGPEq - expEGP, "EGP") + '</b></div>';
-  document.getElementById("periodReportBox").innerHTML = '<div class="stats">' + salesHtml + expHtml + '</div>';
-}
 function saveItemEdits() {
   if (!canManagerAction()) { alert("تعديل الأصناف والصور متاح للمدير فقط"); return; }
   const itemId = document.getElementById("manageItemSelect").value;
@@ -2536,8 +2464,6 @@ renderSettings = function() {
     const item = state.items.find(i => i.id === document.getElementById("manageItemSelect").value);
     if (el) el.value = item && item.prices && item.prices[c] !== undefined ? toEnglishDigits(item.prices[c]) : "";
   });
-  const mode = document.getElementById("reportCurrencyMode");
-  if (mode) mode.value = state.reportCurrencyMode || "original";
 };
 function freshlyRefreshManagePrices() {
   const item = state.items.find(i => i.id === document.getElementById("manageItemSelect").value);
@@ -2583,9 +2509,6 @@ function installFreshlyMultiCurrencyUI() {
     details.appendChild(cartTotal);
     details.appendChild(cartActions);
   }
-  const reportButton = document.querySelector('button[onclick="renderPeriodReport()"]');
-  if (reportButton) reportButton.insertAdjacentHTML("beforebegin",
-    '<label style="font-size:12px;font-weight:800;">طريقة عرض العملات في التقرير</label><select id="reportCurrencyMode" onchange="renderPeriodReport()"><option value="original">كل عملة كما هي — دون تحويل</option><option value="egp">تحويل كل العملات إلى الجنيه المصري</option></select>');
   const editModal = document.getElementById("editOrderModal");
   if (editModal && !document.getElementById("editOrderTotalUSD")) {
     const statusLabel = editModal.querySelector('label[for="editOrderStatus"]') || document.getElementById("editOrderStatus").previousElementSibling;
@@ -2615,858 +2538,390 @@ function installFreshlyMultiCurrencyUI() {
 installFreshlyMultiCurrencyUI();
 const freshlyOriginalSetCurr = setCurr;
 setCurr = function(c) { freshlyOriginalSetCurr(c); const el = document.getElementById("posLineCurrency"); if (el) el.value = c; renderMenuAndPos(); };
-renderAll();
-</script>
-<script id="freshlyFullI18nEngine">
-(function () {
-  const UI_I18N = {
-    ar: {
-      brandTag: "Good Drinks... Good Mood",
-      lockBtn: "🔒 قفل",
-      lockTitle: "FRESHLY · PREMIER",
-      lockDesc: "أدخل رمز الدخول (PIN) لفتح النظام",
-      lockPinPlaceholder: "رمز PIN",
-      lockEnterBtn: "دخول",
-      lockErrPin: "رمز PIN غير صحيح",
-      onlineBadge: "● متصل (أونلاين + أوفلاين)",
-      offlineBadge: "● وضع أوفلاين (حفظ محلي)",
-      accountPrefix: "الحساب:",
-      fxBadge: (usd, eur) => `سعر الصرف: 1$ = ${toEnglishDigits(usd)} EGP | 1€ = ${toEnglishDigits(eur)} EGP`,
-      navHome: "🏠 الرئيسية",
-      navMenu: "🍹 المنيو",
-      navInvoice: "🧾 الفاتورة",
-      navOrders: "📊 الطلبات والحسابات",
-      navReports: "📑 التقارير",
-      navSettings: "⚙️ الإعدادات",
-      dailyTitle: "⭐ عرض اليوم",
-      dailyManageBtn: "✚ إدارة عرض اليوم",
-      dailyEmpty: "لم يتم تحديد أصناف في عرض اليوم بعد.",
-      roomSearchTitle: "🔎 البحث برقم الغرفة",
-      roomSearchPlaceholder: "اكتب رقم الغرفة أو الطاولة (مثال: 102)",
-      searchBtn: "بحث",
-      clearBtn: "مسح",
-      roomSearchEmpty: "لا توجد طلبات مسجلة لهذا الرقم.",
-      roomSearchTotal: (total, count) => `إجمالي طلبات الغرفة: ${total} (${toEnglishDigits(count)} طلبات)`,
-      homeStatsTitle: "📊 ملخص اليوم",
-      statTodaySales: "مبيعات اليوم",
-      statTodayPending: "أوردرات معلقة",
-      statTodayExp: "مصروفات اليوم",
-      statTodayNet: "صافي اليوم",
-      menuTitle: "📋 المينيو والأقسام",
-      allCat: "الكل",
-      addBtn: "+ إضافة",
-      posTitle: "🧾 الكاشير والفاتورة الحالية",
-      roomLabel: "رقم الغرفة / الطاولة",
-      roomPlaceholder: "مثال: غرفة 205 أو طاولة 4",
-      noteLabel: "اسم العميل / ملاحظة",
-      notePlaceholder: "اختياري",
-      payMethodLabel: "طريقة الدفع",
-      payCash: "كاش",
-      payCard: "فيزا / بطاقة",
-      cartEmpty: "السلة فارغة — اضغط على أي صنف لإضافته.",
-      totalPrefix: "الإجمالي:",
-      payNowBtn: "✅ تأكيد ودفع الآن",
-      savePendingBtn: "⏳ حفظ كأوردر معلق حتى الدفع",
-      clearCartBtn: "تفريغ السلة",
-      cartDockTitle: "🛒 سلة المشتريات",
-      cartSummaryText: (count, totalsStr) => `${toEnglishDigits(count)} قطعة · ${totalsStr || "0"} · اضغط للعرض`,
-      lineCurrencyBoxTitle: "عملة وسعر الصنف التالي",
-      lineCurrencyLabel: "العملة",
-      currEgpOpt: "جنيه مصري EGP",
-      currUsdOpt: "دولار USD",
-      currEurOpt: "يورو EUR",
-      linePriceLabel: "سعر يدوي للصنف (اختياري)",
-      linePricePlaceholder: "اتركه فارغًا لاستخدام سعر الصنف",
-      linePriceHint: "كل إضافة تحتفظ بعملتها وسعرها، ويمكن تعديل سعر كل سطر من السلة.",
-      adjBoxTitle: "الخصم والضريبة — مبالغ ثابتة لكل عملة",
-      discEgpLabel: "خصم بالجنيه",
-      taxEgpLabel: "ضريبة بالجنيه",
-      discUsdLabel: "خصم بالدولار",
-      taxUsdLabel: "ضريبة بالدولار",
-      discEurLabel: "خصم باليورو",
-      taxEurLabel: "ضريبة باليورو",
-      adjHint: "الخصم والضريبة أرقام نقدية وليسا نسبًا مئوية.",
-      unitPriceEditLabel: (c) => `تعديل سعر الوحدة (${c})`,
-      unitPriceLabel: "سعر الوحدة:",
-      subtotalLine: (c) => `${c} — قبل الخصم/الضريبة`,
-      discountLine: (c) => `خصم ${c}`,
-      taxLine: (c) => `ضريبة ${c}`,
-      totalLine: (c) => `الإجمالي ${c}`,
-      pendingOrdersTitle: "⏳ الأوردرات المعلقة حتى الدفع",
-      closeShiftBtn: "🔒 إغلاق الوردية وإنهاء اليوم",
-      editPastOrdersBtn: "✏️ تعديل الأوردرات السابقة",
-      noPendingToday: "لا توجد أوردرات معلقة لليوم حالياً.",
-      allOrdersTitle: "📜 سجل الطلبات (المدفوعة والمعلقة والملغاة)",
-      noOrdersYet: "لا توجد طلبات مسجلة بعد.",
-      badgePaid: "مدفوع",
-      badgePending: "معلق",
-      badgeCancelled: "ملغي",
-      roomLabelShort: "غرفة:",
-      collectNowBtn: "✔ تحصيل الآن",
-      editBtn: "تعديل",
-      deleteBtn: "حذف",
-      cancelBtn: "إلغاء",
-      expensesTitle: "💸 المصروفات والطلبيات والمصروفات الشخصية",
-      expTypeSupply: "طلبية / خامات",
-      expTypePersonal: "مصروف شخصي",
-      expTypeCustody: "عُهدة / تشغيل",
-      expTitlePlaceholder: "بيان المصروف",
-      expAmountPlaceholder: "المبلغ بالجنيه (EGP)",
-      addExpenseBtn: "إضافة مصروف",
-      expDateFilterLabel: "عرض مصروفات تاريخ محدد:",
-      showAllBtn: "عرض الكل",
-      noExpensesMatch: "لا توجد مصروفات مطابقة للتاريخ المحدد.",
-      pastOrdersSecTitle: "✏️ قسم تعديل الأوردرات السابقة",
-      hideSecBtn: "إخفاء القسم ✕",
-      pastDateLabel: "تاريخ الأوردر",
-      pastQueryLabel: "بحث برقم الأوردر أو الغرفة أو الصنف",
-      pastQueryPlaceholder: "مثال: ORD- أو 105 أو مانجو",
-      noPastOrdersMatch: "لا توجد أوردرات سابقة مطابقة للتاريخ أو البحث.",
-      periodReportTitle: "📈 تقارير الفترات (من — إلى) وتحويل العملات إلى EGP",
-      fromDateLabel: "من تاريخ",
-      toDateLabel: "إلى تاريخ",
-      reportCurrModeLabel: "طريقة عرض العملات في التقرير",
-      reportCurrOriginal: "كل عملة كما هي — دون تحويل",
-      reportCurrEgp: "تحويل كل العملات إلى الجنيه المصري",
-      showReportBtn: "عرض التقرير",
-      repPaidOrig: "المبيعات المحصلة — العملات الأصلية",
-      repPendingOrig: "الأوردرات المعلقة — العملات الأصلية",
-      repPaidEgp: "المبيعات المحصلة — بالجنيه المعادل",
-      repPendingEgp: "الأوردرات المعلقة — بالجنيه المعادل",
-      repExpEgp: "المصروفات (EGP)",
-      repNetEgp: "صافي الفترة بالجنيه المعادل",
-      fxSettingsTitle: "💱 إعدادات سعر الصرف",
-      fxSettingsDesc: "حدد قيمة الدولار واليورو مقابل الجنيه المصري. تُستخدم الأسعار في تحويل وحساب الفواتير والتقارير.",
-      fxUsdLabel: "1 دولار USD يساوي كام جنيه؟",
-      fxEurLabel: "1 يورو EUR يساوي كام جنيه؟",
-      saveFxBtn: "💾 حفظ أسعار الصرف",
-      itemsManageTitle: "🍹 إدارة الأقسام والأصناف والصور",
-      chooseCatLabel: "اختر القسم",
-      chooseItemLabel: "اختر الصنف",
-      nameArLabel: "اسم الصنف (عربي)",
-      nameEnLabel: "اسم الصنف (إنجليزي)",
-      priceEgpLabel: "السعر (EGP)",
-      priceUsdOptLabel: "سعر الصنف بالدولار (اختياري)",
-      priceEurOptLabel: "سعر الصنف باليورو (اختياري)",
-      imgUrlLabel: "رابط صورة الصنف",
-      imgFileLabel: "أو اختر صورة من الهاتف",
-      saveItemBtn: "حفظ تعديل الصنف",
-      resetImgBtn: "استرجاع الصورة الأصلية",
-      histSalesTitle: "🕒 إضافة مبيعات سابقة",
-      histDateLabel: "تاريخ البيع السابق",
-      histItemLabel: "الصنف",
-      histCurrLabel: "عملة المبيعات السابقة",
-      histPriceLabel: "السعر (اختياري)",
-      histPricePlaceholder: "السعر حسب العملة المختارة",
-      histQtyLabel: "الكمية",
-      histRoomLabel: "رقم الغرفة / ملاحظة",
-      histRoomPlaceholder: "مثال: غرفة 110",
-      addHistSaleBtn: "تسجيل مبيعات سابقة",
-      accountsTitle: "🔐 الحسابات والصلاحيات (PIN)",
-      rolePrefix: "الصلاحية:",
-      switchAccBtn: "تبديل الحساب",
-      activeAccLabel: "نشط",
-      newAccNamePlaceholder: "اسم الحساب الجديد",
-      roleCashier: "كاشير (Cashier)",
-      roleStaff: "موظف (Staff)",
-      roleManager: "مدير (Manager)",
-      newAccPinPlaceholder: "رمز PIN (مثال: 1234)",
-      addAccBtn: "إضافة حساب",
-      toneQrBackupTitle: "🔔 نغمة استقبال الأوردرات والـ QR والعملات والنسخ الاحتياطي",
-      toneLabel: "نغمة التنبيه",
-      toneChime: "نغمة بحرية هادئة",
-      toneBell: "جرس طلبات سريع",
-      toneCustom: "نغمة مخصصة من الهاتف",
-      audioFileLabel: "اختيار ملف صوتي من الهاتف",
-      testToneBtn: "▶ تجربة النغمة",
-      stopToneBtn: "⏹ إيقاف النغمة",
-      saveToneBtn: "💾 حفظ النغمة",
-      toneSavedMsg: "✔ تم حفظ النغمة وإيقاف التشغيل",
-      extQrLabel: "رابط الـ QR القديم / المنيو البديل",
-      saveExtQrBtn: "حفظ رابط QR",
-      openExtQrBtn: "فتح الرابط الخارجي",
-      exportBackupBtn: "💾 حفظ نسخة احتياطية في مجلد Freshly Backups",
-      importBackupBtn: "استيراد نسخة احتياطية JSON",
-      notifPanelTitle: "🔔 إشعارات الهاتف",
-      notifPanelDesc: "فعّل إشعارات Freshly حتى يصلك تنبيه عند وصول طلب جديد من منيو QR.",
-      openNotifSettingsBtn: "فتح إعدادات إشعارات الهاتف",
-      testNotifBtn: "تجربة الإشعار",
-      notifHint: "إذا كانت الحالة Blocked، فعّل السماح بالإشعارات من صفحة إعدادات الهاتف التي ستفتح.",
-      syncPanelTitle: "📡 استقبال طلبات منيو QR على هذا التطبيق",
-      syncPanelDesc: "اربط حساب Firebase المصرح له بقراءة طلبات Freshly. تحفظ جلسة الدخول بواسطة Firebase ولا تحفظ كلمة المرور داخل بيانات التطبيق.",
-      syncEmailPlaceholder: "بريد حساب Firebase",
-      syncPassPlaceholder: "كلمة مرور حساب Firebase",
-      connectSyncBtn: "تفعيل استقبال الطلبات",
-      disconnectSyncBtn: "تسجيل الخروج من المزامنة",
-      syncStatusPrefix: "حالة المزامنة:",
-      syncDisconnected: "غير متصل",
-      dailyModalTitle: "إدارة عرض اليوم",
-      dailySearchPlaceholder: "ابحث عن مشروب...",
-      dailySelectedCount: (n) => `الأصناف المختارة: ${toEnglishDigits(n)}`,
-      saveDailyBtn: "💾 حفظ عرض اليوم",
-      cancelModalBtn: "إلغاء",
-      editOrderModalTitle: "تعديل الطلب / الفاتورة",
-      editRoomLabel: "رقم الغرفة / الطاولة",
-      editTotalEgpLabel: "الإجمالي بالجنيه EGP",
-      editTotalUsdLabel: "الإجمالي بالدولار USD",
-      editTotalEurLabel: "الإجمالي باليورو EUR",
-      editStatusLabel: "الحالة",
-      saveOrderEditBtn: "حفظ التعديل"
+
+/* SIMPLE CLEAN REPORTS ENGINE (ANDROID WEBVIEW SAFE) */
+const repState = {
+  preset: "today",
+  from: "",
+  to: "",
+  query: "",
+  currMode: "egp",
+  selectedDay: ""
+};
+
+function repTodayIso() {
+  return toEnglishDigits(new Date().toISOString().slice(0, 10));
+}
+
+function repShiftDays(iso, delta) {
+  const [y, m, d] = toEnglishDigits(iso).split("-").map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+  dt.setUTCDate(dt.getUTCDate() + delta);
+  return toEnglishDigits(dt.toISOString().slice(0, 10));
+}
+
+function repFormatEgp(n) {
+  return toEnglishDigits(Math.round(Number(n || 0)).toLocaleString("en-US")) + " EGP";
+}
+
+function repInitDates() {
+  const today = repTodayIso();
+  if (!repState.from) repState.from = toEnglishDigits(state.reportFrom || today);
+  if (!repState.to) repState.to = toEnglishDigits(state.reportTo || today);
+  const fEl = document.getElementById("repFromInput");
+  const tEl = document.getElementById("repToInput");
+  if (fEl && !fEl.value) fEl.value = repState.from;
+  if (tEl && !tEl.value) tEl.value = repState.to;
+}
+
+function repSetPreset(preset) {
+  const today = repTodayIso();
+  repState.preset = preset;
+  repState.selectedDay = "";
+  if (preset === "today") {
+    repState.from = today;
+    repState.to = today;
+  } else if (preset === "week") {
+    repState.from = repShiftDays(today, -6);
+    repState.to = today;
+  } else if (preset === "month") {
+    repState.from = today.slice(0, 7) + "-01";
+    repState.to = today;
+  } else if (preset === "all") {
+    const dates = [
+      ...(state.orders || []).map(o => toEnglishDigits(String(o.dateStr || "").slice(0, 10))),
+      ...(state.expenses || []).map(e => toEnglishDigits(String(e.dateStr || "").slice(0, 10)))
+    ].filter(Boolean).sort();
+    repState.from = dates.length ? dates[0] : today;
+    repState.to = dates.length ? dates[dates.length - 1] : today;
+  }
+
+  document.querySelectorAll("#repPresetBar button").forEach(b => {
+    b.classList.toggle("active", b.dataset.preset === preset);
+  });
+
+  const fEl = document.getElementById("repFromInput");
+  const tEl = document.getElementById("repToInput");
+  const mFrom = document.getElementById("reportFromDate");
+  const mTo = document.getElementById("reportToDate");
+  if (fEl) fEl.value = repState.from;
+  if (tEl) tEl.value = repState.to;
+  if (mFrom) mFrom.value = repState.from;
+  if (mTo) mTo.value = repState.to;
+
+  state.reportFrom = repState.from;
+  state.reportTo = repState.to;
+  saveState();
+  renderPeriodReport();
+}
+
+function repOnDateOrFilterChange() {
+  const fEl = document.getElementById("repFromInput");
+  const tEl = document.getElementById("repToInput");
+  const sEl = document.getElementById("repSearchInput");
+  const cEl = document.getElementById("repCurrencyMode");
+  if (fEl && fEl.value) repState.from = toEnglishDigits(fEl.value);
+  if (tEl && tEl.value) repState.to = toEnglishDigits(tEl.value);
+  repState.query = sEl ? toEnglishDigits(sEl.value.trim().toLowerCase()) : "";
+  repState.currMode = cEl ? cEl.value : "egp";
+  state.reportFrom = repState.from;
+  state.reportTo = repState.to;
+  saveState();
+  renderPeriodReport();
+}
+
+function repSelectDay(dayStr) {
+  repState.selectedDay = repState.selectedDay === dayStr ? "" : dayStr;
+  renderPeriodReport();
+}
+
+function repClearSelectedDay() {
+  repState.selectedDay = "";
+  renderPeriodReport();
+}
+
+function repGetFiltered() {
+  repInitDates();
+  const fromD = repState.from;
+  const toD = repState.to;
+  const q = repState.query;
+
+  const orders = (state.orders || []).filter(o => {
+    const d = toEnglishDigits(String(o.dateStr || (o.createdAt ? String(o.createdAt).slice(0, 10) : ""))).slice(0, 10);
+    if (!d || d < fromD || d > toD) return false;
+    if (repState.selectedDay && d !== repState.selectedDay) return false;
+    if (q) {
+      const itemsStr = (o.items || []).map(i => i.name || "").join(" ");
+      const hay = toEnglishDigits(`${o.id || ""} ${o.room || ""} ${itemsStr}`).toLowerCase();
+      if (!hay.includes(q)) return false;
     }
-  };
+    return true;
+  });
 
-  function t(key, ...args) {
-    const lang = (typeof state !== "undefined" && UI_I18N[state.lang]) ? state.lang : "ar";
-    const dict = UI_I18N[lang] || UI_I18N.ar;
-    const val = dict[key] !== undefined ? dict[key] : (UI_I18N.ar[key] !== undefined ? UI_I18N.ar[key] : key);
-    return typeof val === "function" ? val(...args) : val;
-  }
+  const expenses = (state.expenses || []).filter(e => {
+    const d = toEnglishDigits(String(e.dateStr || "")).slice(0, 10);
+    if (!d || d < fromD || d > toD) return false;
+    if (repState.selectedDay && d !== repState.selectedDay) return false;
+    if (q) {
+      const hay = toEnglishDigits(`${e.title || ""} ${e.type || ""}`).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
 
-  function setText(selectorOrEl, text) {
-    const el = typeof selectorOrEl === "string" ? document.querySelector(selectorOrEl) : selectorOrEl;
-    if (el && typeof text === "string") el.textContent = text;
-  }
+  return { orders, expenses };
+}
 
-  function setPlaceholder(selectorOrEl, text) {
-    const el = typeof selectorOrEl === "string" ? document.querySelector(selectorOrEl) : selectorOrEl;
-    if (el && typeof text === "string") el.placeholder = text;
-  }
+function repBuildHtmlDocument() {
+  const { orders, expenses } = repGetFiltered();
+  const paid = orders.filter(o => o.status === "paid");
+  const pending = orders.filter(o => o.status === "pending");
+  const paidEgp = paid.reduce((s, o) => s + freshlyOrderEGP(o), 0);
+  const pendingEgp = pending.reduce((s, o) => s + freshlyOrderEGP(o), 0);
+  const expEgp = expenses.reduce((s, e) => s + Number(toEnglishDigits(e.amountEGP) || 0), 0);
+  const netEgp = paidEgp - expEgp;
 
-  function setPrevLabelText(inputId, text) {
-    const inp = document.getElementById(inputId);
-    if (!inp) return;
-    const prev = inp.previousElementSibling;
-    if (prev && prev.tagName === "LABEL") prev.textContent = text;
-  }
+  const rows = orders.map(o => {
+    const st = o.status === "paid" ? "مدفوع" : (o.status === "pending" ? "معلق" : "ملغي");
+    const items = (o.items || []).map(i => `${i.name} ×${toEnglishDigits(i.qty)}`).join(" ، ");
+    const tot = repState.currMode === "egp" ? repFormatEgp(freshlyOrderEGP(o)) : freshlyTotalsText(freshlyOrderTotals(o));
+    return `<tr>
+      <td>${toEnglishDigits(o.id)}</td>
+      <td>${toEnglishDigits(o.dateStr || "")} ${toEnglishDigits(o.timeStr || "")}</td>
+      <td>${toEnglishDigits(o.room || "")}</td>
+      <td>${st}</td>
+      <td>${items}</td>
+      <td><b>${tot}</b></td>
+    </tr>`;
+  }).join("");
 
-  function localizeStaticDOM() {
-    setText(".brand-tag", t("brandTag"));
-    const lockBtn = document.querySelector('#currBar button[onclick="openLockScreen()"]');
-    if (lockBtn) lockBtn.textContent = t("lockBtn");
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+    <title>FRESHLY Report ${repState.from} to ${repState.to}</title>
+    <style>
+      @page { size: landscape; margin: 10mm; }
+      body { font-family: Arial, Tahoma, sans-serif; color: #0f172a; margin: 12px; }
+      h1 { color: #063d70; margin: 0 0 4px; font-size: 20px; }
+      .sub { color: #475569; font-size: 12px; margin-bottom: 12px; }
+      .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+      .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; background: #f8fafc; }
+      .box span { display: block; font-size: 11px; color: #475569; }
+      .box b { font-size: 15px; color: #063d70; }
+      table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; }
+      th { background: #063d70; color: #fff; }
+      tbody tr:nth-child(even) { background: #eef8ff; }
+    </style></head><body>
+    <h1>FRESHLY · PREMIER BEVERIDGE CO</h1>
+    <div class="sub">تقرير الفترة من <b>${repState.from}</b> إلى <b>${repState.to}</b></div>
+    <div class="grid">
+      <div class="box"><span>المبيعات المحصلة</span><b>${repFormatEgp(paidEgp)}</b></div>
+      <div class="box"><span>المصروفات</span><b>${repFormatEgp(expEgp)}</b></div>
+      <div class="box"><span>الأوردرات المعلقة</span><b>${repFormatEgp(pendingEgp)}</b></div>
+      <div class="box"><span>صافي الفترة</span><b>${repFormatEgp(netEgp)}</b></div>
+    </div>
+    <table>
+      <thead><tr><th>رقم الطلب</th><th>التاريخ والوقت</th><th>الغرفة / الطاولة</th><th>الحالة</th><th>الأصناف</th><th>الإجمالي</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="6" style="text-align:center;">لا توجد بيانات في هذه الفترة</td></tr>'}</tbody>
+    </table>
+    </body></html>`;
+}
 
-    setText("#lockScreen .lock-card > div:nth-child(1)", t("lockTitle"));
-    setText("#lockScreen .lock-card > div:nth-child(2)", t("lockDesc"));
-    setPlaceholder("#lockPinInput", t("lockPinPlaceholder"));
-    setText('#lockScreen button[onclick="unlockApp()"]', t("lockEnterBtn"));
+function repPrintLandscape() {
+  switchTab("reports");
+  setTimeout(() => {
+    try {
+      window.print();
+    } catch (_) {
+      repSavePdfFile();
+    }
+  }, 150);
+}
 
-    setText("#nav-home", t("navHome"));
-    setText("#nav-menu", t("navMenu"));
-    setText("#nav-invoice", t("navInvoice"));
-    setText("#nav-orders", t("navOrders"));
-    setText("#nav-reports", t("navReports"));
-    setText("#nav-settings", t("navSettings"));
-  }
+function repSavePdfFile() {
+  const html = repBuildHtmlDocument();
+  const fileName = `Freshly-Report-${repState.from}-to-${repState.to}.html`;
 
-  const prevRenderAll = window.renderAll;
-  window.renderAll = function () {
-    if (typeof prevRenderAll === "function") prevRenderAll();
-    localizeStaticDOM();
-  };
-
-  if (typeof renderAll === "function") renderAll();
-})();
-</script>
-
-<script id="freshlyReportsProEngine">
-(function () {
-  if (window.__FRESHLY_REPORTS_PRO_V1__) return;
-  window.__FRESHLY_REPORTS_PRO_V1__ = true;
-
-  const frState = {
-    preset: "day",
-    fromDate: "",
-    toDate: "",
-    searchQuery: "",
-    filterSource: "all",
-    filterStatus: "all",
-    filterCurrency: "all",
-    selectedDate: ""
-  };
-
-  function frTodayIso() {
-    return toEnglishDigits(new Date().toISOString().slice(0, 10));
-  }
-
-  function frShiftIsoDays(isoDate, deltaDays) {
-    const parts = toEnglishDigits(String(isoDate || frTodayIso())).split("-").map(Number);
-    const dt = new Date(Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1));
-    dt.setUTCDate(dt.getUTCDate() + Number(deltaDays || 0));
-    return toEnglishDigits(dt.toISOString().slice(0, 10));
-  }
-
-  function frMonthStartIso(isoDate) {
-    return toEnglishDigits(String(isoDate || frTodayIso())).slice(0, 7) + "-01";
-  }
-
-  function frEnsureDatesInitialized() {
-    const today = frTodayIso();
-    if (!frState.fromDate) frState.fromDate = toEnglishDigits((typeof state !== "undefined" && state.reportFrom) ? state.reportFrom : today);
-    if (!frState.toDate) frState.toDate = toEnglishDigits((typeof state !== "undefined" && state.reportTo) ? state.reportTo : today);
-  }
-
-  function frFormatEgp(val) {
-    return toEnglishDigits(Math.round(Number(toEnglishDigits(val) || 0)).toLocaleString("en-US")) + " EGP";
-  }
-
-  function frFormatUsd(val) {
-    return "$" + toEnglishDigits(Number(toEnglishDigits(val) || 0).toFixed(2));
-  }
-
-  function frFormatEur(val) {
-    return "€" + toEnglishDigits(Number(toEnglishDigits(val) || 0).toFixed(2));
-  }
-
-  function frOrderTotals(order) {
-    if (typeof freshlyOrderTotals === "function") return freshlyOrderTotals(order);
-    return { EGP: Number(toEnglishDigits(order && order.totalEGP) || 0), USD: 0, EUR: 0 };
-  }
-
-  function frOrderEgp(order) {
-    if (typeof freshlyOrderEGP === "function") return freshlyOrderEGP(order);
-    return Number(toEnglishDigits(order && order.totalEGP) || 0);
-  }
-
-  function frOrderSourceLabel(order) {
-    if (order && order.source === "freshly-public-menu") return "QR Menu";
-    if (String(order && order.id || "").startsWith("HIST-")) return "Past Sales";
-    return "POS / Bar";
-  }
-
-  function frOrderStatusLabel(status) {
-    if (status === "paid") return "Paid";
-    if (status === "pending") return "Pending";
-    if (status === "cancelled") return "Cancelled";
-    return status || "";
-  }
-
-  function frGetFilteredData() {
-    frEnsureDatesInitialized();
-    const fromD = toEnglishDigits(frState.fromDate);
-    const toD = toEnglishDigits(frState.toDate);
-    const q = toEnglishDigits((frState.searchQuery || "").trim().toLowerCase());
-
-    const orders = (state.orders || []).filter(o => {
-      const d = toEnglishDigits(String(o.dateStr || (o.createdAt ? String(o.createdAt).slice(0, 10) : ""))).slice(0, 10);
-      if (!d || d < fromD || d > toD) return false;
-      if (frState.selectedDate && d !== toEnglishDigits(frState.selectedDate)) return false;
-      if (frState.filterStatus !== "all" && o.status !== frState.filterStatus) return false;
-
-      const src = o.source === "freshly-public-menu" ? "qr" : (String(o.id || "").startsWith("HIST-") ? "hist" : "pos");
-      if (frState.filterSource !== "all" && src !== frState.filterSource) return false;
-
-      const t = frOrderTotals(o);
-      if (frState.filterCurrency !== "all") {
-        const hasCurr = Number(t[frState.filterCurrency] || 0) !== 0 ||
-          (Array.isArray(o.items) && o.items.some(it => (it.currency || "EGP") === frState.filterCurrency));
-        if (!hasCurr) return false;
+  if (window.FreshlyBackup && typeof window.FreshlyBackup.saveBackup === "function") {
+    try {
+      const res = window.FreshlyBackup.saveBackup(html, fileName);
+      if (!String(res).startsWith("ERROR:")) {
+        alert("تم حفظ ملف التقرير الجاهز للطباعة (PDF/HTML) في مجلد Documents/Freshly Backups:\n" + fileName);
+        return;
       }
-
-      if (q) {
-        const itemsText = (o.items || []).map(it => `${it.name || ""} ×${toEnglishDigits(it.qty || 1)}`).join(" ");
-        const hay = toEnglishDigits(`${o.id || ""} ${o.room || ""} ${o.note || ""} ${itemsText}`).toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    const expenses = (state.expenses || []).filter(e => {
-      const d = toEnglishDigits(String(e.dateStr || "")).slice(0, 10);
-      if (!d || d < fromD || d > toD) return false;
-      if (frState.selectedDate && d !== toEnglishDigits(frState.selectedDate)) return false;
-      if (q) {
-        const hay = toEnglishDigits(`${e.title || ""} ${e.type || ""} ${e.dateStr || ""}`).toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    return { orders, expenses };
+    } catch (_) {}
   }
-
-  function frBuildDailyBreakdown(orders, expenses) {
-    const map = new Map();
-    const ensureDay = (d) => {
-      if (!map.has(d)) {
-        map.set(d, {
-          dateStr: d,
-          paidCount: 0,
-          pendingCount: 0,
-          cancelledCount: 0,
-          paidEgp: 0,
-          paidUsd: 0,
-          paidEur: 0,
-          pendingEgp: 0,
-          expensesEgp: 0
-        });
-      }
-      return map.get(d);
-    };
-
-    orders.forEach(o => {
-      const d = toEnglishDigits(String(o.dateStr || (o.createdAt ? String(o.createdAt).slice(0, 10) : ""))).slice(0, 10);
-      if (!d) return;
-      const row = ensureDay(d);
-      const t = frOrderTotals(o);
-      if (o.status === "paid") {
-        row.paidCount += 1;
-        row.paidEgp += frOrderEgp(o);
-        row.paidUsd += Number(t.USD || 0);
-        row.paidEur += Number(t.EUR || 0);
-      } else if (o.status === "pending") {
-        row.pendingCount += 1;
-        row.pendingEgp += frOrderEgp(o);
-      } else if (o.status === "cancelled") {
-        row.cancelledCount += 1;
-      }
-    });
-
-    expenses.forEach(e => {
-      const d = toEnglishDigits(String(e.dateStr || "")).slice(0, 10);
-      if (!d) return;
-      const row = ensureDay(d);
-      row.expensesEgp += Number(toEnglishDigits(e.amountEGP) || 0);
-    });
-
-    return Array.from(map.values()).sort((a, b) => a.dateStr.localeCompare(b.dateStr));
-  }
-
-  function frBuildTopItems(paidOrders) {
-    const counts = new Map();
-    paidOrders.forEach(o => {
-      (o.items || []).forEach(it => {
-        const key = String(it.name || it.itemId || "Item");
-        const cur = counts.get(key) || { name: key, qty: 0, egp: 0 };
-        const q = Number(toEnglishDigits(it.qty) || 1);
-        const lineEgp = it.priceEGP !== undefined
-          ? Number(toEnglishDigits(it.priceEGP)) * q
-          : (typeof freshlyToEGP === "function" ? freshlyToEGP(Number(toEnglishDigits(it.unitPrice) || 0) * q, it.currency || "EGP") : Number(toEnglishDigits(it.unitPrice) || 0) * q);
-        cur.qty += q;
-        cur.egp += lineEgp;
-        counts.set(key, cur);
-      });
-    });
-    return Array.from(counts.values()).sort((a, b) => b.qty - a.qty).slice(0, 8);
-  }
-
-  function frEnsureDedicatedMount() {
-    const mount = document.getElementById("frDedicatedReportMount");
-    if (!mount) return null;
-
-    if (!document.getElementById("frProReportControls")) {
-      const controls = document.createElement("div");
-      controls.id = "frProReportControls";
-      controls.style.cssText = "margin-bottom:10px;padding:12px;border-radius:14px;background:#f2faff;border:1.5px solid #cbe9f8;";
-      controls.innerHTML =
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" id="frPresetButtons">' +
-          '<button type="button" data-fr-preset="day" onclick="frSelectReportPreset(\'day\')">Day (1D)</button>' +
-          '<button type="button" data-fr-preset="week" onclick="frSelectReportPreset(\'week\')">Week (7D)</button>' +
-          '<button type="button" data-fr-preset="month" onclick="frSelectReportPreset(\'month\')">Month (1M)</button>' +
-          '<button type="button" data-fr-preset="custom" onclick="frSelectReportPreset(\'custom\')">Custom Range</button>' +
-        '</div>' +
-        '<div class="row2">' +
-          '<div><label style="font-size:12px;font-weight:800;">Search (Order ID / Room / Item / Expense)</label>' +
-          '<input type="search" id="frReportSearchInput" placeholder="e.g. 102 or Mango or ORD-" oninput="frOnReportFilterChange()"></div>' +
-          '<div><label style="font-size:12px;font-weight:800;">Order Source</label>' +
-          '<select id="frReportSourceFilter" onchange="frOnReportFilterChange()">' +
-            '<option value="all">All Sources</option>' +
-            '<option value="pos">POS / Bar</option>' +
-            '<option value="qr">QR Menu</option>' +
-            '<option value="hist">Past Sales</option>' +
-          '</select></div>' +
-          '<div><label style="font-size:12px;font-weight:800;">Order Status</label>' +
-          '<select id="frReportStatusFilter" onchange="frOnReportFilterChange()">' +
-            '<option value="all">All Statuses</option>' +
-            '<option value="paid">Paid</option>' +
-            '<option value="pending">Pending</option>' +
-            '<option value="cancelled">Cancelled</option>' +
-          '</select></div>' +
-          '<div><label style="font-size:12px;font-weight:800;">Currency Filter</label>' +
-          '<select id="frReportCurrencyFilter" onchange="frOnReportFilterChange()">' +
-            '<option value="all">All Currencies</option>' +
-            '<option value="EGP">EGP</option>' +
-            '<option value="USD">USD</option>' +
-            '<option value="EUR">EUR</option>' +
-          '</select></div>' +
-        '</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;">' +
-          '<button type="button" class="btn ok" id="frPrintLandscapeBtn" onclick="frPrintReport(\'print\')">Print Landscape Report</button>' +
-          '<button type="button" class="btn gold" id="frSavePdfLandscapeBtn" onclick="frPrintReport(\'pdf\')">Save PDF (Landscape)</button>' +
-          '<button type="button" class="btn ghost" id="frClearDayFilterBtn" hidden onclick="frClearSelectedDay()">Clear Day Filter</button>' +
-        '</div>';
-
-      mount.appendChild(controls);
-    }
-
-    if (!document.getElementById("frProReportDetails")) {
-      const details = document.createElement("div");
-      details.id = "frProReportDetails";
-      details.style.marginTop = "10px";
-      mount.appendChild(details);
-    }
-
-    return document.getElementById("frProReportDetails");
-  }
-
-  window.frSyncFromDedicatedInputs = function () {
-    const fEl = document.getElementById("frDedFromDate");
-    const tEl = document.getElementById("frDedToDate");
-    const mEl = document.getElementById("frDedCurrencyMode");
-    if (fEl && fEl.value) {
-      frState.fromDate = toEnglishDigits(fEl.value);
-      const mainFrom = document.getElementById("reportFromDate");
-      if (mainFrom) mainFrom.value = frState.fromDate;
-    }
-    if (tEl && tEl.value) {
-      frState.toDate = toEnglishDigits(tEl.value);
-      const mainTo = document.getElementById("reportToDate");
-      if (mainTo) mainTo.value = frState.toDate;
-    }
-    if (mEl && mEl.value) {
-      if (typeof state !== "undefined") state.reportCurrencyMode = mEl.value;
-      const mainMode = document.getElementById("reportCurrencyMode");
-      if (mainMode) mainMode.value = mEl.value;
-    }
-    frState.preset = "custom";
-    frSyncPresetButtons();
-    renderPeriodReport();
-  };
-
-  window.frSelectReportPreset = function (preset) {
-    const today = frTodayIso();
-    frState.preset = preset;
-    frState.selectedDate = "";
-    if (preset === "day") {
-      frState.fromDate = today;
-      frState.toDate = today;
-    } else if (preset === "week") {
-      frState.fromDate = frShiftIsoDays(today, -6);
-      frState.toDate = today;
-    } else if (preset === "month") {
-      frState.fromDate = frMonthStartIso(today);
-      frState.toDate = today;
-    }
-    const fromEl = document.getElementById("reportFromDate");
-    const toEl = document.getElementById("reportToDate");
-    const dedFrom = document.getElementById("frDedFromDate");
-    const dedTo = document.getElementById("frDedToDate");
-    if (fromEl) fromEl.value = frState.fromDate;
-    if (toEl) toEl.value = frState.toDate;
-    if (dedFrom) dedFrom.value = frState.fromDate;
-    if (dedTo) dedTo.value = frState.toDate;
-    if (typeof state !== "undefined") {
-      state.reportFrom = frState.fromDate;
-      state.reportTo = frState.toDate;
-    }
-    frSyncPresetButtons();
-    renderPeriodReport();
-  };
-
-  function frSyncPresetButtons() {
-    document.querySelectorAll("#frPresetButtons button[data-fr-preset]").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.frPreset === frState.preset);
-      btn.className = "btn " + (btn.dataset.frPreset === frState.preset ? "gold" : "ghost");
-    });
-  }
-
-  window.frOnReportFilterChange = function () {
-    const fromEl = document.getElementById("reportFromDate");
-    const toEl = document.getElementById("reportToDate");
-    const dedFrom = document.getElementById("frDedFromDate");
-    const dedTo = document.getElementById("frDedToDate");
-    if (fromEl && fromEl.value) frState.fromDate = toEnglishDigits(fromEl.value);
-    if (toEl && toEl.value) frState.toDate = toEnglishDigits(toEl.value);
-    if (dedFrom && dedFrom.value) frState.fromDate = toEnglishDigits(dedFrom.value);
-    if (dedTo && dedTo.value) frState.toDate = toEnglishDigits(dedTo.value);
-
-    const sEl = document.getElementById("frReportSearchInput");
-    const srcEl = document.getElementById("frReportSourceFilter");
-    const stEl = document.getElementById("frReportStatusFilter");
-    const cEl = document.getElementById("frReportCurrencyFilter");
-    frState.searchQuery = sEl ? sEl.value : "";
-    frState.filterSource = srcEl ? srcEl.value : "all";
-    frState.filterStatus = stEl ? stEl.value : "all";
-    frState.filterCurrency = cEl ? cEl.value : "all";
-    if (frState.fromDate !== frTodayIso() || frState.toDate !== frTodayIso()) {
-      if (frState.preset === "day") frState.preset = "custom";
-    }
-    frSyncPresetButtons();
-    renderPeriodReport();
-  };
-
-  window.frSelectDayFilter = function (isoDate) {
-    frState.selectedDate = frState.selectedDate === isoDate ? "" : isoDate;
-    renderPeriodReport();
-  };
-
-  window.frClearSelectedDay = function () {
-    frState.selectedDate = "";
-    renderPeriodReport();
-  };
-
-  window.frPrintReport = function (mode) {
-    frEnsureDatesInitialized();
-    const { orders, expenses } = frGetFilteredData();
-    const dailyRows = frBuildDailyBreakdown(orders, expenses);
-    const paidOrders = orders.filter(o => o.status === "paid");
-    const pendingOrders = orders.filter(o => o.status === "pending");
-    const totalPaidEgp = paidOrders.reduce((s, o) => s + frOrderEgp(o), 0);
-    const totalPendingEgp = pendingOrders.reduce((s, o) => s + frOrderEgp(o), 0);
-    const totalExpEgp = expenses.reduce((s, e) => s + Number(toEnglishDigits(e.amountEGP) || 0), 0);
-    const netEgp = totalPaidEgp - totalExpEgp;
-
-    const rowsHtml = dailyRows.length
-      ? dailyRows.map(r => {
-          const netDay = r.paidEgp - r.expensesEgp;
-          return `<tr>
-            <td>${toEnglishDigits(r.dateStr)}</td>
-            <td>${toEnglishDigits(r.paidCount)}</td>
-            <td>${frFormatEgp(r.paidEgp)}</td>
-            <td>${frFormatUsd(r.paidUsd)}</td>
-            <td>${frFormatEur(r.paidEur)}</td>
-            <td>${frFormatEgp(r.expensesEgp)}</td>
-            <td>${frFormatEgp(r.pendingEgp)}</td>
-            <td style="font-weight:bold;">${frFormatEgp(netDay)}</td>
-          </tr>`;
-        }).join("")
-      : `<tr><td colspan="8" style="text-align:center;">No financial data in selected range</td></tr>`;
-
-    const ordersHtml = orders.length
-      ? orders.map(o => {
-          const itemsStr = (o.items || []).map(it => `${it.name} x${toEnglishDigits(it.qty)}`).join(", ");
-          const totStr = typeof freshlyTotalsText === "function" ? freshlyTotalsText(frOrderTotals(o)) : frFormatEgp(frOrderEgp(o));
-          return `<tr>
-            <td>${toEnglishDigits(o.id)}</td>
-            <td>${toEnglishDigits(o.dateStr || "")} ${toEnglishDigits(o.timeStr || "")}</td>
-            <td>${toEnglishDigits(o.room || "")}</td>
-            <td>${frOrderSourceLabel(o)}</td>
-            <td>${frOrderStatusLabel(o.status)}</td>
-            <td>${itemsStr}</td>
-            <td>${totStr}</td>
-          </tr>`;
-        }).join("")
-      : `<tr><td colspan="7" style="text-align:center;">No matching orders</td></tr>`;
-
-    const docTitle = mode === "pdf"
-      ? `FRESHLY Report PDF (${toEnglishDigits(frState.fromDate)} to ${toEnglishDigits(frState.toDate)})`
-      : `FRESHLY Report (${toEnglishDigits(frState.fromDate)} to ${toEnglishDigits(frState.toDate)})`;
-
-    const htmlContent = `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>${docTitle}</title>
-      <style>
-        @page { size: landscape; margin: 10mm; }
-        body { font-family: Arial, Tahoma, sans-serif; margin: 14px; color: #0f172a; }
-        h1 { margin: 0 0 4px; color: #063d70; font-size: 21px; }
-        .sub { color: #475569; font-size: 12px; margin-bottom: 12px; }
-        .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-        .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; background: #f8fafc; }
-        .box span { display: block; font-size: 11px; color: #475569; }
-        .box b { font-size: 15px; color: #063d70; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 11px; }
-        th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
-        th { background: #063d70; color: #fff; }
-        tbody tr:nth-child(odd) { background: #ffffff; }
-        tbody tr:nth-child(even) { background: #eef8ff; }
-        @media print { .no-print { display: none; } }
-      </style></head><body>
-      <div class="no-print" style="margin-bottom:10px;display:flex;gap:8px;">
-        <button id="frTriggerPrintBtn" onclick="window.print()" style="padding:8px 14px;font-weight:bold;cursor:pointer;background:#087bbd;color:#fff;border:0;border-radius:6px;">Print / Save PDF (Landscape)</button>
-      </div>
-      <h1>FRESHLY · PREMIER BEVERIDGE CO</h1>
-      <div class="sub">Landscape Report from <b>${toEnglishDigits(frState.fromDate)}</b> to <b>${toEnglishDigits(frState.toDate)}</b>${frState.selectedDate ? " — Day Filter: " + toEnglishDigits(frState.selectedDate) : ""}</div>
-      <div class="summary">
-        <div class="box"><span>Paid Sales (EGP)</span><b>${frFormatEgp(totalPaidEgp)}</b></div>
-        <div class="box"><span>Expenses (EGP)</span><b>${frFormatEgp(totalExpEgp)}</b></div>
-        <div class="box"><span>Pending Orders (EGP)</span><b>${frFormatEgp(totalPendingEgp)}</b></div>
-        <div class="box"><span>Net Total (EGP)</span><b>${frFormatEgp(netEgp)}</b></div>
-      </div>
-      <h3>Daily Breakdown (Row-by-Row)</h3>
-      <table><thead><tr>
-        <th>Date</th><th>Paid Orders</th><th>Sales EGP</th><th>Sales USD</th><th>Sales EUR</th><th>Expenses EGP</th><th>Pending EGP</th><th>Net EGP</th>
-      </tr></thead><tbody>${rowsHtml}</tbody></table>
-      <h3>Orders & Invoices Detail</h3>
-      <table><thead><tr>
-        <th>Order ID</th><th>Date / Time</th><th>Room / Guest</th><th>Source</th><th>Status</th><th>Items</th><th>Total</th>
-      </tr></thead><tbody>${ordersHtml}</tbody></table>
-      <script>
-        window.addEventListener("load", function() {
-          setTimeout(function() {
-            try { window.print(); } catch (_) {}
-          }, 200);
-        });
-      <\/script>
-      </body></html>`;
-
-    const win = window.open("", "_blank");
-    if (win) {
-      win.document.open();
-      win.document.write(htmlContent);
-      win.document.close();
-      return;
-    }
-
-    const iframe = document.createElement("iframe");
-    iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
-    document.body.appendChild(iframe);
-    const idoc = iframe.contentWindow && iframe.contentWindow.document;
-    if (idoc) {
-      idoc.open();
-      idoc.write(htmlContent);
-      idoc.close();
-      setTimeout(() => {
-        try {
-          iframe.contentWindow.focus();
-          iframe.contentWindow.print();
-        } catch (_) {}
-        setTimeout(() => iframe.remove(), 1500);
-      }, 200);
-    } else {
-      alert("تعذر فتح نافذة الطباعة. يرجى السماح بالنوافذ المنبثقة في المتصفح.");
-    }
-  };
-
-  window.renderPeriodReport = function () {
-    frEnsureDatesInitialized();
-    const fromEl = document.getElementById("reportFromDate");
-    const toEl = document.getElementById("reportToDate");
-    const dedFrom = document.getElementById("frDedFromDate");
-    const dedTo = document.getElementById("frDedToDate");
-    if (fromEl && fromEl.value) frState.fromDate = toEnglishDigits(fromEl.value);
-    if (toEl && toEl.value) frState.toDate = toEnglishDigits(toEl.value);
-    if (dedFrom && !dedFrom.value) dedFrom.value = frState.fromDate;
-    if (dedTo && !dedTo.value) dedTo.value = frState.toDate;
-
-    const modeEl = document.getElementById("reportCurrencyMode");
-    const dedMode = document.getElementById("frDedCurrencyMode");
-    const mode = (modeEl && modeEl.value) || (dedMode && dedMode.value) || (state.reportCurrencyMode || "original");
-    state.reportCurrencyMode = mode;
-    if (modeEl) modeEl.value = mode;
-    if (dedMode) dedMode.value = mode;
-    saveState();
-
-    const detailsEl = frEnsureDedicatedMount();
-    if (!detailsEl) return;
-    frSyncPresetButtons();
-
-    const clearDayBtn = document.getElementById("frClearDayFilterBtn");
-    if (clearDayBtn) {
-      clearDayBtn.hidden = !frState.selectedDate;
-      clearDayBtn.textContent = `Clear Day Filter (${toEnglishDigits(frState.selectedDate)})`;
-    }
-
-    const { orders, expenses } = frGetFilteredData();
-    const paidOrders = orders.filter(o => o.status === "paid");
-    const pendingOrders = orders.filter(o => o.status === "pending");
-
-    const paidEgp = paidOrders.reduce((s, o) => s + frOrderEgp(o), 0);
-    const paidUsd = paidOrders.reduce((s, o) => s + Number(frOrderTotals(o).USD || 0), 0);
-    const paidEur = paidOrders.reduce((s, o) => s + Number(frOrderTotals(o).EUR || 0), 0);
-    const pendingEgp = pendingOrders.reduce((s, o) => s + frOrderEgp(o), 0);
-    const expEgp = expenses.reduce((s, e) => s + Number(toEnglishDigits(e.amountEGP) || 0), 0);
-    const netEgp = paidEgp - expEgp;
-
-    const dailyRows = frBuildDailyBreakdown(orders, expenses);
-    const topItems = frBuildTopItems(paidOrders);
-
-    const dailyTableHtml = dailyRows.length
-      ? `<div style="overflow-x:auto;"><table class="fr-zebra-table">
-          <thead><tr>
-            <th>Date</th>
-            <th>Paid</th>
-            <th>Sales EGP</th>
-            <th>Sales USD</th>
-            <th>Sales EUR</th>
-            <th>Expenses</th>
-            <th>Net EGP</th>
-          </tr></thead>
-          <tbody>${dailyRows.map(r => {
-            const isSel = frState.selectedDate === r.dateStr;
-            const netDayEgp = r.paidEgp - r.expensesEgp;
-            return `<tr onclick="frSelectDayFilter('${r.dateStr}')" class="${isSel ? "fr-selected-row" : ""}" style="cursor:pointer;">
-              <td style="font-weight:800;">${toEnglishDigits(r.dateStr)}</td>
-              <td>${toEnglishDigits(r.paidCount)}</td>
-              <td style="font-weight:700;">${frFormatEgp(r.paidEgp)}</td>
-              <td>${frFormatUsd(r.paidUsd)}</td>
-              <td>${frFormatEur(r.paidEur)}</td>
-              <td style="color:#b91c1c;font-weight:700;">${frFormatEgp(r.expensesEgp)}</td>
-              <td style="font-weight:900;color:${netDayEgp >= 0 ? "#15803d" : "#b91c1c"};">${frFormatEgp(netDayEgp)}</td>
-            </tr>`;
-          }).join("")}</tbody>
-        </table></div>`
-      : `<div style="color:#64748b;font-size:12px;">No transactions in the selected period.</div>`;
-
-    const topItemsHtml = topItems.length
-      ? `<div style="overflow-x:auto;"><table class="fr-zebra-table">
-          <thead><tr><th>Item</th><th>Qty</th><th>Total (EGP)</th></tr></thead>
-          <tbody>${topItems.map(it => `<tr>
-            <td><b>${it.name}</b></td>
-            <td><b>${toEnglishDigits(it.qty)}</b></td>
-            <td><b>${frFormatEgp(it.egp)}</b></td>
-          </tr>`).join("")}</tbody>
-        </table></div>`
-      : `<div style="color:#64748b;font-size:12px;">No paid sales in this range yet.</div>`;
-
-    const filteredOrdersHtml = orders.length
-      ? `<div style="overflow-x:auto;"><table class="fr-zebra-table">
-          <thead><tr>
-            <th>Order ID</th>
-            <th>Date / Time</th>
-            <th>Room</th>
-            <th>Source</th>
-            <th>Status</th>
-            <th>Items</th>
-            <th>Total</th>
-          </tr></thead>
-          <tbody>${orders.slice(0, 60).map(o => {
-            const itemsStr = (o.items || []).map(it => `${it.name} x${toEnglishDigits(it.qty)}`).join(", ");
-            const totStr = mode === "egp"
-              ? frFormatEgp(frOrderEgp(o))
-              : (typeof freshlyTotalsText === "function" ? freshlyTotalsText(frOrderTotals(o)) : frFormatEgp(frOrderEgp(o)));
-            return `<tr>
-              <td><b>${toEnglishDigits(o.id)}</b></td>
-              <td>${toEnglishDigits(o.dateStr || "")} ${toEnglishDigits(o.timeStr || "")}</td>
-              <td><b>${toEnglishDigits(o.room || "")}</b></td>
-              <td>${frOrderSourceLabel(o)}</td>
-              <td>${frOrderStatusLabel(o.status)}</td>
-              <td>${itemsStr}</td>
-              <td><b>${totStr}</b></td>
-            </tr>`;
-          }).join("")}</tbody>
-        </table></div>`
-      : `<div style="color:#64748b;font-size:12px;">No matching orders found.</div>`;
-
-    detailsEl.innerHTML =
-      `<div class="stats" style="margin-bottom:10px;">
-        <div class="stat"><span>Matching Orders</span><b>${toEnglishDigits(orders.length)}</b></div>
-        <div class="stat"><span>Paid Sales (EGP)</span><b>${frFormatEgp(paidEgp)}</b></div>
-        <div class="stat"><span>Paid Sales (USD)</span><b>${frFormatUsd(paidUsd)}</b></div>
-        <div class="stat"><span>Paid Sales (EUR)</span><b>${frFormatEur(paidEur)}</b></div>
-        <div class="stat"><span>Pending (EGP)</span><b>${frFormatEgp(pendingEgp)}</b></div>
-        <div class="stat"><span>Expenses (EGP)</span><b>${frFormatEgp(expEgp)}</b></div>
-        <div class="stat"><span>Net Total (EGP)</span><b>${frFormatEgp(netEgp)}</b></div>
-      </div>
-      <div class="panel" style="padding:10px;margin-bottom:10px;background:#f8fdff;">
-        <div style="font-weight:900;margin-bottom:6px;">Daily Breakdown (Tap any row to filter that day)</div>
-        ${dailyTableHtml}
-      </div>
-      <div class="panel" style="padding:10px;margin-bottom:10px;background:#f8fdff;">
-        <div style="font-weight:900;margin-bottom:6px;">Top Selling Items</div>
-        ${topItemsHtml}
-      </div>
-      <div class="panel" style="padding:10px;margin-bottom:0;background:#f8fdff;">
-        <div style="font-weight:900;margin-bottom:6px;">Filtered Orders (${toEnglishDigits(orders.length)})</div>
-        ${filteredOrdersHtml}
-      </div>`;
-  };
 
   try {
-    window.history.replaceState({ freshlyTab: "home" }, "", window.location.href);
-  } catch (_) {}
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    alert("تم تنزيل ملف التقرير (" + fileName + "). افتحه من مدير الملفات واضغط طباعة لحفظه كـ PDF بالعرض.");
+  } catch (_) {
+    window.print();
+  }
+}
 
-  setTimeout(() => {
-    frEnsureDatesInitialized();
-    frEnsureDedicatedMount();
-    if (typeof renderPeriodReport === "function") renderPeriodReport();
-  }, 60);
-})();
+function renderPeriodReport() {
+  repInitDates();
+  const mainFrom = document.getElementById("reportFromDate");
+  const mainTo = document.getElementById("reportToDate");
+  if (mainFrom && mainFrom.value && document.activeElement === mainFrom) {
+    repState.from = toEnglishDigits(mainFrom.value);
+    const fEl = document.getElementById("repFromInput");
+    if (fEl) fEl.value = repState.from;
+  }
+  if (mainTo && mainTo.value && document.activeElement === mainTo) {
+    repState.to = toEnglishDigits(mainTo.value);
+    const tEl = document.getElementById("repToInput");
+    if (tEl) tEl.value = repState.to;
+  }
+
+  const { orders, expenses } = repGetFiltered();
+  const paid = orders.filter(o => o.status === "paid");
+  const pending = orders.filter(o => o.status === "pending");
+
+  const paidEgp = paid.reduce((s, o) => s + freshlyOrderEGP(o), 0);
+  const pendingEgp = pending.reduce((s, o) => s + freshlyOrderEGP(o), 0);
+  const expEgp = expenses.reduce((s, e) => s + Number(toEnglishDigits(e.amountEGP) || 0), 0);
+  const netEgp = paidEgp - expEgp;
+
+  const paidOrig = { EGP: 0, USD: 0, EUR: 0 };
+  paid.forEach(o => {
+    const t = freshlyOrderTotals(o);
+    FRESHLY_CURRENCIES.forEach(c => paidOrig[c] += t[c]);
+  });
+
+  const salesDisplay = repState.currMode === "original" ? freshlyTotalsText(paidOrig) : repFormatEgp(paidEgp);
+
+  // Update quick summary in Orders tab
+  const quickBox = document.getElementById("periodReportBox");
+  if (quickBox) {
+    quickBox.innerHTML = `<div class="stats">
+      <div class="stat"><span>المبيعات المحصلة</span><b>${salesDisplay}</b></div>
+      <div class="stat"><span>المصروفات</span><b>${repFormatEgp(expEgp)}</b></div>
+      <div class="stat"><span>المعلق</span><b>${repFormatEgp(pendingEgp)}</b></div>
+      <div class="stat"><span>صافي الفترة</span><b>${repFormatEgp(netEgp)}</b></div>
+    </div>`;
+  }
+
+  // Update Dedicated Reports Tab
+  const subTitle = document.getElementById("repSubTitle");
+  if (subTitle) {
+    subTitle.textContent = `الفترة: من ${repState.from} إلى ${repState.to} · عدد الطلبات: ${toEnglishDigits(orders.length)}`;
+  }
+
+  const dayBanner = document.getElementById("repActiveDayBanner");
+  const dayText = document.getElementById("repActiveDayText");
+  if (dayBanner && dayText) {
+    dayBanner.hidden = !repState.selectedDay;
+    if (repState.selectedDay) {
+      dayText.textContent = `عرض تفاصيل يوم: ${repState.selectedDay}`;
+    }
+  }
+
+  const cardsEl = document.getElementById("repSummaryCards");
+  if (cardsEl) {
+    cardsEl.innerHTML = `
+      <div class="stat"><span>💰 المبيعات المحصلة (${toEnglishDigits(paid.length)})</span><b>${salesDisplay}</b></div>
+      <div class="stat"><span>💸 المصروفات (${toEnglishDigits(expenses.length)})</span><b style="color:#b91c1c;">${repFormatEgp(expEgp)}</b></div>
+      <div class="stat"><span>⏳ الأوردرات المعلقة (${toEnglishDigits(pending.length)})</span><b style="color:#b45309;">${repFormatEgp(pendingEgp)}</b></div>
+      <div class="stat"><span>📈 صافي الربح</span><b style="color:${netEgp >= 0 ? "#15803d" : "#b91c1c"};">${repFormatEgp(netEgp)}</b></div>
+    `;
+  }
+
+  // Build Daily Summary Rows (using all orders in date range so user can switch days)
+  const dayMap = new Map();
+  (state.orders || []).forEach(o => {
+    const d = toEnglishDigits(String(o.dateStr || "")).slice(0, 10);
+    if (!d || d < repState.from || d > repState.to) return;
+    const row = dayMap.get(d) || { date: d, count: 0, salesEgp: 0, expEgp: 0 };
+    if (o.status === "paid") {
+      row.count += 1;
+      row.salesEgp += freshlyOrderEGP(o);
+    }
+    dayMap.set(d, row);
+  });
+  (state.expenses || []).forEach(e => {
+    const d = toEnglishDigits(String(e.dateStr || "")).slice(0, 10);
+    if (!d || d < repState.from || d > repState.to) return;
+    const row = dayMap.get(d) || { date: d, count: 0, salesEgp: 0, expEgp: 0 };
+    row.expEgp += Number(toEnglishDigits(e.amountEGP) || 0);
+    dayMap.set(d, row);
+  });
+
+  const dailyList = Array.from(dayMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+  const dailyWrap = document.getElementById("repDailyTableWrap");
+  if (dailyWrap) {
+    dailyWrap.innerHTML = dailyList.length
+      ? `<table class="rep-table">
+          <thead><tr>
+            <th>التاريخ</th>
+            <th>الطلبات</th>
+            <th>المبيعات</th>
+            <th>المصروفات</th>
+            <th>الصافي</th>
+          </tr></thead>
+          <tbody>${dailyList.map(r => {
+            const net = r.salesEgp - r.expEgp;
+            const activeCls = repState.selectedDay === r.date ? "rep-row-active" : "";
+            return `<tr class="${activeCls}" onclick="repSelectDay('${r.date}')" style="cursor:pointer;">
+              <td><b>${r.date}</b></td>
+              <td>${toEnglishDigits(r.count)}</td>
+              <td><b>${repFormatEgp(r.salesEgp)}</b></td>
+              <td style="color:#b91c1c;">${repFormatEgp(r.expEgp)}</td>
+              <td style="font-weight:900;color:${net >= 0 ? "#15803d" : "#b91c1c"};">${repFormatEgp(net)}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table>`
+      : `<div style="padding:12px;color:#64748b;font-size:12px;">لا توجد حركة مالية في هذه الفترة.</div>`;
+  }
+
+  const ordersTitle = document.getElementById("repOrdersTableTitle");
+  if (ordersTitle) {
+    ordersTitle.textContent = `🧾 تفاصيل الطلبات (${toEnglishDigits(orders.length)})`;
+  }
+
+  const ordersWrap = document.getElementById("repOrdersTableWrap");
+  if (ordersWrap) {
+    ordersWrap.innerHTML = orders.length
+      ? `<table class="rep-table">
+          <thead><tr>
+            <th>التاريخ</th>
+            <th>الغرفة</th>
+            <th>الحالة</th>
+            <th>الأصناف</th>
+            <th>الإجمالي</th>
+            <th>رقم الطلب</th>
+          </tr></thead>
+          <tbody>${orders.map(o => {
+            const st = o.status === "paid" ? "✅ مدفوع" : (o.status === "pending" ? "⏳ معلق" : "❌ ملغي");
+            const itemsStr = (o.items || []).map(i => `${i.name} ×${toEnglishDigits(i.qty)}`).join(" ، ");
+            const totStr = repState.currMode === "egp" ? repFormatEgp(freshlyOrderEGP(o)) : freshlyTotalsText(freshlyOrderTotals(o));
+            return `<tr>
+              <td>${toEnglishDigits(o.dateStr || "")}</td>
+              <td><b>${toEnglishDigits(o.room || "")}</b></td>
+              <td>${st}</td>
+              <td style="white-space:normal;min-width:140px;">${itemsStr}</td>
+              <td><b>${totStr}</b></td>
+              <td style="color:#475569;">${toEnglishDigits(o.id)}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table>`
+      : `<div style="padding:12px;color:#64748b;font-size:12px;">لا توجد طلبات مطابقة.</div>`;
+  }
+}
+
+try {
+  window.history.replaceState({ freshlyTab: "home" }, "", window.location.href);
+} catch (_) {}
+
+renderAll();
 </script>
 </body>
 </html>
