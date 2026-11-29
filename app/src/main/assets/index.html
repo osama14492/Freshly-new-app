@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FRESHLY · PREMIER BEVERIDGE CO - التقرير</title>
+  <title>FRESHLY · PREMIER BEVERIDGE CO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Cinzel:wght@600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-dark: #0b0d10;
-      --card-dark: #13171d;
       --gold: #d4af37;
       --gold-light: #f0d378;
       --text-light: #f8fafc;
@@ -32,33 +31,55 @@
       background-color: var(--bg-dark);
       color: var(--text-light);
       min-height: 100vh;
-      padding: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* شريط التحكم العلوي */
+    /* ترتيب أقسام الصفحة بحيث تكون التقارير أول شيء في الأعلى والتطبيق كما هو أسفلها */
+    .page-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .reports-top-section {
+      order: -1;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .app-main-section {
+      order: 1;
+      width: 100%;
+    }
+
     .top-bar {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       background: linear-gradient(135deg, #14181f 0%, #1d232d 100%);
       border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 12px;
-      padding: 14px 18px;
-      margin-bottom: 16px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      min-width: 780px;
     }
 
     .brand-box {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      flex-shrink: 0;
     }
 
     .brand-title {
       font-family: 'Cinzel', 'Montserrat', sans-serif;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
       letter-spacing: 2px;
       color: var(--gold);
@@ -66,7 +87,7 @@
 
     .brand-sub {
       font-family: 'Montserrat', sans-serif;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       letter-spacing: 1.5px;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -74,33 +95,30 @@
 
     .actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+      flex-wrap: nowrap;
+      gap: 8px;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .btn {
       font-family: 'Cairo', sans-serif;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       border: none;
       border-radius: 8px;
-      padding: 9px 16px;
+      padding: 8px 14px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.2s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .btn-gold {
       background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
       color: #0b0d10;
-    }
-
-    .btn-gold:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
     }
 
     .btn-outline {
@@ -109,18 +127,13 @@
       border: 1px solid rgba(212, 175, 55, 0.5);
     }
 
-    .btn-outline:hover {
-      background: rgba(212, 175, 55, 0.12);
-    }
-
-    /* حاوية التقرير بالعرض */
     .report-sheet {
       background: #ffffff;
       color: var(--text-dark);
       border-radius: 12px;
-      padding: 20px;
+      padding: 18px 20px;
       width: 100%;
-      overflow-x: auto;
+      min-width: 780px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
     }
 
@@ -128,30 +141,30 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      flex-wrap: wrap;
       gap: 16px;
       border-bottom: 2px solid var(--gold);
-      padding-bottom: 14px;
-      margin-bottom: 18px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
     }
 
     .report-heading h1 {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       color: #0f172a;
       margin-bottom: 4px;
     }
 
     .report-heading p {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #475569;
     }
 
     .report-meta {
       text-align: left;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #334155;
       line-height: 1.7;
+      white-space: nowrap;
     }
 
     .en-num,
@@ -162,19 +175,18 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* جدول التقرير بالعرض وتظليل صف وصف */
     .report-table {
       width: 100%;
-      min-width: 780px;
+      min-width: 740px;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .report-table thead th {
       background-color: #0f172a;
       color: #f8fafc;
       border: 1px solid #1e293b;
-      padding: 10px 12px;
+      padding: 9px 10px;
       text-align: center;
       font-weight: 700;
       white-space: nowrap;
@@ -182,13 +194,12 @@
 
     .report-table tbody td {
       border: 1px solid var(--border-light);
-      padding: 9px 12px;
+      padding: 8px 10px;
       text-align: center;
       color: var(--text-dark);
       white-space: nowrap;
     }
 
-    /* صفوف مظللة صف وصف */
     .report-table tbody tr:nth-child(even) td {
       background-color: var(--row-even);
     }
@@ -200,7 +211,7 @@
     .report-table tfoot td {
       background-color: #e2e8f0;
       border: 1px solid #94a3b8;
-      padding: 10px 12px;
+      padding: 9px 10px;
       font-weight: 800;
       color: #0f172a;
       text-align: center;
@@ -208,18 +219,17 @@
     }
 
     .report-footer {
-      margin-top: 16px;
+      margin-top: 14px;
       padding-top: 10px;
       border-top: 1px solid #e2e8f0;
       display: flex;
       justify-content: space-between;
-      flex-wrap: wrap;
+      align-items: center;
       gap: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #64748b;
     }
 
-    /* إخفاء عناصر التحكم والرجوع عند الطباعة وجعل الورقة بالعرض */
     @media print {
       @page {
         size: landscape;
@@ -232,15 +242,21 @@
         padding: 0 !important;
       }
 
-      .no-print {
+      .no-print,
+      .app-main-section {
         display: none !important;
+      }
+
+      .reports-top-section {
+        overflow: visible !important;
+        width: 100% !important;
       }
 
       .report-sheet {
         box-shadow: none !important;
         border-radius: 0 !important;
         padding: 0 !important;
-        overflow: visible !important;
+        min-width: 100% !important;
         width: 100% !important;
       }
 
@@ -259,241 +275,278 @@
   </style>
 </head>
 <body>
+  <div class="page-sections">
+    <!-- التقارير في الأعلى أول شيء -->
+    <section class="reports-top-section" id="reportsSection" aria-label="التقارير">
+      <header class="top-bar no-print">
+        <div class="brand-box">
+          <div class="brand-title">FRESHLY</div>
+          <div class="brand-sub">PREMIER BEVERIDGE CO</div>
+        </div>
 
-  <!-- شريط التحكم العلوي -->
-  <header class="top-bar no-print">
-    <div class="brand-box">
-      <div class="brand-title">FRESHLY</div>
-      <div class="brand-sub">PREMIER BEVERIDGE CO</div>
-    </div>
+        <div class="actions">
+          <button type="button" class="btn btn-outline" id="backToAppBtn">
+            ← الرجوع للتطبيق
+          </button>
+          <button type="button" class="btn btn-gold" id="printReportBtn">
+            حفظ وطباعة
+          </button>
+        </div>
+      </header>
 
-    <div class="actions">
-      <button type="button" class="btn btn-outline" onclick="goBackToApp(event)">
-        ← الرجوع للتطبيق
-      </button>
-      <button type="button" class="btn btn-gold" onclick="saveAndPrintReport(event)">
-        حفظ وطباعة
-      </button>
-    </div>
-  </header>
+      <main class="report-sheet" id="reportSheet">
+        <div class="report-header">
+          <div class="report-heading">
+            <h1>تقرير المبيعات والحسابات اليومية</h1>
+            <p>FRESHLY · PREMIER BEVERIDGE CO — الغردقة، مصر</p>
+          </div>
+          <div class="report-meta">
+            <div>التاريخ: <span class="en-num" id="reportDate">2026-11-29</span></div>
+            <div>الفرع: <span id="reportBranch">Royal Cruise Co. Hurghada</span></div>
+            <div>المسؤول: <span>أسامة أشرف</span></div>
+          </div>
+        </div>
 
-  <!-- صفحة التقرير بالعرض -->
-  <main class="report-sheet" id="reportSheet">
-    <div class="report-header">
-      <div class="report-heading">
-        <h1>تقرير المبيعات والحسابات اليومية</h1>
-        <p>FRESHLY · PREMIER BEVERIDGE CO — الغردقة، مصر</p>
-      </div>
-      <div class="report-meta">
-        <div>التاريخ: <span class="en-num" id="reportDate">2026-11-29</span></div>
-        <div>الفرع: <span id="reportBranch">Royal Cruise Co. Hurghada</span></div>
-        <div>المسؤول: <span>أسامة أشرف</span></div>
-      </div>
-    </div>
+        <table class="report-table" id="reportTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الصنف / البيان</th>
+              <th>الكمية</th>
+              <th>سعر الوحدة (EGP)</th>
+              <th>الإجمالي (EGP)</th>
+              <th>طريقة الدفع</th>
+              <th>ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody id="reportBody">
+            <tr>
+              <td>1</td>
+              <td>Fresh Mango Juice</td>
+              <td>24</td>
+              <td>65.00</td>
+              <td>1560.00</td>
+              <td>Cash</td>
+              <td>Morning Shift</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Iced Latte &amp; Flat White</td>
+              <td>18</td>
+              <td>80.00</td>
+              <td>1440.00</td>
+              <td>Card</td>
+              <td>Boat Deck</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Fresh Strawberry Smoothie</td>
+              <td>15</td>
+              <td>75.00</td>
+              <td>1125.00</td>
+              <td>Cash</td>
+              <td>Excursion Trip</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Hot Espresso &amp; Cappuccino</td>
+              <td>20</td>
+              <td>55.00</td>
+              <td>1100.00</td>
+              <td>Cash</td>
+              <td>Lounge Bar</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>Mixed Tropical Cocktail</td>
+              <td>12</td>
+              <td>90.00</td>
+              <td>1080.00</td>
+              <td>Card</td>
+              <td>Afternoon Service</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">الإجمالي الكلي</td>
+              <td id="totalQty">89</td>
+              <td>—</td>
+              <td id="totalAmount">6305.00</td>
+              <td colspan="2">EGP</td>
+            </tr>
+          </tfoot>
+        </table>
 
-    <table class="report-table" id="reportTable">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>الصنف / البيان</th>
-          <th>الكمية</th>
-          <th>سعر الوحدة (EGP)</th>
-          <th>الإجمالي (EGP)</th>
-          <th>طريقة الدفع</th>
-          <th>ملاحظات</th>
-        </tr>
-      </thead>
-      <tbody id="reportBody">
-        <tr>
-          <td>1</td>
-          <td>Fresh Mango Juice</td>
-          <td>24</td>
-          <td>65.00</td>
-          <td>1560.00</td>
-          <td>Cash</td>
-          <td>Morning Shift</td>
-        </tr>
-        <tr>
-          <td>2</td>
-          <td>Iced Latte &amp; Flat White</td>
-          <td>18</td>
-          <td>80.00</td>
-          <td>1440.00</td>
-          <td>Card</td>
-          <td>Boat Deck</td>
-        </tr>
-        <tr>
-          <td>3</td>
-          <td>Fresh Strawberry Smoothie</td>
-          <td>15</td>
-          <td>75.00</td>
-          <td>1125.00</td>
-          <td>Cash</td>
-          <td>Excursion Trip</td>
-        </tr>
-        <tr>
-          <td>4</td>
-          <td>Hot Espresso &amp; Cappuccino</td>
-          <td>20</td>
-          <td>55.00</td>
-          <td>1100.00</td>
-          <td>Cash</td>
-          <td>Lounge Bar</td>
-        </tr>
-        <tr>
-          <td>5</td>
-          <td>Mixed Tropical Cocktail</td>
-          <td>12</td>
-          <td>90.00</td>
-          <td>1080.00</td>
-          <td>Card</td>
-          <td>Afternoon Service</td>
-        </tr>
-      </tbody>
-      <tfoot>
-        <tr>
-          <td colspan="2">الإجمالي الكلي</td>
-          <td id="totalQty">89</td>
-          <td>—</td>
-          <td id="totalAmount">6305.00</td>
-          <td colspan="2">EGP</td>
-        </tr>
-      </tfoot>
-    </table>
+        <div class="report-footer">
+          <span>freshlyhur@gmail.com | Tel: <span class="en-num">01119843222</span></span>
+          <span>صفحة التقرير — عرض أفقي (Landscape)</span>
+        </div>
+      </main>
+    </section>
 
-    <div class="report-footer">
-      <span>freshlyhur@gmail.com | Tel: <span class="en-num">01119843222</span></span>
-      <span>صفحة التقرير — عرض أفقي (Landscape)</span>
-    </div>
-  </main>
+    <!-- حاوية التطبيق الأساسية كما هي بدون تغيير -->
+    <div class="app-main-section" id="appMainContainer"></div>
+  </div>
 
   <script>
-    // تحويل أي أرقام عربية (٠-٩) إلى أرقام إنجليزية (0-9)
-    function toEnglishDigits(value) {
-      if (value === null || value === undefined) return '';
-      return String(value).replace(/[٠-٩]/g, function (digit) {
-        return String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
-      });
-    }
+    (function () {
+      const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
-    // تنسيق الأرقام باللغة الإنجليزية
-    function formatEnglishNumber(num, decimals = null) {
-      const parsed = parseFloat(toEnglishDigits(num));
-      if (isNaN(parsed)) return toEnglishDigits(num);
-      const options = decimals !== null
-        ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
-        : { minimumFractionDigits: 0, maximumFractionDigits: 2 };
-      return new Intl.NumberFormat('en-US', options).format(parsed);
-    }
-
-    // توحيد جميع الأرقام داخل التقرير إلى أرقام إنجليزية
-    function normalizeAllNumbers() {
-      const cells = document.querySelectorAll('#reportSheet td, #reportSheet th, .en-num');
-      cells.forEach(function (cell) {
-        if (cell.children.length === 0) {
-          const raw = cell.textContent.trim();
-          const cleaned = toEnglishDigits(raw);
-          if (/^-?\d+(\.\d+)?$/.test(cleaned)) {
-            const hasDecimals = cleaned.includes('.');
-            cell.textContent = formatEnglishNumber(cleaned, hasDecimals ? 2 : 0);
-          } else {
-            cell.textContent = cleaned;
-          }
-        }
-      });
-
-      // إعادة حساب الإجماليات بالأرقام الإنجليزية
-      const rows = document.querySelectorAll('#reportBody tr');
-      let qtySum = 0;
-      let amountSum = 0;
-
-      rows.forEach(function (row) {
-        const tds = row.querySelectorAll('td');
-        if (tds.length >= 5) {
-          const qty = parseFloat(toEnglishDigits(tds[2].textContent)) || 0;
-          const total = parseFloat(toEnglishDigits(tds[4].textContent)) || 0;
-          qtySum += qty;
-          amountSum += total;
-        }
-      });
-
-      const totalQtyEl = document.getElementById('totalQty');
-      const totalAmountEl = document.getElementById('totalAmount');
-      if (totalQtyEl) totalQtyEl.textContent = formatEnglishNumber(qtySum, 0);
-      if (totalAmountEl) totalAmountEl.textContent = formatEnglishNumber(amountSum, 2);
-    }
-
-    // زر حفظ وطباعة داخل التقرير
-    function saveAndPrintReport(event) {
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
+      function toEnglishDigits(value) {
+        if (value === null || value === undefined) return '';
+        return String(value).replace(/[٠-٩]/g, function (d) {
+          return String(AR_DIGITS.indexOf(d));
+        });
       }
-      normalizeAllNumbers();
 
-      // دعم الطباعة في المتصفح وتطبيقات Android WebView
-      setTimeout(function () {
-        try {
-          if (window.AndroidBridge && typeof window.AndroidBridge.printReport === 'function') {
-            window.AndroidBridge.printReport();
-          } else {
-            window.print();
+      function formatEnglishNumber(num, decimals) {
+        const cleaned = toEnglishDigits(num).replace(/,/g, '').trim();
+        const parsed = parseFloat(cleaned);
+        if (isNaN(parsed)) return cleaned;
+        const opts = typeof decimals === 'number'
+          ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
+          : { minimumFractionDigits: 0, maximumFractionDigits: 2 };
+        return new Intl.NumberFormat('en-US', opts).format(parsed);
+      }
+
+      function normalizeNumbers() {
+        const nodes = document.querySelectorAll('#reportSheet td, #reportSheet th, #reportSheet span, #reportSheet div');
+        nodes.forEach(function (el) {
+          if (el.children.length === 0) {
+            const raw = el.textContent.trim();
+            if (!raw) return;
+            const converted = toEnglishDigits(raw);
+            const numericCandidate = converted.replace(/,/g, '');
+            if (/^-?\d+(\.\d+)?$/.test(numericCandidate)) {
+              const hasDec = numericCandidate.includes('.');
+              el.textContent = formatEnglishNumber(numericCandidate, hasDec ? 2 : 0);
+            } else if (converted !== raw) {
+              el.textContent = converted;
+            }
           }
-        } catch (err) {
+        });
+
+        const rows = document.querySelectorAll('#reportBody tr');
+        let totalQty = 0;
+        let totalAmount = 0;
+
+        rows.forEach(function (tr) {
+          const cells = tr.querySelectorAll('td');
+          if (cells.length >= 5) {
+            const qty = parseFloat(toEnglishDigits(cells[2].textContent).replace(/,/g, '')) || 0;
+            const amt = parseFloat(toEnglishDigits(cells[4].textContent).replace(/,/g, '')) || 0;
+            totalQty += qty;
+            totalAmount += amt;
+          }
+        });
+
+        const totalQtyEl = document.getElementById('totalQty');
+        const totalAmountEl = document.getElementById('totalAmount');
+        if (totalQtyEl) totalQtyEl.textContent = formatEnglishNumber(totalQty, 0);
+        if (totalAmountEl) totalAmountEl.textContent = formatEnglishNumber(totalAmount, 2);
+      }
+
+      function triggerPrint(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        normalizeNumbers();
+        setTimeout(function () {
+          try {
+            if (window.AndroidBridge && typeof window.AndroidBridge.printReport === 'function') {
+              window.AndroidBridge.printReport();
+              return;
+            }
+            if (window.Android && typeof window.Android.printReport === 'function') {
+              window.Android.printReport();
+              return;
+            }
+          } catch (_) {}
           window.print();
-        }
-      }, 120);
-    }
-
-    // إدارة الرجوع إلى التطبيق وعدم الخروج منه عند ضغط زر الرجوع
-    (function setupBackNavigation() {
-      // دفع حالة للتاريخ عند فتح التقرير
-      if (!window.history.state || window.history.state.screen !== 'report-view') {
-        window.history.replaceState({ screen: 'app-home' }, '', window.location.pathname + window.location.search);
-        window.history.pushState({ screen: 'report-view' }, '', '#report');
+        }, 80);
       }
 
-      window.addEventListener('popstate', function (event) {
-        const state = event.state;
-        if (!state || state.screen === 'app-home') {
-          // إبقاء المستخدم داخل التطبيق والعودة لشاشة التطبيق الرئيسية
+      function returnToApp(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.closeReport === 'function') {
+            window.AndroidBridge.closeReport();
+            return;
+          }
           if (window.AndroidBridge && typeof window.AndroidBridge.onBackFromReport === 'function') {
             window.AndroidBridge.onBackFromReport();
-          } else if (typeof window.closeReport === 'function') {
-            window.closeReport();
-          } else {
-            // إعادة تثبيت الحالة حتى لا يخرج المتصفح أو التطبيق للخلفية
-            window.history.pushState({ screen: 'report-view' }, '', '#report');
+            return;
           }
+          if (typeof window.closeReport === 'function') {
+            window.closeReport();
+            return;
+          }
+          if (window.parent && window.parent !== window && typeof window.parent.closeReport === 'function') {
+            window.parent.closeReport();
+            return;
+          }
+          if (window.history.length > 1) {
+            window.history.back();
+            return;
+          }
+        } catch (_) {}
+        if (window.location.hash === '#report') {
+          window.location.hash = '';
+        }
+      }
+
+      function initBackGuard() {
+        try {
+          if (!window.history.state || window.history.state.reportGuard !== true) {
+            window.history.replaceState({ appRoot: true }, '', window.location.pathname + window.location.search);
+            window.history.pushState({ reportGuard: true }, '', '#report');
+          }
+        } catch (_) {}
+
+        window.addEventListener('popstate', function () {
+          try {
+            if (window.AndroidBridge && typeof window.AndroidBridge.onBackFromReport === 'function') {
+              window.AndroidBridge.onBackFromReport();
+              return;
+            }
+            if (typeof window.closeReport === 'function') {
+              window.closeReport();
+              return;
+            }
+            if (window.parent && window.parent !== window && typeof window.parent.closeReport === 'function') {
+              window.parent.closeReport();
+              return;
+            }
+          } catch (_) {}
+          try {
+            window.history.pushState({ reportGuard: true }, '', '#report');
+          } catch (_) {}
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        normalizeNumbers();
+        initBackGuard();
+
+        const printBtn = document.getElementById('printReportBtn');
+        const backBtn = document.getElementById('backToAppBtn');
+
+        if (printBtn) {
+          printBtn.addEventListener('click', triggerPrint);
+        }
+        if (backBtn) {
+          backBtn.addEventListener('click', returnToApp);
         }
       });
+
+      window.saveAndPrintReport = triggerPrint;
+      window.goBackToApp = returnToApp;
+      window.normalizeReportNumbers = normalizeNumbers;
     })();
-
-    function goBackToApp(event) {
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      try {
-        if (window.AndroidBridge && typeof window.AndroidBridge.onBackFromReport === 'function') {
-          window.AndroidBridge.onBackFromReport();
-          return;
-        }
-        if (typeof window.closeReport === 'function') {
-          window.closeReport();
-          return;
-        }
-        if (window.history.length > 1) {
-          window.history.back();
-        }
-      } catch (e) {
-        window.location.hash = '';
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-      normalizeAllNumbers();
-    });
   </script>
 </body>
 </html>
