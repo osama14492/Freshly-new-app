@@ -391,7 +391,141 @@
       .rep-table-wrap { overflow: visible !important; border: 1px solid #94a3b8 !important; }
       .rep-table th, .rep-table td { white-space: normal !important; font-size: 11px !important; }
     }
-  </style>
+  /* FRESHLY TROPICAL CASHIER — full visual pass, data/logic untouched */
+    :root {
+      --blue:#087f8c; --deep:#064d67; --ink:#123f50;
+      --panel:rgba(255,255,255,.97); --gold:#e7b84b;
+      --freshly-aqua:#dff7f4; --freshly-sea:#0b8790;
+    }
+    html { background:#dff7f4; }
+    body {
+      color:#123f50;
+      background:linear-gradient(180deg,#bdeee9 0%,#eafaf7 42%,#c8f0ed 100%) fixed;
+      padding-bottom:96px;
+    }
+    body:before {
+      background:linear-gradient(180deg,rgba(3,69,82,.14),rgba(4,111,120,.20)),
+        url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center/cover no-repeat;
+      opacity:.22;
+    }
+    .wrap { max-width:1180px; padding:12px; }
+    .head {
+      position:relative; overflow:hidden;
+      background:linear-gradient(115deg,rgba(3,65,76,.90),rgba(4,133,143,.72)),
+        url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center 42%/cover no-repeat;
+      border:1px solid rgba(255,255,255,.95); border-radius:24px;
+      box-shadow:0 14px 32px rgba(3,76,85,.24);
+      padding:20px 14px;
+    }
+    .brand-main { color:#fff; text-shadow:0 2px 0 #075766,0 7px 18px rgba(0,0,0,.32); }
+    .brand-sub { color:#ffe6a1; letter-spacing:.5px; }
+    .pill { border:1px solid #b8e6e2; color:#075568; background:#f8fffe; }
+    .pill.active { background:linear-gradient(135deg,#ffe8a8,#edbd51); border-color:#d7a83c; }
+    .status-bar,.panel {
+      background:rgba(255,255,255,.96); border:1px solid #c7e9e5;
+      border-radius:19px; box-shadow:0 8px 22px rgba(5,91,103,.10);
+    }
+    .panel { padding:14px; }
+    .daily-box {
+      background:linear-gradient(130deg,rgba(4,91,105,.96),rgba(8,151,151,.91));
+      border:1px solid rgba(255,255,255,.88); box-shadow:0 10px 24px rgba(3,87,99,.20);
+    }
+    .btn {
+      background:linear-gradient(125deg,#087f8c,#0aa69e);
+      border:0; border-radius:12px; color:#fff; font-weight:800;
+      box-shadow:0 3px 9px rgba(7,127,140,.16);
+    }
+    .btn.ghost { background:#effaf8; color:#075568; border:1px solid #b9e4df; box-shadow:none; }
+    .btn.warn { background:linear-gradient(125deg,#b7791f,#d69e35); }
+    input,select,textarea {
+      border:1px solid #b8dedb!important; border-radius:12px!important;
+      background:#fff!important; color:#123f50!important; min-height:42px;
+    }
+    label { color:#275c66; }
+    .grid { gap:12px; }
+    .card {
+      overflow:hidden; border:1px solid #c7e9e6; border-radius:18px;
+      background:#fff; box-shadow:0 6px 16px rgba(3,91,103,.10);
+    }
+    .card img { background:linear-gradient(145deg,#f1fffd,#ddf5f1); }
+    .card-body { padding:10px; }
+    .card-title { color:#075568; font-weight:900; }
+    .card-price { color:#07858d; font-weight:900; }
+    #tab-invoice > .panel {
+      background:linear-gradient(160deg,rgba(255,255,255,.99),rgba(231,250,248,.98));
+      border:1px solid #bfe5e1; box-shadow:0 12px 28px rgba(3,75,85,.14);
+    }
+    #tab-invoice > .panel > h3 {
+      color:#064d67; display:flex; align-items:center; gap:8px;
+      padding-bottom:10px; border-bottom:1px solid #ccebea;
+    }
+    #freshlyCartDock {
+      position:sticky; top:5px; z-index:30; border-radius:18px;
+      background:rgba(255,255,255,.98); border:1px solid #8bd4ce;
+      box-shadow:0 9px 24px rgba(0,94,111,.18); backdrop-filter:blur(8px);
+    }
+    #freshlyCartToggle {
+      min-height:48px; border-radius:14px;
+      background:linear-gradient(115deg,#087f8c,#08a6a0);
+      color:#fff; font-size:14px; font-weight:900;
+    }
+    #freshlyCartSummary { font-size:12px; }
+    #freshlyCartDetails { padding-top:10px; }
+    #freshlyCartDetails .list-item {
+      border:1px solid #d5eeeb; border-radius:12px; margin:6px 0; background:#fbfffe;
+    }
+    .pos-search-wrap {
+      display:flex; align-items:center; gap:8px; margin:10px 0; padding:0 12px;
+      border:1px solid #9edbd8; border-radius:14px; background:#fff;
+      color:#087f8c; box-shadow:0 3px 10px rgba(0,100,120,.06);
+    }
+    .pos-search-wrap>span { font-size:25px; line-height:1; }
+    .pos-search-wrap input { border:0!important; box-shadow:none!important; margin:0; min-height:46px; }
+    #posCategoryFilters { display:flex; flex-wrap:wrap; gap:7px; }
+    #posCategoryFilters button {
+      border:1px solid #a5deda; border-radius:999px; padding:8px 13px;
+      background:#f5fffd; color:#075568; font-weight:800;
+    }
+    #posCategoryFilters button.active {
+      background:linear-gradient(135deg,#087f8c,#12aaa1); border-color:#087f8c; color:#fff;
+    }
+    #posItemsGrid { gap:10px; }
+    #posItemsGrid .card { border:1px solid #c7e9e6; border-radius:17px; }
+    #posItemsGrid .card img {
+      aspect-ratio:1/1; object-fit:contain;
+      background:linear-gradient(145deg,#f2ffff,#d9f5f1); padding:8px;
+    }
+    #posItemsGrid .card-title { color:#075568; }
+    #posItemsGrid .card-price { color:#07858d; font-size:14px; }
+    #posItemsGrid .card .btn { min-height:40px; border-radius:11px; }
+    .pos-empty-state {
+      grid-column:1/-1; padding:22px 12px; border:1px dashed #8ccfca;
+      border-radius:14px; color:#39727a; text-align:center; background:#f5fffd; font-weight:700;
+    }
+    #nav-home,#nav-menu,#nav-invoice,#nav-orders,#nav-reports,#nav-settings { border-radius:13px; }
+    button:focus-visible,input:focus-visible,select:focus-visible {
+      outline:3px solid rgba(9,166,158,.28); outline-offset:2px;
+    }
+    @media(max-width:600px) {
+      .wrap { padding:8px; }
+      .head { border-radius:19px; padding:17px 10px; }
+      .panel { padding:11px; border-radius:16px; }
+      #tab-invoice > .panel { padding:10px; border-radius:17px; }
+      #posItemsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      #posItemsGrid .card img { aspect-ratio:1/.92; }
+      #freshlyCartDock { top:3px; }
+      #freshlyCartDetails .list-item { padding:8px; }
+      #freshlyCartDetails .list-item>div { min-width:0!important; }
+      #freshlyCartDetails .list-item input { max-width:100%!important; }
+      .pos-search-wrap input { min-width:0; }
+    }
+    @media(min-width:900px) {
+      #posItemsGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+      #freshlyCartDock { top:8px; }
+    }
+
+
+    </style>
 </head>
 <body>
 <div class="lock-screen" id="lockScreen">
@@ -2837,140 +2971,7 @@ function repBuildHtmlDocument() {
       th { background: #063d70; color: #fff; }
       tbody tr:nth-child(even) { background: #eef8ff; }
     
-    /* FRESHLY TROPICAL CASHIER — full visual pass, data/logic untouched */
-    :root {
-      --blue:#087f8c; --deep:#064d67; --ink:#123f50;
-      --panel:rgba(255,255,255,.97); --gold:#e7b84b;
-      --freshly-aqua:#dff7f4; --freshly-sea:#0b8790;
-    }
-    html { background:#dff7f4; }
-    body {
-      color:#123f50;
-      background:linear-gradient(180deg,#bdeee9 0%,#eafaf7 42%,#c8f0ed 100%) fixed;
-      padding-bottom:96px;
-    }
-    body:before {
-      background:linear-gradient(180deg,rgba(3,69,82,.14),rgba(4,111,120,.20)),
-        url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center/cover no-repeat;
-      opacity:.22;
-    }
-    .wrap { max-width:1180px; padding:12px; }
-    .head {
-      position:relative; overflow:hidden;
-      background:linear-gradient(115deg,rgba(3,65,76,.90),rgba(4,133,143,.72)),
-        url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center 42%/cover no-repeat;
-      border:1px solid rgba(255,255,255,.95); border-radius:24px;
-      box-shadow:0 14px 32px rgba(3,76,85,.24);
-      padding:20px 14px;
-    }
-    .brand-main { color:#fff; text-shadow:0 2px 0 #075766,0 7px 18px rgba(0,0,0,.32); }
-    .brand-sub { color:#ffe6a1; letter-spacing:.5px; }
-    .pill { border:1px solid #b8e6e2; color:#075568; background:#f8fffe; }
-    .pill.active { background:linear-gradient(135deg,#ffe8a8,#edbd51); border-color:#d7a83c; }
-    .status-bar,.panel {
-      background:rgba(255,255,255,.96); border:1px solid #c7e9e5;
-      border-radius:19px; box-shadow:0 8px 22px rgba(5,91,103,.10);
-    }
-    .panel { padding:14px; }
-    .daily-box {
-      background:linear-gradient(130deg,rgba(4,91,105,.96),rgba(8,151,151,.91));
-      border:1px solid rgba(255,255,255,.88); box-shadow:0 10px 24px rgba(3,87,99,.20);
-    }
-    .btn {
-      background:linear-gradient(125deg,#087f8c,#0aa69e);
-      border:0; border-radius:12px; color:#fff; font-weight:800;
-      box-shadow:0 3px 9px rgba(7,127,140,.16);
-    }
-    .btn.ghost { background:#effaf8; color:#075568; border:1px solid #b9e4df; box-shadow:none; }
-    .btn.warn { background:linear-gradient(125deg,#b7791f,#d69e35); }
-    input,select,textarea {
-      border:1px solid #b8dedb!important; border-radius:12px!important;
-      background:#fff!important; color:#123f50!important; min-height:42px;
-    }
-    label { color:#275c66; }
-    .grid { gap:12px; }
-    .card {
-      overflow:hidden; border:1px solid #c7e9e6; border-radius:18px;
-      background:#fff; box-shadow:0 6px 16px rgba(3,91,103,.10);
-    }
-    .card img { background:linear-gradient(145deg,#f1fffd,#ddf5f1); }
-    .card-body { padding:10px; }
-    .card-title { color:#075568; font-weight:900; }
-    .card-price { color:#07858d; font-weight:900; }
-    #tab-invoice > .panel {
-      background:linear-gradient(160deg,rgba(255,255,255,.99),rgba(231,250,248,.98));
-      border:1px solid #bfe5e1; box-shadow:0 12px 28px rgba(3,75,85,.14);
-    }
-    #tab-invoice > .panel > h3 {
-      color:#064d67; display:flex; align-items:center; gap:8px;
-      padding-bottom:10px; border-bottom:1px solid #ccebea;
-    }
-    #freshlyCartDock {
-      position:sticky; top:5px; z-index:30; border-radius:18px;
-      background:rgba(255,255,255,.98); border:1px solid #8bd4ce;
-      box-shadow:0 9px 24px rgba(0,94,111,.18); backdrop-filter:blur(8px);
-    }
-    #freshlyCartToggle {
-      min-height:48px; border-radius:14px;
-      background:linear-gradient(115deg,#087f8c,#08a6a0);
-      color:#fff; font-size:14px; font-weight:900;
-    }
-    #freshlyCartSummary { font-size:12px; }
-    #freshlyCartDetails { padding-top:10px; }
-    #freshlyCartDetails .list-item {
-      border:1px solid #d5eeeb; border-radius:12px; margin:6px 0; background:#fbfffe;
-    }
-    .pos-search-wrap {
-      display:flex; align-items:center; gap:8px; margin:10px 0; padding:0 12px;
-      border:1px solid #9edbd8; border-radius:14px; background:#fff;
-      color:#087f8c; box-shadow:0 3px 10px rgba(0,100,120,.06);
-    }
-    .pos-search-wrap>span { font-size:25px; line-height:1; }
-    .pos-search-wrap input { border:0!important; box-shadow:none!important; margin:0; min-height:46px; }
-    #posCategoryFilters { display:flex; flex-wrap:wrap; gap:7px; }
-    #posCategoryFilters button {
-      border:1px solid #a5deda; border-radius:999px; padding:8px 13px;
-      background:#f5fffd; color:#075568; font-weight:800;
-    }
-    #posCategoryFilters button.active {
-      background:linear-gradient(135deg,#087f8c,#12aaa1); border-color:#087f8c; color:#fff;
-    }
-    #posItemsGrid { gap:10px; }
-    #posItemsGrid .card { border:1px solid #c7e9e6; border-radius:17px; }
-    #posItemsGrid .card img {
-      aspect-ratio:1/1; object-fit:contain;
-      background:linear-gradient(145deg,#f2ffff,#d9f5f1); padding:8px;
-    }
-    #posItemsGrid .card-title { color:#075568; }
-    #posItemsGrid .card-price { color:#07858d; font-size:14px; }
-    #posItemsGrid .card .btn { min-height:40px; border-radius:11px; }
-    .pos-empty-state {
-      grid-column:1/-1; padding:22px 12px; border:1px dashed #8ccfca;
-      border-radius:14px; color:#39727a; text-align:center; background:#f5fffd; font-weight:700;
-    }
-    #nav-home,#nav-menu,#nav-invoice,#nav-orders,#nav-reports,#nav-settings { border-radius:13px; }
-    button:focus-visible,input:focus-visible,select:focus-visible {
-      outline:3px solid rgba(9,166,158,.28); outline-offset:2px;
-    }
-    @media(max-width:600px) {
-      .wrap { padding:8px; }
-      .head { border-radius:19px; padding:17px 10px; }
-      .panel { padding:11px; border-radius:16px; }
-      #tab-invoice > .panel { padding:10px; border-radius:17px; }
-      #posItemsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-      #posItemsGrid .card img { aspect-ratio:1/.92; }
-      #freshlyCartDock { top:3px; }
-      #freshlyCartDetails .list-item { padding:8px; }
-      #freshlyCartDetails .list-item>div { min-width:0!important; }
-      #freshlyCartDetails .list-item input { max-width:100%!important; }
-      .pos-search-wrap input { min-width:0; }
-    }
-    @media(min-width:900px) {
-      #posItemsGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
-      #freshlyCartDock { top:8px; }
-    }
-
-</style></head><body>
+    </style></head><body>
     <h1>FRESHLY · PREMIER BEVERIDGE CO</h1>
     <div class="sub">تقرير الفترة من <b>${repState.from}</b> إلى <b>${repState.to}</b></div>
     <div class="grid">
