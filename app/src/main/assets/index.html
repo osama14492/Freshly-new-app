@@ -578,128 +578,15 @@ const CATEGORIES = [
   { id: "energy_refresh", names: { ar: "الطاقة والانتعاش", en: "Energy & Refreshment", de: "Energie", fr: "Énergie", ru: "Энергия" } }
 ];
 
-const INITIAL_ITEMS = [
-  ["ms_mango","milkshake",300,"ميلك شيك : مانجو","Milkshake : Mango"],
-  ["ms_strawberry","milkshake",300,"ميلك شيك : فراولة","Milkshake : Strawberry"],
-  ["ms_chocolate","milkshake",300,"ميلك شيك : شيكولاتة","Milkshake : Chocolate"],
-  ["ms_caramel","milkshake",300,"ميلك شيك : كراميل","Milkshake : Caramel"],
-  ["ms_oreo","milkshake",300,"ميلك شيك : اوريو","Milkshake : Oreo"],
-  ["ms_passion","milkshake",300,"ميلك شيك : باشون فروت","Milkshake : Passion Fruit"],
-  ["ms_kiwi","milkshake",300,"ميلك شيك : كيوي","Milkshake : Kiwi"],
-  ["ms_pina","milkshake",300,"ميلك شيك : بينا كولادا","Milkshake : Pina Colada"],
-  ["ms_pineapple","milkshake",300,"ميلك شيك : أناناس","Milkshake : Pineapple"],
-  ["ms_blueberry","milkshake",300,"ميلك شيك : بلوبيري","Milkshake : Blueberry"],
-  ["ms_mixberry","milkshake",300,"ميلك شيك : ميكس بيري","Milkshake : Mix Berry"],
-  ["ms_pistachio","milkshake",300,"ميلك شيك : بستاشيو","Milkshake : Pistachio"],
-  ["ms_lotus","milkshake",300,"ميلك شيك : لوتس","Milkshake : Lotus"],
-  ["ic_pistachio","iced_coffee",300,"آيس كوفي : بستاشيو","Iced Coffee : Pistachio"],
-  ["ic_caramel_hazelnut","iced_coffee",300,"آيس كوفي : كراميل بندق","Iced Coffee : Caramel Hazelnut"],
-  ["ic_mocha","iced_coffee",300,"آيس كوفي : آيس موكا","Iced Coffee : Iced Mocha"],
-  ["ic_hazelnut","iced_coffee",300,"آيس كوفي : بندق","Iced Coffee : Hazelnut"],
-  ["ic_caramel","iced_coffee",300,"آيس كوفي : كراميل","Iced Coffee : Caramel"],
-  ["ic_classic","iced_coffee",300,"آيس كوفي : كلاسيك","Iced Coffee : Classic"],
-  ["ic_latte","iced_coffee",300,"آيس كوفي : آيس لاتيه","Iced Coffee : Iced Latte"],
-  ["ic_chocolate","iced_coffee",300,"آيس كوفي : شيكولاتة","Iced Coffee : Chocolate"],
-  ["ic_spanish","iced_coffee",300,"آيس كوفي : آيس سبانيش لاتيه","Iced Coffee : Iced Spanish Latte"],
-  ["fj_pomegranate","fresh_juice",300,"عصائر فريش : رمان","Fresh Juices : Pomegranate"],
-  ["fj_apple","fresh_juice",300,"عصائر فريش : تفاح","Fresh Juices : Apple"],
-  ["fj_lemon_mint","fresh_juice",300,"عصائر فريش : ليمون نعناع","Fresh Juices : Lemon Mint"],
-  ["fj_strawberry","fresh_juice",300,"عصائر فريش : فراولة","Fresh Juices : Strawberry"],
-  ["fj_mango","fresh_juice",300,"عصائر فريش : مانجو","Fresh Juices : Mango"],
-  ["fj_banana_milk","fresh_juice",300,"عصائر فريش : موز باللبن","Fresh Juices : Banana with Milk"],
-  ["fj_watermelon","fresh_juice",300,"عصائر فريش : بطيخ","Fresh Juices : Watermelon"],
-  ["fj_orange","fresh_juice",300,"عصائر فريش : برتقال","Fresh Juices : Orange"],
-  ["fj_cantaloupe","fresh_juice",300,"عصائر فريش : كانتلوب","Fresh Juices : Cantaloupe"],
-  ["fp_small","fruit_platters",300,"اطباق فاكهة فريش : طبق صغير","Fruit Platters : Small Plate"],
-  ["fp_medium","fruit_platters",450,"اطباق فاكهة فريش : طبق وسط","Fruit Platters : Medium Plate"],
-  ["fp_large","fruit_platters",600,"اطباق فاكهة فريش : طبق كبير","Fruit Platters : Large Plate"],
-  ["mc_blueberry","matcha",300,"الماتشا : بلوبيري","Matcha : Blueberry"],
-  ["mc_coconut","matcha",300,"الماتشا : جوز هند","Matcha : Coconut"],
-  ["mc_mango","matcha",300,"الماتشا : مانجو","Matcha : Mango"],
-  ["mc_classic","matcha",300,"الماتشا : كلاسيك","Matcha : Classic"],
-  ["mc_strawberry","matcha",300,"الماتشا : فراولة","Matcha : Strawberry"],
-  ["mc_pistachio","matcha",300,"الماتشا : بستاشيو","Matcha : Pistachio"],
-  ["mc_caramel","matcha",300,"الماتشا : كراميل","Matcha : Caramel"],
-  ["mc_vanilla","matcha",300,"الماتشا : فانيليا","Matcha : Vanilla"],
-  ["mc_espresso","matcha",300,"الماتشا : اسبريسو","Matcha : Espresso"],
-  ["fr_caramel_cookies","frappe",300,"فرابيه : كراميل كوكيز","Frappe : Caramel Cookies"],
-  ["fr_oreo","frappe",300,"فرابيه : اوريو","Frappe : Oreo"],
-  ["fr_hazelnut","frappe",300,"فرابيه : بندق","Frappe : Hazelnut"],
-  ["fr_lotus","frappe",300,"فرابيه : لوتس","Frappe : Lotus"],
-  ["fr_classic","frappe",300,"فرابيه : كلاسيك","Frappe : Classic"],
-  ["fr_caramel","frappe",300,"فرابيه : كراميل","Frappe : Caramel"],
-  ["fr_choc_hazelnut","frappe",300,"فرابيه : شيكولاتة بندق","Frappe : Chocolate Hazelnut"],
-  ["fr_chocolate","frappe",300,"فرابيه : شيكولاتة","Frappe : Chocolate"],
-  ["fr_pistachio","frappe",300,"فرابيه : بستاشيو","Frappe : Pistachio"],
-  ["it_peach","iced_tea",300,"آيس تي : خوخ","Iced Tea : Peach"],
-  ["it_passion","iced_tea",300,"آيس تي : باشون فروت","Iced Tea : Passion Fruit"],
-  ["it_orange","iced_tea",300,"آيس تي : برتقال","Iced Tea : Orange"],
-  ["it_strawberry","iced_tea",300,"آيس تي : فراولة","Iced Tea : Strawberry"],
-  ["it_blueberry","iced_tea",300,"آيس تي : بلوبيري","Iced Tea : Blueberry"],
-  ["it_mango","iced_tea",300,"آيس تي : مانجو","Iced Tea : Mango"],
-  ["it_classic","iced_tea",300,"آيس تي : كلاسيك","Iced Tea : Classic"],
-  ["it_apple","iced_tea",300,"آيس تي : تفاح","Iced Tea : Apple"],
-  ["it_lemon","iced_tea",300,"آيس تي : ليمون","Iced Tea : Lemon"],
-  ["sm_lemon_mint","smoothie",300,"سموزي : ليمون نعناع","Smoothie : Lemon Mint"],
-  ["sm_banana","smoothie",300,"سموزي : موز","Smoothie : Banana"],
-  ["sm_mango","smoothie",300,"سموزي : مانجو","Smoothie : Mango"],
-  ["sm_watermelon","smoothie",300,"سموزي : بطيخ","Smoothie : Watermelon"],
-  ["sm_cantaloupe","smoothie",300,"سموزي : كانتلوب","Smoothie : Cantaloupe"],
-  ["sm_passion","smoothie",300,"سموزي : باشون فروت","Smoothie : Passion Fruit"],
-  ["sm_strawberry","smoothie",300,"سموزي : فراولة","Smoothie : Strawberry"],
-  ["sm_blueberry","smoothie",300,"سموزي : بلوبيري","Smoothie : Blueberry"],
-  ["sm_peach","smoothie",300,"سموزي : خوخ","Smoothie : Peach"],
-  ["sm_pineapple","smoothie",300,"سموزي : أناناس","Smoothie : Pineapple"],
-  ["sm_kiwi_lemon_mint","smoothie",300,"سموزي : كيوي ليمون نعناع","Smoothie : Kiwi Lemon Mint"],
-  ["sm_peach_orange","smoothie",300,"سموزي : خوخ برتقال","Smoothie : Peach Orange"],
-  ["sm_mixberry","smoothie",300,"سموزي : ميكس بيري","Smoothie : Mixberry"],
-  ["sm_taste_of_love","smoothie",300,"سموزي : تيست اوف لوف","Smoothie : Taste Of Love"],
-  ["mj_classic","mojito",300,"موهيتو : كلاسيك","Mojito : Classic"],
-  ["mj_orange","mojito",300,"موهيتو : برتقال","Mojito : Orange"],
-  ["mj_mango","mojito",300,"موهيتو : مانجو","Mojito : Mango"],
-  ["mj_strawberry","mojito",300,"موهيتو : فراولة","Mojito : Strawberry"],
-  ["mj_peach","mojito",300,"موهيتو : خوخ","Mojito : Peach"],
-  ["mj_blueberry","mojito",300,"موهيتو : بلوبيري","Mojito : Blueberry"],
-  ["mj_pineapple","mojito",300,"موهيتو : أناناس","Mojito : Pineapple"],
-  ["mj_kiwi","mojito",300,"موهيتو : كيوي","Mojito : Kiwi"],
-  ["mj_blue_ocean","mojito",300,"موهيتو : بلو اوشن","Mojito : Blue Ocean"],
-  ["mj_red_bull","mojito",300,"موهيتو : ريد بول","Mojito : Red Bull"],
-  ["mj_red_sea","mojito",300,"موهيتو : ريد سي","Mojito : Red Sea Mojito"],
-  ["mj_winter_light","mojito",300,"موهيتو : وينتر لايت","Mojito : Winter light Mojito"],
-  ["hd_turkish","hot_drinks",200,"مشروبات ساخنة : قهوة تركي","Hot Drinks : Turkish Coffee"],
-  ["hd_french","hot_drinks",300,"مشروبات ساخنة : قهوة فرنساوي","Hot Drinks : French Coffee"],
-  ["hd_spanish_latte","hot_drinks",300,"مشروبات ساخنة : سبانيش لاتيه","Hot Drinks : Spanish Latte"],
-  ["hd_pistachio_latte","hot_drinks",300,"مشروبات ساخنة : بستاشيو لاتيه","Hot Drinks : Pistachio Latte"],
-  ["hd_double_macchiato","hot_drinks",300,"مشروبات ساخنة : دبل ميكاتو","Hot Drinks : Double Macchiato"],
-  ["hd_latte","hot_drinks",300,"مشروبات ساخنة : لاتيه","Hot Drinks : Caffè Latte"],
-  ["hd_cappuccino","hot_drinks",300,"مشروبات ساخنة : كابتشينو","Hot Drinks : Cappuccino"],
-  ["hd_american","hot_drinks",300,"مشروبات ساخنة : امريكان كوفي","Hot Drinks : American Coffee"],
-  ["hd_caramel_latte","hot_drinks",300,"مشروبات ساخنة : لاتيه كراميل","Hot Drinks : Caramel Latte"],
-  ["hd_hot_matcha","hot_drinks",300,"مشروبات ساخنة : هوت ماتشا","Hot Drinks : Hot Matcha"],
-  ["hd_hot_chocolate","hot_drinks",300,"مشروبات ساخنة : شوكولاتة ساخنة","Hot Drinks : Hot Chocolate"],
-  ["sd_nescafe_can","soft_drinks",300,"سوفت درينكس : كانز نسكافيه","Soft Drinks : Nescafe Can"],
-  ["sd_lipton_can","soft_drinks",300,"سوفت درينكس : كانز ليبتون آيس تي","Soft Drinks : Lipton Iced Tea Can"],
-  ["sd_redbull_can","soft_drinks",300,"سوفت درينكس : كانز ريد بول","Soft Drinks : Red Bull Can"],
-  ["sd_coke_triple","soft_drinks",300,"سوفت درينكس : كوكاكولا تريبل زيرو","Soft Drinks : Coca-Cola Triple Zero"],
-  ["sd_coke_coffee","soft_drinks",300,"سوفت درينكس : كوكاكولا كوفي","Soft Drinks : Coca-Cola Coffee"],
-  ["sd_pepsi_zero","soft_drinks",300,"سوفت درينكس : بيبسي زيرو","Soft Drinks : Pepsi Zero"],
-  ["sd_pringles","soft_drinks",300,"سوفت درينكس : برنجلز","Soft Drinks : Pringles"],
-  ["ad_brown_sugar","asian_drinks",300,"مشروبات آسيوية : براون شوجر","Asian Drinks : Brown Sugar Milk Tea"],
-  ["ad_milk_tea","asian_drinks",300,"مشروبات آسيوية : ميلك تي","Asian Drinks : Milk Tea"],
-  ["ad_tiger_milk_tea","asian_drinks",300,"مشروبات آسيوية : تايجر ميلك تي","Asian Drinks : Tiger Milk Tea"],
-  ["ad_taro_milk_tea","asian_drinks",300,"مشروبات آسيوية : تارو ميلك تي","Asian Drinks : Taro Milk Tea"],
-  ["en_mix_mango","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس مانجو","Energy & Refreshment : Energy Mix Mango"],
-  ["en_mix_hazelnut","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس بندق","Energy & Refreshment : Energy Mix Hazelnut"],
-  ["en_mix_classic","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس كلاسيك","Energy & Refreshment : Energy Mix Classic"]
-].map(([id, categoryId, priceEGP, ar, en]) => {
-  const image = IMAGE_BY_ID[id] || "images/fallback.svg";
+const INITIAL_ITEMS = [{"id": "ms_mango", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : مانجو", "en": "Milkshake : Mango", "de": "Milchshake : Mango", "fr": "Milkshake : Mangue", "ru": "Милкшейк : Манго"}, {"id": "ms_strawberry", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : فراولة", "en": "Milkshake : Strawberry", "de": "Milchshake : Erdbeere", "fr": "Milkshake : Fraise", "ru": "Милкшейк : Клубника"}, {"id": "ms_chocolate", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : شيكولاتة", "en": "Milkshake : Chocolate", "de": "Milchshake : Schokolade", "fr": "Milkshake : Chocolat", "ru": "Милкшейк : Шоколад"}, {"id": "ms_caramel", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : كراميل", "en": "Milkshake : Caramel", "de": "Milchshake : Karamell", "fr": "Milkshake : Caramel", "ru": "Милкшейк : Карамель"}, {"id": "ms_oreo", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : اوريو", "en": "Milkshake : Oreo", "de": "Milchshake : Oreo", "fr": "Milkshake : Oreo", "ru": "Милкшейк : Орео"}, {"id": "ms_passion", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : باشون فروت", "en": "Milkshake : Passion Fruit", "de": "Milchshake : Maracuja", "fr": "Milkshake : Fruit de la Passion", "ru": "Милкшейк : Маракуйя"}, {"id": "ms_kiwi", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : كيوي", "en": "Milkshake : Kiwi", "de": "Milchshake : Kiwi", "fr": "Milkshake : Kiwi", "ru": "Милкшейк : Киви"}, {"id": "ms_pina", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : بينا كولادا", "en": "Milkshake : Pina Colada", "de": "Milchshake : Piña Colada", "fr": "Milkshake : Piña Colada", "ru": "Милкшейк : Пина Колада"}, {"id": "ms_pineapple", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : أناناس", "en": "Milkshake : Pineapple", "de": "Milchshake : Ananas", "fr": "Milkshake : Ananas", "ru": "Милкшейк : Ананас"}, {"id": "ms_blueberry", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : بلوبيري", "en": "Milkshake : Blueberry", "de": "Milchshake : Blaubeere", "fr": "Milkshake : Myrtille", "ru": "Милкшейк : Черника"}, {"id": "ms_mixberry", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : ميكس بيري", "en": "Milkshake : Mix Berry", "de": "Milchshake : Beerenmix", "fr": "Milkshake : Fruits Rouges", "ru": "Милкшейк : Ягодный микс"}, {"id": "ms_pistachio", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : بستاشيو", "en": "Milkshake : Pistachio", "de": "Milchshake : Pistazie", "fr": "Milkshake : Pistache", "ru": "Милкшейк : Фисташка"}, {"id": "ms_lotus", "categoryId": "milkshake", "priceEGP": 300, "ar": "ميلك شيك : لوتس", "en": "Milkshake : Lotus", "de": "Milchshake : Lotus", "fr": "Milkshake : Lotus", "ru": "Милкшейк : Лотус"}, {"id": "ic_pistachio", "categoryId": "iced_coffee", "priceEGP": 300, "ar": "آيس كوفي : بستاشيو", "en": "Iced Coffee : Pistachio", "de": "Eiskaffee : Pistazie", "fr": "Café Glacé : Pistache", "ru": "Айс Кофе : Фисташка"}, {"id": "ic_caramel_hazelnut", "categoryId": "iced_coffee", "priceEGP": 300, "ar": "آيس كوفي : كراميل بندق", "en": "Iced Coffee : Caramel Hazelnut", "de": "Eiskaffee : Karamell Haselnuss", "fr": "Café Glacé : Caramel Noisette", "ru": "Айс Кофе : Карамель и фундук"}, {"id": "ic_mocha", "categoryId": "iced_coffee", "priceEGP": 300, "ar": "آيس كوفي : آيس موكا", "en": "Iced Coffee : Iced Mocha", "de": "Eiskaffee : Eis-Mokka", "fr": "Café Glacé : Moka Glacé", "ru": "Айс Кофе : Айс Мокко"}, {"id": "ic_hazelnut", "categoryId": "iced_coffee", "priceEGP": 300, "ar": "آيس كوفي : بندق", "en": "Iced Coffee : Hazelnut", "de": "Eiskaffee : Haselnuss", "fr": "Café Glacé : Noisette", "ru": "Айс Кофе : Фундук"}, {"id": "ic_caramel", "categoryId": "iced_coffee", "priceEGP": 300, "ar": "آيس كوفي : كراميل", "en": "Iced Coffee : Caramel", "de": "Eiskaffee : Karamell", "fr": "Café Glacé : Caramel", "ru": "Айс Кофе : Карамель"}, {"id": "ic_classic", "categoryId": "iced_coffee", "priceEGP": 300, "ar": "آيس كوفي : كلاسيك", "en": "Iced Coffee : Classic", "de": "Eiskaffee : Klassisch", "fr": "Café Glacé : Classique", "ru": "Айс Кофе : Классический"}, {"id": "ic_latte", "categoryId": "iced_coffee", "priceEGP": 300, "ar": "آيس كوفي : آيس لاتيه", "en": "Iced Coffee : Iced Latte", "de": "Eiskaffee : Eis-Latte", "fr": "Café Glacé : Latte Glacé", "ru": "Айс Кофе : Айс Латте"}, {"id": "ic_chocolate", "categoryId": "iced_coffee", "priceEGP": 300, "ar": "آيس كوفي : شيكولاتة", "en": "Iced Coffee : Chocolate", "de": "Eiskaffee : Schokolade", "fr": "Café Glacé : Chocolat", "ru": "Айс Кофе : Шоколад"}, {"id": "ic_spanish", "categoryId": "iced_coffee", "priceEGP": 300, "ar": "آيس كوفي : آيس سبانيش لاتيه", "en": "Iced Coffee : Iced Spanish Latte", "de": "Eiskaffee : Spanischer Eis-Latte", "fr": "Café Glacé : Latte Espagnol Glacé", "ru": "Айс Кофе : Испанский Айс Латте"}, {"id": "fj_pomegranate", "categoryId": "fresh_juice", "priceEGP": 300, "ar": "عصائر فريش : رمان", "en": "Fresh Juices : Pomegranate", "de": "Frische Säfte : Granatapfel", "fr": "Jus Frais : Grenade", "ru": "Свежие соки : Гранат"}, {"id": "fj_apple", "categoryId": "fresh_juice", "priceEGP": 300, "ar": "عصائر فريش : تفاح", "en": "Fresh Juices : Apple", "de": "Frische Säfte : Apfel", "fr": "Jus Frais : Pomme", "ru": "Свежие соки : Яблоко"}, {"id": "fj_lemon_mint", "categoryId": "fresh_juice", "priceEGP": 300, "ar": "عصائر فريش : ليمون نعناع", "en": "Fresh Juices : Lemon Mint", "de": "Frische Säfte : Zitrone Minze", "fr": "Jus Frais : Citron Menthe", "ru": "Свежие соки : Лимон и мята"}, {"id": "fj_strawberry", "categoryId": "fresh_juice", "priceEGP": 300, "ar": "عصائر فريش : فراولة", "en": "Fresh Juices : Strawberry", "de": "Frische Säfte : Erdbeere", "fr": "Jus Frais : Fraise", "ru": "Свежие соки : Клубника"}, {"id": "fj_mango", "categoryId": "fresh_juice", "priceEGP": 300, "ar": "عصائر فريش : مانجو", "en": "Fresh Juices : Mango", "de": "Frische Säfte : Mango", "fr": "Jus Frais : Mangue", "ru": "Свежие соки : Манго"}, {"id": "fj_banana_milk", "categoryId": "fresh_juice", "priceEGP": 300, "ar": "عصائر فريش : موز باللبن", "en": "Fresh Juices : Banana with Milk", "de": "Frische Säfte : Banane mit Milch", "fr": "Jus Frais : Banane au Lait", "ru": "Свежие соки : Банан с молоком"}, {"id": "fj_watermelon", "categoryId": "fresh_juice", "priceEGP": 300, "ar": "عصائر فريش : بطيخ", "en": "Fresh Juices : Watermelon", "de": "Frische Säfte : Wassermelone", "fr": "Jus Frais : Pastèque", "ru": "Свежие соки : Арбуз"}, {"id": "fj_orange", "categoryId": "fresh_juice", "priceEGP": 300, "ar": "عصائر فريش : برتقال", "en": "Fresh Juices : Orange", "de": "Frische Säfte : Orange", "fr": "Jus Frais : Orange", "ru": "Свежие соки : Апельсин"}, {"id": "fj_cantaloupe", "categoryId": "fresh_juice", "priceEGP": 300, "ar": "عصائر فريش : كانتلوب", "en": "Fresh Juices : Cantaloupe", "de": "Frische Säfte : Honigmelone", "fr": "Jus Frais : Melon", "ru": "Свежие соки : Дыня"}, {"id": "fp_small", "categoryId": "fruit_platters", "priceEGP": 300, "ar": "اطباق فاكهة فريش : طبق صغير", "en": "Fruit Platters : Small Plate", "de": "Obstteller : Kleiner Teller", "fr": "Assiettes de Fruits : Petite Assiette", "ru": "Фруктовые тарелки : Малая тарелка"}, {"id": "fp_medium", "categoryId": "fruit_platters", "priceEGP": 450, "ar": "اطباق فاكهة فريش : طبق وسط", "en": "Fruit Platters : Medium Plate", "de": "Obstteller : Mittlerer Teller", "fr": "Assiettes de Fruits : Moyenne Assiette", "ru": "Фруктовые тарелки : Средняя тарелка"}, {"id": "fp_large", "categoryId": "fruit_platters", "priceEGP": 600, "ar": "اطباق فاكهة فريش : طبق كبير", "en": "Fruit Platters : Large Plate", "de": "Obstteller : Großer Teller", "fr": "Assiettes de Fruits : Grande Assiette", "ru": "Фруктовые тарелки : Большая тарелка"}, {"id": "mc_blueberry", "categoryId": "matcha", "priceEGP": 300, "ar": "الماتشا : بلوبيري", "en": "Matcha : Blueberry", "de": "Matcha : Blaubeere", "fr": "Matcha : Myrtille", "ru": "Матча : Черника"}, {"id": "mc_coconut", "categoryId": "matcha", "priceEGP": 300, "ar": "الماتشا : جوز هند", "en": "Matcha : Coconut", "de": "Matcha : Kokosnuss", "fr": "Matcha : Noix de Coco", "ru": "Матча : Кокос"}, {"id": "mc_mango", "categoryId": "matcha", "priceEGP": 300, "ar": "الماتشا : مانجو", "en": "Matcha : Mango", "de": "Matcha : Mango", "fr": "Matcha : Mangue", "ru": "Матча : Манго"}, {"id": "mc_classic", "categoryId": "matcha", "priceEGP": 300, "ar": "الماتشا : كلاسيك", "en": "Matcha : Classic", "de": "Matcha : Klassisch", "fr": "Matcha : Classique", "ru": "Матча : Классический"}, {"id": "mc_strawberry", "categoryId": "matcha", "priceEGP": 300, "ar": "الماتشا : فراولة", "en": "Matcha : Strawberry", "de": "Matcha : Erdbeere", "fr": "Matcha : Fraise", "ru": "Матча : Клубника"}, {"id": "mc_pistachio", "categoryId": "matcha", "priceEGP": 300, "ar": "الماتشا : بستاشيو", "en": "Matcha : Pistachio", "de": "Matcha : Pistazie", "fr": "Matcha : Pistache", "ru": "Матча : Фисташка"}, {"id": "mc_caramel", "categoryId": "matcha", "priceEGP": 300, "ar": "الماتشا : كراميل", "en": "Matcha : Caramel", "de": "Matcha : Karamell", "fr": "Matcha : Caramel", "ru": "Матча : Карамель"}, {"id": "mc_vanilla", "categoryId": "matcha", "priceEGP": 300, "ar": "الماتشا : فانيليا", "en": "Matcha : Vanilla", "de": "Matcha : Vanille", "fr": "Matcha : Vanille", "ru": "Матча : Ваниль"}, {"id": "mc_espresso", "categoryId": "matcha", "priceEGP": 300, "ar": "الماتشا : اسبريسو", "en": "Matcha : Espresso", "de": "Matcha : Espresso", "fr": "Matcha : Espresso", "ru": "Матча : Эспрессо"}, {"id": "fr_caramel_cookies", "categoryId": "frappe", "priceEGP": 300, "ar": "فرابيه : كراميل كوكيز", "en": "Frappe : Caramel Cookies", "de": "Frappé : Karamell-Kekse", "fr": "Frappé : Biscuits Caramel", "ru": "Фраппе : Карамельное печенье"}, {"id": "fr_oreo", "categoryId": "frappe", "priceEGP": 300, "ar": "فرابيه : اوريو", "en": "Frappe : Oreo", "de": "Frappé : Oreo", "fr": "Frappé : Oreo", "ru": "Фраппе : Орео"}, {"id": "fr_hazelnut", "categoryId": "frappe", "priceEGP": 300, "ar": "فرابيه : بندق", "en": "Frappe : Hazelnut", "de": "Frappé : Haselnuss", "fr": "Frappé : Noisette", "ru": "Фраппе : Фундук"}, {"id": "fr_lotus", "categoryId": "frappe", "priceEGP": 300, "ar": "فرابيه : لوتس", "en": "Frappe : Lotus", "de": "Frappé : Lotus", "fr": "Frappé : Lotus", "ru": "Фраппе : Лотус"}, {"id": "fr_classic", "categoryId": "frappe", "priceEGP": 300, "ar": "فرابيه : كلاسيك", "en": "Frappe : Classic", "de": "Frappé : Klassisch", "fr": "Frappé : Classique", "ru": "Фраппе : Классический"}, {"id": "fr_caramel", "categoryId": "frappe", "priceEGP": 300, "ar": "فرابيه : كراميل", "en": "Frappe : Caramel", "de": "Frappé : Karamell", "fr": "Frappé : Caramel", "ru": "Фраппе : Карамель"}, {"id": "fr_choc_hazelnut", "categoryId": "frappe", "priceEGP": 300, "ar": "فرابيه : شيكولاتة بندق", "en": "Frappe : Chocolate Hazelnut", "de": "Frappé : Schoko-Haselnuss", "fr": "Frappé : Chocolat Noisette", "ru": "Фраппе : Шоколад и фундук"}, {"id": "fr_chocolate", "categoryId": "frappe", "priceEGP": 300, "ar": "فرابيه : شيكولاتة", "en": "Frappe : Chocolate", "de": "Frappé : Schokolade", "fr": "Frappé : Chocolat", "ru": "Фраппе : Шоколад"}, {"id": "fr_pistachio", "categoryId": "frappe", "priceEGP": 300, "ar": "فرابيه : بستاشيو", "en": "Frappe : Pistachio", "de": "Frappé : Pistazie", "fr": "Frappé : Pistache", "ru": "Фраппе : Фисташка"}, {"id": "it_peach", "categoryId": "iced_tea", "priceEGP": 300, "ar": "آيس تي : خوخ", "en": "Iced Tea : Peach", "de": "Eistee : Pfirsich", "fr": "Thé Glacé : Pêche", "ru": "Айс Ти : Персик"}, {"id": "it_passion", "categoryId": "iced_tea", "priceEGP": 300, "ar": "آيس تي : باشون فروت", "en": "Iced Tea : Passion Fruit", "de": "Eistee : Maracuja", "fr": "Thé Glacé : Fruit de la Passion", "ru": "Айс Ти : Маракуйя"}, {"id": "it_orange", "categoryId": "iced_tea", "priceEGP": 300, "ar": "آيس تي : برتقال", "en": "Iced Tea : Orange", "de": "Eistee : Orange", "fr": "Thé Glacé : Orange", "ru": "Айс Ти : Апельсин"}, {"id": "it_strawberry", "categoryId": "iced_tea", "priceEGP": 300, "ar": "آيس تي : فراولة", "en": "Iced Tea : Strawberry", "de": "Eistee : Erdbeere", "fr": "Thé Glacé : Fraise", "ru": "Айс Ти : Клубника"}, {"id": "it_blueberry", "categoryId": "iced_tea", "priceEGP": 300, "ar": "آيس تي : بلوبيري", "en": "Iced Tea : Blueberry", "de": "Eistee : Blaubeere", "fr": "Thé Glacé : Myrtille", "ru": "Айс Ти : Черника"}, {"id": "it_mango", "categoryId": "iced_tea", "priceEGP": 300, "ar": "آيس تي : مانجو", "en": "Iced Tea : Mango", "de": "Eistee : Mango", "fr": "Thé Glacé : Mangue", "ru": "Айс Ти : Манго"}, {"id": "it_classic", "categoryId": "iced_tea", "priceEGP": 300, "ar": "آيس تي : كلاسيك", "en": "Iced Tea : Classic", "de": "Eistee : Klassisch", "fr": "Thé Glacé : Classique", "ru": "Айс Ти : Классический"}, {"id": "it_apple", "categoryId": "iced_tea", "priceEGP": 300, "ar": "آيس تي : تفاح", "en": "Iced Tea : Apple", "de": "Eistee : Apfel", "fr": "Thé Glacé : Pomme", "ru": "Айс Ти : Яблоко"}, {"id": "it_lemon", "categoryId": "iced_tea", "priceEGP": 300, "ar": "آيس تي : ليمون", "en": "Iced Tea : Lemon", "de": "Eistee : Zitrone", "fr": "Thé Glacé : Citron", "ru": "Айс Ти : Лимон"}, {"id": "sm_lemon_mint", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : ليمون نعناع", "en": "Smoothie : Lemon Mint", "de": "Smoothie : Zitrone Minze", "fr": "Smoothie : Citron Menthe", "ru": "Смузи : Лимон и мята"}, {"id": "sm_banana", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : موز", "en": "Smoothie : Banana", "de": "Smoothie : Banane", "fr": "Smoothie : Banane", "ru": "Смузи : Банан"}, {"id": "sm_mango", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : مانجو", "en": "Smoothie : Mango", "de": "Smoothie : Mango", "fr": "Smoothie : Mangue", "ru": "Смузи : Манго"}, {"id": "sm_watermelon", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : بطيخ", "en": "Smoothie : Watermelon", "de": "Smoothie : Wassermelone", "fr": "Smoothie : Pastèque", "ru": "Смузи : Арбуз"}, {"id": "sm_cantaloupe", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : كانتلوب", "en": "Smoothie : Cantaloupe", "de": "Smoothie : Honigmelone", "fr": "Smoothie : Melon", "ru": "Смузи : Дыня"}, {"id": "sm_passion", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : باشون فروت", "en": "Smoothie : Passion Fruit", "de": "Smoothie : Maracuja", "fr": "Smoothie : Fruit de la Passion", "ru": "Смузи : Маракуйя"}, {"id": "sm_strawberry", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : فراولة", "en": "Smoothie : Strawberry", "de": "Smoothie : Erdbeere", "fr": "Smoothie : Fraise", "ru": "Смузи : Клубника"}, {"id": "sm_blueberry", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : بلوبيري", "en": "Smoothie : Blueberry", "de": "Smoothie : Blaubeere", "fr": "Smoothie : Myrtille", "ru": "Смузи : Черника"}, {"id": "sm_peach", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : خوخ", "en": "Smoothie : Peach", "de": "Smoothie : Pfirsich", "fr": "Smoothie : Pêche", "ru": "Смузи : Персик"}, {"id": "sm_pineapple", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : أناناس", "en": "Smoothie : Pineapple", "de": "Smoothie : Ananas", "fr": "Smoothie : Ananas", "ru": "Смузи : Ананас"}, {"id": "sm_kiwi_lemon_mint", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : كيوي ليمون نعناع", "en": "Smoothie : Kiwi Lemon Mint", "de": "Smoothie : Kiwi Zitrone Minze", "fr": "Smoothie : Kiwi Citron Menthe", "ru": "Смузи : Киви, лимон и мята"}, {"id": "sm_peach_orange", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : خوخ برتقال", "en": "Smoothie : Peach Orange", "de": "Smoothie : Pfirsich Orange", "fr": "Smoothie : Pêche Orange", "ru": "Смузи : Персик и апельсин"}, {"id": "sm_mixberry", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : ميكس بيري", "en": "Smoothie : Mixberry", "de": "Smoothie : Beerenmix", "fr": "Smoothie : Fruits Rouges", "ru": "Смузи : Ягодный микс"}, {"id": "sm_taste_of_love", "categoryId": "smoothie", "priceEGP": 300, "ar": "سموزي : تيست اوف لوف", "en": "Smoothie : Taste Of Love", "de": "Smoothie : Geschmack der Liebe", "fr": "Smoothie : Saveur d'Amour", "ru": "Смузи : Вкус любви"}, {"id": "mj_classic", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : كلاسيك", "en": "Mojito : Classic", "de": "Mojito : Klassisch", "fr": "Mojito : Classique", "ru": "Мохито : Классический"}, {"id": "mj_orange", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : برتقال", "en": "Mojito : Orange", "de": "Mojito : Orange", "fr": "Mojito : Orange", "ru": "Мохито : Апельсин"}, {"id": "mj_mango", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : مانجو", "en": "Mojito : Mango", "de": "Mojito : Mango", "fr": "Mojito : Mangue", "ru": "Мохито : Манго"}, {"id": "mj_strawberry", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : فراولة", "en": "Mojito : Strawberry", "de": "Mojito : Erdbeere", "fr": "Mojito : Fraise", "ru": "Мохито : Клубника"}, {"id": "mj_peach", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : خوخ", "en": "Mojito : Peach", "de": "Mojito : Pfirsich", "fr": "Mojito : Pêche", "ru": "Мохито : Персик"}, {"id": "mj_blueberry", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : بلوبيري", "en": "Mojito : Blueberry", "de": "Mojito : Blaubeere", "fr": "Mojito : Myrtille", "ru": "Мохито : Черника"}, {"id": "mj_pineapple", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : أناناس", "en": "Mojito : Pineapple", "de": "Mojito : Ananas", "fr": "Mojito : Ananas", "ru": "Мохито : Ананас"}, {"id": "mj_kiwi", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : كيوي", "en": "Mojito : Kiwi", "de": "Mojito : Kiwi", "fr": "Mojito : Kiwi", "ru": "Мохито : Киви"}, {"id": "mj_blue_ocean", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : بلو اوشن", "en": "Mojito : Blue Ocean", "de": "Mojito : Blauer Ozean", "fr": "Mojito : Océan Bleu", "ru": "Мохито : Голубой океан"}, {"id": "mj_red_bull", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : ريد بول", "en": "Mojito : Red Bull", "de": "Mojito : Red Bull", "fr": "Mojito : Red Bull", "ru": "Мохито : Ред Булл"}, {"id": "mj_red_sea", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : ريد سي", "en": "Mojito : Red Sea Mojito", "de": "Mojito : Rotes-Meer-Mojito", "fr": "Mojito : Mojito Mer Rouge", "ru": "Мохито : Мохито Красное море"}, {"id": "mj_winter_light", "categoryId": "mojito", "priceEGP": 300, "ar": "موهيتو : وينتر لايت", "en": "Mojito : Winter light Mojito", "de": "Mojito : Winter-Light-Mojito", "fr": "Mojito : Mojito Hiver Léger", "ru": "Мохито : Зимний лёгкий мохито"}, {"id": "hd_turkish", "categoryId": "hot_drinks", "priceEGP": 200, "ar": "مشروبات ساخنة : قهوة تركي", "en": "Hot Drinks : Turkish Coffee", "de": "Heißgetränke : Türkischer Kaffee", "fr": "Boissons Chaudes : Café Turc", "ru": "Горячие напитки : Турецкий кофе"}, {"id": "hd_french", "categoryId": "hot_drinks", "priceEGP": 300, "ar": "مشروبات ساخنة : قهوة فرنساوي", "en": "Hot Drinks : French Coffee", "de": "Heißgetränke : Französischer Kaffee", "fr": "Boissons Chaudes : Café Français", "ru": "Горячие напитки : Французский кофе"}, {"id": "hd_spanish_latte", "categoryId": "hot_drinks", "priceEGP": 300, "ar": "مشروبات ساخنة : سبانيش لاتيه", "en": "Hot Drinks : Spanish Latte", "de": "Heißgetränke : Spanischer Latte", "fr": "Boissons Chaudes : Latte Espagnol", "ru": "Горячие напитки : Испанский латте"}, {"id": "hd_pistachio_latte", "categoryId": "hot_drinks", "priceEGP": 300, "ar": "مشروبات ساخنة : بستاشيو لاتيه", "en": "Hot Drinks : Pistachio Latte", "de": "Heißgetränke : Pistazien-Latte", "fr": "Boissons Chaudes : Latte Pistache", "ru": "Горячие напитки : Фисташковый латте"}, {"id": "hd_double_macchiato", "categoryId": "hot_drinks", "priceEGP": 300, "ar": "مشروبات ساخنة : دبل ميكاتو", "en": "Hot Drinks : Double Macchiato", "de": "Heißgetränke : Doppelter Macchiato", "fr": "Boissons Chaudes : Double Macchiato", "ru": "Горячие напитки : Двойной макиато"}, {"id": "hd_latte", "categoryId": "hot_drinks", "priceEGP": 300, "ar": "مشروبات ساخنة : لاتيه", "en": "Hot Drinks : Caffè Latte", "de": "Heißgetränke : Caffè Latte", "fr": "Boissons Chaudes : Café Latte", "ru": "Горячие напитки : Кафе Латте"}, {"id": "hd_cappuccino", "categoryId": "hot_drinks", "priceEGP": 300, "ar": "مشروبات ساخنة : كابتشينو", "en": "Hot Drinks : Cappuccino", "de": "Heißgetränke : Cappuccino", "fr": "Boissons Chaudes : Cappuccino", "ru": "Горячие напитки : Капучино"}, {"id": "hd_american", "categoryId": "hot_drinks", "priceEGP": 300, "ar": "مشروبات ساخنة : امريكان كوفي", "en": "Hot Drinks : American Coffee", "de": "Heißgetränke : Amerikanischer Kaffee", "fr": "Boissons Chaudes : Café Américain", "ru": "Горячие напитки : Американо"}, {"id": "hd_caramel_latte", "categoryId": "hot_drinks", "priceEGP": 300, "ar": "مشروبات ساخنة : لاتيه كراميل", "en": "Hot Drinks : Caramel Latte", "de": "Heißgetränke : Karamell-Latte", "fr": "Boissons Chaudes : Latte Caramel", "ru": "Горячие напитки : Карамельный латте"}, {"id": "hd_hot_matcha", "categoryId": "hot_drinks", "priceEGP": 300, "ar": "مشروبات ساخنة : هوت ماتشا", "en": "Hot Drinks : Hot Matcha", "de": "Heißgetränke : Heißer Matcha", "fr": "Boissons Chaudes : Matcha Chaud", "ru": "Горячие напитки : Горячий матча"}, {"id": "hd_hot_chocolate", "categoryId": "hot_drinks", "priceEGP": 300, "ar": "مشروبات ساخنة : شوكولاتة ساخنة", "en": "Hot Drinks : Hot Chocolate", "de": "Heißgetränke : Heiße Schokolade", "fr": "Boissons Chaudes : Chocolat Chaud", "ru": "Горячие напитки : Горячий шоколад"}, {"id": "sd_nescafe_can", "categoryId": "soft_drinks", "priceEGP": 300, "ar": "سوفت درينكس : كانز نسكافيه", "en": "Soft Drinks : Nescafe Can", "de": "Softdrinks : Nescafé Dose", "fr": "Boissons Fraîches : Canette Nescafé", "ru": "Напитки : Нескафе банка"}, {"id": "sd_lipton_can", "categoryId": "soft_drinks", "priceEGP": 300, "ar": "سوفت درينكس : كانز ليبتون آيس تي", "en": "Soft Drinks : Lipton Iced Tea Can", "de": "Softdrinks : Lipton Eistee Dose", "fr": "Boissons Fraîches : Canette Thé Glacé Lipton", "ru": "Напитки : Липтон Айс Ти банка"}, {"id": "sd_redbull_can", "categoryId": "soft_drinks", "priceEGP": 300, "ar": "سوفت درينكس : كانز ريد بول", "en": "Soft Drinks : Red Bull Can", "de": "Softdrinks : Red Bull Dose", "fr": "Boissons Fraîches : Canette Red Bull", "ru": "Напитки : Ред Булл банка"}, {"id": "sd_coke_triple", "categoryId": "soft_drinks", "priceEGP": 300, "ar": "سوفت درينكس : كوكاكولا تريبل زيرو", "en": "Soft Drinks : Coca-Cola Triple Zero", "de": "Softdrinks : Coca-Cola Triple Zero", "fr": "Boissons Fraîches : Coca-Cola Triple Zéro", "ru": "Напитки : Кока-Кола Трипл Зиро"}, {"id": "sd_coke_coffee", "categoryId": "soft_drinks", "priceEGP": 300, "ar": "سوفت درينكس : كوكاكولا كوفي", "en": "Soft Drinks : Coca-Cola Coffee", "de": "Softdrinks : Coca-Cola Kaffee", "fr": "Boissons Fraîches : Coca-Cola Café", "ru": "Напитки : Кока-Кола Кофе"}, {"id": "sd_pepsi_zero", "categoryId": "soft_drinks", "priceEGP": 300, "ar": "سوفت درينكس : بيبسي زيرو", "en": "Soft Drinks : Pepsi Zero", "de": "Softdrinks : Pepsi Zero", "fr": "Boissons Fraîches : Pepsi Zéro", "ru": "Напитки : Пепси Зиро"}, {"id": "sd_pringles", "categoryId": "soft_drinks", "priceEGP": 300, "ar": "سوفت درينكس : برنجلز", "en": "Soft Drinks : Pringles", "de": "Softdrinks : Pringles", "fr": "Boissons Fraîches : Pringles", "ru": "Напитки : Принглс"}, {"id": "ad_brown_sugar", "categoryId": "asian_drinks", "priceEGP": 300, "ar": "مشروبات آسيوية : براون شوجر", "en": "Asian Drinks : Brown Sugar Milk Tea", "de": "Asiatische Getränke : Brauner Zucker Milch-Tee", "fr": "Boissons Asiatiques : Thé au Lait Sucre Brun", "ru": "Азиатские напитки : Чай с молоком и коричневым сахаром"}, {"id": "ad_milk_tea", "categoryId": "asian_drinks", "priceEGP": 300, "ar": "مشروبات آسيوية : ميلك تي", "en": "Asian Drinks : Milk Tea", "de": "Asiatische Getränke : Milch-Tee", "fr": "Boissons Asiatiques : Thé au Lait", "ru": "Азиатские напитки : Чай с молоком"}, {"id": "ad_tiger_milk_tea", "categoryId": "asian_drinks", "priceEGP": 300, "ar": "مشروبات آسيوية : تايجر ميلك تي", "en": "Asian Drinks : Tiger Milk Tea", "de": "Asiatische Getränke : Tiger Milch-Tee", "fr": "Boissons Asiatiques : Thé au Lait Tigre", "ru": "Азиатские напитки : Тигровый чай с молоком"}, {"id": "ad_taro_milk_tea", "categoryId": "asian_drinks", "priceEGP": 300, "ar": "مشروبات آسيوية : تارو ميلك تي", "en": "Asian Drinks : Taro Milk Tea", "de": "Asiatische Getränke : Taro Milch-Tee", "fr": "Boissons Asiatiques : Thé au Lait Taro", "ru": "Азиатские напитки : Таро чай с молоком"}, {"id": "en_mix_mango", "categoryId": "energy_refresh", "priceEGP": 300, "ar": "الطاقة والانتعاش : انرجي ميكس مانجو", "en": "Energy & Refreshment : Energy Mix Mango", "de": "Energie & Erfrischung : Energie-Mix Mango", "fr": "Énergie & Fraîcheur : Mix Énergie Mangue", "ru": "Энергия и свежесть : Энерджи микс Манго"}, {"id": "en_mix_hazelnut", "categoryId": "energy_refresh", "priceEGP": 300, "ar": "الطاقة والانتعاش : انرجي ميكس بندق", "en": "Energy & Refreshment : Energy Mix Hazelnut", "de": "Energie & Erfrischung : Energie-Mix Haselnuss", "fr": "Énergie & Fraîcheur : Mix Énergie Noisette", "ru": "Энергия и свежесть : Энерджи микс Фундук"}, {"id": "en_mix_classic", "categoryId": "energy_refresh", "priceEGP": 300, "ar": "الطاقة والانتعاش : انرجي ميكس كلاسيك", "en": "Energy & Refreshment : Energy Mix Classic", "de": "Energie & Erfrischung : Energie-Mix Klassisch", "fr": "Énergie & Fraîcheur : Mix Énergie Classique", "ru": "Энергия и свежесть : Энерджи микс Классический"}].map(row => {
+  const image = IMAGE_BY_ID[row.id] || "images/fallback.svg";
   return {
-    id,
-    categoryId,
-    priceEGP,
+    id: row.id,
+    categoryId: row.categoryId,
+    priceEGP: row.priceEGP,
     defaultImage: image,
     image,
-    names: { ar, en, de: en, fr: en, ru: en }
+    names: { ar: row.ar, en: row.en, de: row.de, fr: row.fr, ru: row.ru }
   };
 });
 
@@ -2517,5 +2404,1583 @@ const freshlyOriginalSetCurr = setCurr;
 setCurr = function(c) { freshlyOriginalSetCurr(c); const el = document.getElementById("posLineCurrency"); if (el) el.value = c; renderMenuAndPos(); };
 renderAll();
 </script>
+<script id="freshlyFullI18nEngine">
+(function () {
+  const UI_I18N = {
+    ar: {
+      brandTag: "Good Drinks... Good Mood",
+      lockBtn: "🔒 قفل",
+      lockTitle: "FRESHLY · PREMIER",
+      lockDesc: "أدخل رمز الدخول (PIN) لفتح النظام",
+      lockPinPlaceholder: "رمز PIN",
+      lockEnterBtn: "دخول",
+      lockErrPin: "رمز PIN غير صحيح",
+      onlineBadge: "● متصل (أونلاين + أوفلاين)",
+      offlineBadge: "● وضع أوفلاين (حفظ محلي)",
+      accountPrefix: "الحساب:",
+      fxBadge: (usd, eur) => `سعر الصرف: 1$ = ${usd} ج.م | 1€ = ${eur} ج.م`,
+      navHome: "🏠 الرئيسية",
+      navMenu: "🍹 المنيو",
+      navInvoice: "🧾 الفاتورة",
+      navOrders: "📊 الطلبات والحسابات",
+      navSettings: "⚙️ الإعدادات",
+      dailyTitle: "⭐ عرض اليوم",
+      dailyManageBtn: "✚ إدارة عرض اليوم",
+      dailyEmpty: "لم يتم تحديد أصناف في عرض اليوم بعد.",
+      roomSearchTitle: "🔎 البحث برقم الغرفة",
+      roomSearchPlaceholder: "اكتب رقم الغرفة أو الطاولة (مثال: 102)",
+      searchBtn: "بحث",
+      clearBtn: "مسح",
+      roomSearchEmpty: "لا توجد طلبات مسجلة لهذا الرقم.",
+      roomSearchTotal: (total, count) => `إجمالي طلبات الغرفة: ${total} (${count} طلبات)`,
+      homeStatsTitle: "📊 ملخص اليوم",
+      statTodaySales: "مبيعات اليوم",
+      statTodayPending: "أوردرات معلقة",
+      statTodayExp: "مصروفات اليوم",
+      statTodayNet: "صافي اليوم",
+      menuTitle: "📋 المينيو والأقسام",
+      allCat: "الكل",
+      addBtn: "+ إضافة",
+      posTitle: "🧾 الكاشير والفاتورة الحالية",
+      roomLabel: "رقم الغرفة / الطاولة",
+      roomPlaceholder: "مثال: غرفة 205 أو طاولة 4",
+      noteLabel: "اسم العميل / ملاحظة",
+      notePlaceholder: "اختياري",
+      payMethodLabel: "طريقة الدفع",
+      payCash: "كاش",
+      payCard: "فيزا / بطاقة",
+      cartEmpty: "السلة فارغة — اضغط على أي صنف لإضافته.",
+      totalPrefix: "الإجمالي:",
+      payNowBtn: "✅ تأكيد ودفع الآن",
+      savePendingBtn: "⏳ حفظ كأوردر معلق حتى الدفع",
+      clearCartBtn: "تفريغ السلة",
+      cartDockTitle: "🛒 سلة المشتريات",
+      cartSummaryText: (count, totalsStr) => `${count} قطعة · ${totalsStr || "0"} · اضغط للعرض`,
+      lineCurrencyBoxTitle: "عملة وسعر الصنف التالي",
+      lineCurrencyLabel: "العملة",
+      currEgpOpt: "جنيه مصري EGP",
+      currUsdOpt: "دولار USD",
+      currEurOpt: "يورو EUR",
+      linePriceLabel: "سعر يدوي للصنف (اختياري)",
+      linePricePlaceholder: "اتركه فارغًا لاستخدام سعر الصنف",
+      linePriceHint: "كل إضافة تحتفظ بعملتها وسعرها، ويمكن تعديل سعر كل سطر من السلة.",
+      adjBoxTitle: "الخصم والضريبة — مبالغ ثابتة لكل عملة",
+      discEgpLabel: "خصم بالجنيه",
+      taxEgpLabel: "ضريبة بالجنيه",
+      discUsdLabel: "خصم بالدولار",
+      taxUsdLabel: "ضريبة بالدولار",
+      discEurLabel: "خصم باليورو",
+      taxEurLabel: "ضريبة باليورو",
+      adjHint: "الخصم والضريبة أرقام نقدية وليسا نسبًا مئوية.",
+      unitPriceEditLabel: (c) => `تعديل سعر الوحدة (${c})`,
+      unitPriceLabel: "سعر الوحدة:",
+      subtotalLine: (c) => `${c} — قبل الخصم/الضريبة`,
+      discountLine: (c) => `خصم ${c}`,
+      taxLine: (c) => `ضريبة ${c}`,
+      totalLine: (c) => `الإجمالي ${c}`,
+      pendingOrdersTitle: "⏳ الأوردرات المعلقة حتى الدفع",
+      closeShiftBtn: "🔒 إغلاق الوردية وإنهاء اليوم",
+      editPastOrdersBtn: "✏️ تعديل الأوردرات السابقة",
+      noPendingToday: "لا توجد أوردرات معلقة لليوم حالياً.",
+      allOrdersTitle: "📜 سجل الطلبات (المدفوعة والمعلقة والملغاة)",
+      noOrdersYet: "لا توجد طلبات مسجلة بعد.",
+      badgePaid: "مدفوع",
+      badgePending: "معلق",
+      badgeCancelled: "ملغي",
+      roomLabelShort: "غرفة:",
+      collectNowBtn: "✔ تحصيل الآن",
+      editBtn: "تعديل",
+      deleteBtn: "حذف",
+      cancelBtn: "إلغاء",
+      expensesTitle: "💸 المصروفات والطلبيات والمصروفات الشخصية",
+      expTypeSupply: "طلبية / خامات",
+      expTypePersonal: "مصروف شخصي",
+      expTypeCustody: "عُهدة / تشغيل",
+      expTitlePlaceholder: "بيان المصروف",
+      expAmountPlaceholder: "المبلغ بالجنيه (EGP)",
+      addExpenseBtn: "إضافة مصروف",
+      expDateFilterLabel: "عرض مصروفات تاريخ محدد:",
+      showAllBtn: "عرض الكل",
+      noExpensesMatch: "لا توجد مصروفات مطابقة للتاريخ المحدد.",
+      pastOrdersSecTitle: "✏️ قسم تعديل الأوردرات السابقة",
+      hideSecBtn: "إخفاء القسم ✕",
+      pastDateLabel: "تاريخ الأوردر",
+      pastQueryLabel: "بحث برقم الأوردر أو الغرفة أو الصنف",
+      pastQueryPlaceholder: "مثال: ORD- أو 105 أو مانجو",
+      noPastOrdersMatch: "لا توجد أوردرات سابقة مطابقة للتاريخ أو البحث.",
+      periodReportTitle: "📈 تقارير الفترات (من — إلى) وتحويل العملات إلى EGP",
+      fromDateLabel: "من تاريخ",
+      toDateLabel: "إلى تاريخ",
+      reportCurrModeLabel: "طريقة عرض العملات في التقرير",
+      reportCurrOriginal: "كل عملة كما هي — دون تحويل",
+      reportCurrEgp: "تحويل كل العملات إلى الجنيه المصري",
+      showReportBtn: "عرض التقرير",
+      repPaidOrig: "المبيعات المحصلة — العملات الأصلية",
+      repPendingOrig: "الأوردرات المعلقة — العملات الأصلية",
+      repPaidEgp: "المبيعات المحصلة — بالجنيه المعادل",
+      repPendingEgp: "الأوردرات المعلقة — بالجنيه المعادل",
+      repExpEgp: "المصروفات (EGP)",
+      repNetEgp: "صافي الفترة بالجنيه المعادل",
+      fxSettingsTitle: "💱 إعدادات سعر الصرف",
+      fxSettingsDesc: "حدد قيمة الدولار واليورو مقابل الجنيه المصري. تُستخدم الأسعار في تحويل وحساب الفواتير والتقارير.",
+      fxUsdLabel: "1 دولار USD يساوي كام جنيه؟",
+      fxEurLabel: "1 يورو EUR يساوي كام جنيه؟",
+      saveFxBtn: "💾 حفظ أسعار الصرف",
+      itemsManageTitle: "🍹 إدارة الأقسام والأصناف والصور",
+      chooseCatLabel: "اختر القسم",
+      chooseItemLabel: "اختر الصنف",
+      nameArLabel: "اسم الصنف (عربي)",
+      nameEnLabel: "اسم الصنف (إنجليزي)",
+      priceEgpLabel: "السعر (EGP)",
+      priceUsdOptLabel: "سعر الصنف بالدولار (اختياري)",
+      priceEurOptLabel: "سعر الصنف باليورو (اختياري)",
+      imgUrlLabel: "رابط صورة الصنف",
+      imgFileLabel: "أو اختر صورة من الهاتف",
+      saveItemBtn: "حفظ تعديل الصنف",
+      resetImgBtn: "استرجاع الصورة الأصلية",
+      histSalesTitle: "🕒 إضافة مبيعات سابقة",
+      histDateLabel: "تاريخ البيع السابق",
+      histItemLabel: "الصنف",
+      histCurrLabel: "عملة المبيعات السابقة",
+      histPriceLabel: "السعر (اختياري)",
+      histPricePlaceholder: "السعر حسب العملة المختارة",
+      histQtyLabel: "الكمية",
+      histRoomLabel: "رقم الغرفة / ملاحظة",
+      histRoomPlaceholder: "مثال: غرفة 110",
+      addHistSaleBtn: "تسجيل مبيعات سابقة",
+      accountsTitle: "🔐 الحسابات والصلاحيات (PIN)",
+      rolePrefix: "الصلاحية:",
+      switchAccBtn: "تبديل الحساب",
+      activeAccLabel: "نشط",
+      newAccNamePlaceholder: "اسم الحساب الجديد",
+      roleCashier: "كاشير (Cashier)",
+      roleStaff: "موظف (Staff)",
+      roleManager: "مدير (Manager)",
+      newAccPinPlaceholder: "رمز PIN (مثال: 1234)",
+      addAccBtn: "إضافة حساب",
+      toneQrBackupTitle: "🔔 نغمة استقبال الأوردرات والـ QR والعملات والنسخ الاحتياطي",
+      toneLabel: "نغمة التنبيه",
+      toneChime: "نغمة بحرية هادئة",
+      toneBell: "جرس طلبات سريع",
+      toneCustom: "نغمة مخصصة من الهاتف",
+      audioFileLabel: "اختيار ملف صوتي من الهاتف",
+      testToneBtn: "▶ تجربة النغمة",
+      extQrLabel: "رابط الـ QR القديم / المنيو البديل",
+      saveExtQrBtn: "حفظ رابط QR",
+      openExtQrBtn: "فتح الرابط الخارجي",
+      exportBackupBtn: "💾 حفظ نسخة احتياطية في مجلد Freshly Backups",
+      importBackupBtn: "استيراد نسخة احتياطية JSON",
+      notifPanelTitle: "🔔 إشعارات الهاتف",
+      notifPanelDesc: "فعّل إشعارات Freshly حتى يصلك تنبيه عند وصول طلب جديد من منيو QR.",
+      openNotifSettingsBtn: "فتح إعدادات إشعارات الهاتف",
+      testNotifBtn: "تجربة الإشعار",
+      notifHint: "إذا كانت الحالة Blocked، فعّل السماح بالإشعارات من صفحة إعدادات الهاتف التي ستفتح.",
+      syncPanelTitle: "📡 استقبال طلبات منيو QR على هذا التطبيق",
+      syncPanelDesc: "اربط حساب Firebase المصرح له بقراءة طلبات Freshly. تحفظ جلسة الدخول بواسطة Firebase ولا تحفظ كلمة المرور داخل بيانات التطبيق.",
+      syncEmailPlaceholder: "بريد حساب Firebase",
+      syncPassPlaceholder: "كلمة مرور حساب Firebase",
+      connectSyncBtn: "تفعيل استقبال الطلبات",
+      disconnectSyncBtn: "تسجيل الخروج من المزامنة",
+      syncStatusPrefix: "حالة المزامنة:",
+      syncDisconnected: "غير متصل",
+      dailyModalTitle: "إدارة عرض اليوم",
+      dailySearchPlaceholder: "ابحث عن مشروب...",
+      dailySelectedCount: (n) => `الأصناف المختارة: ${n}`,
+      saveDailyBtn: "💾 حفظ عرض اليوم",
+      cancelModalBtn: "إلغاء",
+      editOrderModalTitle: "تعديل الطلب / الفاتورة",
+      editRoomLabel: "رقم الغرفة / الطاولة",
+      editTotalEgpLabel: "الإجمالي بالجنيه EGP",
+      editTotalUsdLabel: "الإجمالي بالدولار USD",
+      editTotalEurLabel: "الإجمالي باليورو EUR",
+      editStatusLabel: "الحالة",
+      saveOrderEditBtn: "حفظ التعديل"
+    },
+    en: {
+      brandTag: "Good Drinks... Good Mood",
+      lockBtn: "🔒 Lock",
+      lockTitle: "FRESHLY · PREMIER",
+      lockDesc: "Enter your PIN code to unlock the system",
+      lockPinPlaceholder: "PIN code",
+      lockEnterBtn: "Unlock",
+      lockErrPin: "Incorrect PIN code",
+      onlineBadge: "● Online (Cloud + Offline)",
+      offlineBadge: "● Offline Mode (Local Save)",
+      accountPrefix: "Account:",
+      fxBadge: (usd, eur) => `FX Rate: $1 = ${usd} EGP | €1 = ${eur} EGP`,
+      navHome: "🏠 Home",
+      navMenu: "🍹 Menu",
+      navInvoice: "🧾 POS / Invoice",
+      navOrders: "📊 Orders & Accounts",
+      navSettings: "⚙️ Settings",
+      dailyTitle: "⭐ Today's Specials",
+      dailyManageBtn: "✚ Manage Specials",
+      dailyEmpty: "No specials selected for today yet.",
+      roomSearchTitle: "🔎 Search by Room Number",
+      roomSearchPlaceholder: "Enter room or table number (e.g. 102)",
+      searchBtn: "Search",
+      clearBtn: "Clear",
+      roomSearchEmpty: "No orders found for this room.",
+      roomSearchTotal: (total, count) => `Room Total: ${total} (${count} orders)`,
+      homeStatsTitle: "📊 Today's Summary",
+      statTodaySales: "Today's Sales",
+      statTodayPending: "Pending Orders",
+      statTodayExp: "Today's Expenses",
+      statTodayNet: "Today's Net",
+      menuTitle: "📋 Menu & Categories",
+      allCat: "All",
+      addBtn: "+ Add",
+      posTitle: "🧾 POS & Current Invoice",
+      roomLabel: "Room / Table Number",
+      roomPlaceholder: "e.g. Room 205 or Table 4",
+      noteLabel: "Guest Name / Note",
+      notePlaceholder: "Optional",
+      payMethodLabel: "Payment Method",
+      payCash: "Cash",
+      payCard: "Card / Visa",
+      cartEmpty: "Cart is empty — tap any item to add it.",
+      totalPrefix: "Total:",
+      payNowBtn: "✅ Confirm & Pay Now",
+      savePendingBtn: "⏳ Save as Pending Order",
+      clearCartBtn: "Clear Cart",
+      cartDockTitle: "🛒 Shopping Cart",
+      cartSummaryText: (count, totalsStr) => `${count} items · ${totalsStr || "0"} · Tap to view`,
+      lineCurrencyBoxTitle: "Next Item Currency & Price",
+      lineCurrencyLabel: "Currency",
+      currEgpOpt: "Egyptian Pound EGP",
+      currUsdOpt: "US Dollar USD",
+      currEurOpt: "Euro EUR",
+      linePriceLabel: "Custom Item Price (Optional)",
+      linePricePlaceholder: "Leave empty to use item price",
+      linePriceHint: "Each added line keeps its currency and price, and can be edited in the cart.",
+      adjBoxTitle: "Discount & Tax — Fixed Amounts per Currency",
+      discEgpLabel: "Discount (EGP)",
+      taxEgpLabel: "Tax (EGP)",
+      discUsdLabel: "Discount (USD)",
+      taxUsdLabel: "Tax (USD)",
+      discEurLabel: "Discount (EUR)",
+      taxEurLabel: "Tax (EUR)",
+      adjHint: "Discount and tax are fixed cash amounts, not percentages.",
+      unitPriceEditLabel: (c) => `Edit Unit Price (${c})`,
+      unitPriceLabel: "Unit Price:",
+      subtotalLine: (c) => `${c} — Subtotal`,
+      discountLine: (c) => `Discount ${c}`,
+      taxLine: (c) => `Tax ${c}`,
+      totalLine: (c) => `Total ${c}`,
+      pendingOrdersTitle: "⏳ Pending Orders Until Payment",
+      closeShiftBtn: "🔒 Close Shift & End Day",
+      editPastOrdersBtn: "✏️ Edit Past Orders",
+      noPendingToday: "No pending orders for today.",
+      allOrdersTitle: "📜 Orders Log (Paid, Pending & Cancelled)",
+      noOrdersYet: "No orders recorded yet.",
+      badgePaid: "Paid",
+      badgePending: "Pending",
+      badgeCancelled: "Cancelled",
+      roomLabelShort: "Room:",
+      collectNowBtn: "✔ Collect Now",
+      editBtn: "Edit",
+      deleteBtn: "Delete",
+      cancelBtn: "Cancel",
+      expensesTitle: "💸 Expenses, Supplies & Personal Expenses",
+      expTypeSupply: "Supplies / Stock",
+      expTypePersonal: "Personal Expense",
+      expTypeCustody: "Petty Cash / Ops",
+      expTitlePlaceholder: "Expense description",
+      expAmountPlaceholder: "Amount in EGP",
+      addExpenseBtn: "Add Expense",
+      expDateFilterLabel: "Show expenses for specific date:",
+      showAllBtn: "Show All",
+      noExpensesMatch: "No expenses match the selected date.",
+      pastOrdersSecTitle: "✏️ Edit Past Orders Section",
+      hideSecBtn: "Hide Section ✕",
+      pastDateLabel: "Order Date",
+      pastQueryLabel: "Search by Order ID, Room, or Item",
+      pastQueryPlaceholder: "e.g. ORD- or 105 or Mango",
+      noPastOrdersMatch: "No past orders match the date or search.",
+      periodReportTitle: "📈 Period Reports (From — To) & EGP Conversion",
+      fromDateLabel: "From Date",
+      toDateLabel: "To Date",
+      reportCurrModeLabel: "Currency Display Mode in Report",
+      reportCurrOriginal: "Original Currencies — No Conversion",
+      reportCurrEgp: "Convert All Currencies to EGP",
+      showReportBtn: "Show Report",
+      repPaidOrig: "Collected Sales — Original Currencies",
+      repPendingOrig: "Pending Orders — Original Currencies",
+      repPaidEgp: "Collected Sales — EGP Equivalent",
+      repPendingEgp: "Pending Orders — EGP Equivalent",
+      repExpEgp: "Expenses (EGP)",
+      repNetEgp: "Period Net (EGP Equivalent)",
+      fxSettingsTitle: "💱 Exchange Rate Settings",
+      fxSettingsDesc: "Set USD and EUR rates against EGP. Used for currency conversion, invoices, and reports.",
+      fxUsdLabel: "How many EGP equals 1 USD?",
+      fxEurLabel: "How many EGP equals 1 EUR?",
+      saveFxBtn: "💾 Save Exchange Rates",
+      itemsManageTitle: "🍹 Manage Categories, Items & Images",
+      chooseCatLabel: "Select Category",
+      chooseItemLabel: "Select Item",
+      nameArLabel: "Item Name (Arabic)",
+      nameEnLabel: "Item Name (English)",
+      priceEgpLabel: "Price (EGP)",
+      priceUsdOptLabel: "Item Price in USD (Optional)",
+      priceEurOptLabel: "Item Price in EUR (Optional)",
+      imgUrlLabel: "Item Image URL",
+      imgFileLabel: "Or Choose Image from Device",
+      saveItemBtn: "Save Item Changes",
+      resetImgBtn: "Restore Default Image",
+      histSalesTitle: "🕒 Add Historical Sales",
+      histDateLabel: "Historical Sale Date",
+      histItemLabel: "Item",
+      histCurrLabel: "Historical Sale Currency",
+      histPriceLabel: "Price (Optional)",
+      histPricePlaceholder: "Price in selected currency",
+      histQtyLabel: "Quantity",
+      histRoomLabel: "Room Number / Note",
+      histRoomPlaceholder: "e.g. Room 110",
+      addHistSaleBtn: "Record Historical Sale",
+      accountsTitle: "🔐 Accounts & Permissions (PIN)",
+      rolePrefix: "Role:",
+      switchAccBtn: "Switch Account",
+      activeAccLabel: "Active",
+      newAccNamePlaceholder: "New account name",
+      roleCashier: "Cashier",
+      roleStaff: "Staff",
+      roleManager: "Manager",
+      newAccPinPlaceholder: "PIN code (e.g. 1234)",
+      addAccBtn: "Add Account",
+      toneQrBackupTitle: "🔔 Order Tone, QR, Currencies & Backup",
+      toneLabel: "Alert Tone",
+      toneChime: "Calm Sea Chime",
+      toneBell: "Quick Order Bell",
+      toneCustom: "Custom Audio from Device",
+      audioFileLabel: "Choose Audio File from Device",
+      testToneBtn: "▶ Test Tone",
+      extQrLabel: "Legacy QR URL / Alternate Menu",
+      saveExtQrBtn: "Save QR URL",
+      openExtQrBtn: "Open External URL",
+      exportBackupBtn: "💾 Save Backup to Freshly Backups Folder",
+      importBackupBtn: "Import JSON Backup",
+      notifPanelTitle: "🔔 Phone Notifications",
+      notifPanelDesc: "Enable Freshly notifications to get alerted when a new QR menu order arrives.",
+      openNotifSettingsBtn: "Open Phone Notification Settings",
+      testNotifBtn: "Test Notification",
+      notifHint: "If status is Blocked, enable notifications on the phone settings screen that opens.",
+      syncPanelTitle: "📡 Receive QR Menu Orders in This App",
+      syncPanelDesc: "Sign in with an authorized Firebase account to read Freshly orders. Sessions are managed by Firebase without storing passwords in app data.",
+      syncEmailPlaceholder: "Firebase account email",
+      syncPassPlaceholder: "Firebase account password",
+      connectSyncBtn: "Enable Order Sync",
+      disconnectSyncBtn: "Sign Out of Sync",
+      syncStatusPrefix: "Sync Status:",
+      syncDisconnected: "Disconnected",
+      dailyModalTitle: "Manage Today's Specials",
+      dailySearchPlaceholder: "Search for a drink...",
+      dailySelectedCount: (n) => `Selected Items: ${n}`,
+      saveDailyBtn: "💾 Save Specials",
+      cancelModalBtn: "Cancel",
+      editOrderModalTitle: "Edit Order / Invoice",
+      editRoomLabel: "Room / Table Number",
+      editTotalEgpLabel: "Total in EGP",
+      editTotalUsdLabel: "Total in USD",
+      editTotalEurLabel: "Total in EUR",
+      editStatusLabel: "Status",
+      saveOrderEditBtn: "Save Changes"
+    },
+    de: {
+      brandTag: "Good Drinks... Good Mood",
+      lockBtn: "🔒 Sperren",
+      lockTitle: "FRESHLY · PREMIER",
+      lockDesc: "PIN-Code eingeben, um das System zu entsperren",
+      lockPinPlaceholder: "PIN-Code",
+      lockEnterBtn: "Entsperren",
+      lockErrPin: "Falscher PIN-Code",
+      onlineBadge: "● Online (Cloud + Offline)",
+      offlineBadge: "● Offline-Modus (Lokal gespeichert)",
+      accountPrefix: "Konto:",
+      fxBadge: (usd, eur) => `Wechselkurs: $1 = ${usd} EGP | €1 = ${eur} EGP`,
+      navHome: "🏠 Start",
+      navMenu: "🍹 Menü",
+      navInvoice: "🧾 Kasse",
+      navOrders: "📊 Bestellungen & Konten",
+      navSettings: "⚙️ Einstellungen",
+      dailyTitle: "⭐ Tagesangebote",
+      dailyManageBtn: "✚ Angebote verwalten",
+      dailyEmpty: "Noch keine Tagesangebote ausgewählt.",
+      roomSearchTitle: "🔎 Suche nach Zimmernummer",
+      roomSearchPlaceholder: "Zimmer- oder Tischnummer eingeben (z. B. 102)",
+      searchBtn: "Suchen",
+      clearBtn: "Löschen",
+      roomSearchEmpty: "Keine Bestellungen für diese Nummer gefunden.",
+      roomSearchTotal: (total, count) => `Zimmergesamt: ${total} (${count} Bestellungen)`,
+      homeStatsTitle: "📊 Tagesübersicht",
+      statTodaySales: "Heutiger Umsatz",
+      statTodayPending: "Offene Bestellungen",
+      statTodayExp: "Heutige Ausgaben",
+      statTodayNet: "Heutiger Nettoertrag",
+      menuTitle: "📋 Menü & Kategorien",
+      allCat: "Alle",
+      addBtn: "+ Hinzufügen",
+      posTitle: "🧾 Kasse & Aktuelle Rechnung",
+      roomLabel: "Zimmer- / Tischnummer",
+      roomPlaceholder: "z. B. Zimmer 205 oder Tisch 4",
+      noteLabel: "Gastname / Notiz",
+      notePlaceholder: "Optional",
+      payMethodLabel: "Zahlungsart",
+      payCash: "Bar",
+      payCard: "Karte / Visa",
+      cartEmpty: "Warenkorb ist leer — Artikel zum Hinzufügen antippen.",
+      totalPrefix: "Gesamt:",
+      payNowBtn: "✅ Bestätigen & Jetzt zahlen",
+      savePendingBtn: "⏳ Als offene Bestellung speichern",
+      clearCartBtn: "Warenkorb leeren",
+      cartDockTitle: "🛒 Warenkorb",
+      cartSummaryText: (count, totalsStr) => `${count} Artikel · ${totalsStr || "0"} · Zum Anzeigen tippen`,
+      lineCurrencyBoxTitle: "Währung & Preis des nächsten Artikels",
+      lineCurrencyLabel: "Währung",
+      currEgpOpt: "Ägyptisches Pfund EGP",
+      currUsdOpt: "US-Dollar USD",
+      currEurOpt: "Euro EUR",
+      linePriceLabel: "Manueller Artikelpreis (Optional)",
+      linePricePlaceholder: "Leer lassen für Standardpreis",
+      linePriceHint: "Jede Position behält Währung und Preis und kann im Warenkorb bearbeitet werden.",
+      adjBoxTitle: "Rabatt & Steuer — Feste Beträge pro Währung",
+      discEgpLabel: "Rabatt (EGP)",
+      taxEgpLabel: "Steuer (EGP)",
+      discUsdLabel: "Rabatt (USD)",
+      taxUsdLabel: "Steuer (USD)",
+      discEurLabel: "Rabatt (EUR)",
+      taxEurLabel: "Steuer (EUR)",
+      adjHint: "Rabatt und Steuer sind feste Beträge, keine Prozente.",
+      unitPriceEditLabel: (c) => `Einzelpreis bearbeiten (${c})`,
+      unitPriceLabel: "Einzelpreis:",
+      subtotalLine: (c) => `${c} — Zwischensumme`,
+      discountLine: (c) => `Rabatt ${c}`,
+      taxLine: (c) => `Steuer ${c}`,
+      totalLine: (c) => `Gesamt ${c}`,
+      pendingOrdersTitle: "⏳ Offene Bestellungen bis zur Zahlung",
+      closeShiftBtn: "🔒 Schicht schließen & Tag beenden",
+      editPastOrdersBtn: "✏️ Frühere Bestellungen bearbeiten",
+      noPendingToday: "Keine offenen Bestellungen für heute.",
+      allOrdersTitle: "📜 Bestellübersicht (Bezahlt, Offen & Storniert)",
+      noOrdersYet: "Noch keine Bestellungen erfasst.",
+      badgePaid: "Bezahlt",
+      badgePending: "Offen",
+      badgeCancelled: "Storniert",
+      roomLabelShort: "Zimmer:",
+      collectNowBtn: "✔ Jetzt kassieren",
+      editBtn: "Bearbeiten",
+      deleteBtn: "Löschen",
+      cancelBtn: "Stornieren",
+      expensesTitle: "💸 Ausgaben, Wareneinkauf & Privatentnahmen",
+      expTypeSupply: "Ware / Einkauf",
+      expTypePersonal: "Privatentnahme",
+      expTypeCustody: "Betrieb / Kasse",
+      expTitlePlaceholder: "Ausgabenbeschreibung",
+      expAmountPlaceholder: "Betrag in EGP",
+      addExpenseBtn: "Ausgabe hinzufügen",
+      expDateFilterLabel: "Ausgaben für bestimmtes Datum anzeigen:",
+      showAllBtn: "Alle anzeigen",
+      noExpensesMatch: "Keine Ausgaben für das gewählte Datum gefunden.",
+      pastOrdersSecTitle: "✏️ Frühere Bestellungen bearbeiten",
+      hideSecBtn: "Bereich ausblenden ✕",
+      pastDateLabel: "Bestelldatum",
+      pastQueryLabel: "Suche nach Bestell-Nr., Zimmer oder Artikel",
+      pastQueryPlaceholder: "z. B. ORD- oder 105 oder Mango",
+      noPastOrdersMatch: "Keine passenden früheren Bestellungen gefunden.",
+      periodReportTitle: "📈 Zeitraum-Berichte (Von — Bis) & EGP-Umrechnung",
+      fromDateLabel: "Von Datum",
+      toDateLabel: "Bis Datum",
+      reportCurrModeLabel: "Währungsanzeige im Bericht",
+      reportCurrOriginal: "Originalwährungen — Ohne Umrechnung",
+      reportCurrEgp: "Alle Währungen in EGP umrechnen",
+      showReportBtn: "Bericht anzeigen",
+      repPaidOrig: "Kassierte Umsätze — Originalwährungen",
+      repPendingOrig: "Offene Bestellungen — Originalwährungen",
+      repPaidEgp: "Kassierte Umsätze — EGP-Gegenwert",
+      repPendingEgp: "Offene Bestellungen — EGP-Gegenwert",
+      repExpEgp: "Ausgaben (EGP)",
+      repNetEgp: "Zeitraum-Netto (EGP-Gegenwert)",
+      fxSettingsTitle: "💱 Wechselkurs-Einstellungen",
+      fxSettingsDesc: "USD- und EUR-Kurs gegenüber EGP festlegen. Wird für Umrechnung, Rechnungen und Berichte genutzt.",
+      fxUsdLabel: "Wie viele EGP entsprechen 1 USD?",
+      fxEurLabel: "Wie viele EGP entsprechen 1 EUR?",
+      saveFxBtn: "💾 Wechselkurse speichern",
+      itemsManageTitle: "🍹 Kategorien, Artikel & Bilder verwalten",
+      chooseCatLabel: "Kategorie wählen",
+      chooseItemLabel: "Artikel wählen",
+      nameArLabel: "Artikelname (Arabisch)",
+      nameEnLabel: "Artikelname (Englisch)",
+      priceEgpLabel: "Preis (EGP)",
+      priceUsdOptLabel: "Artikelpreis in USD (Optional)",
+      priceEurOptLabel: "Artikelpreis in EUR (Optional)",
+      imgUrlLabel: "Artikelbild-URL",
+      imgFileLabel: "Oder Bild vom Gerät wählen",
+      saveItemBtn: "Artikeländerungen speichern",
+      resetImgBtn: "Standardbild wiederherstellen",
+      histSalesTitle: "🕒 Frühere Verkäufe nachtragen",
+      histDateLabel: "Verkaufsdatum",
+      histItemLabel: "Artikel",
+      histCurrLabel: "Verkaufswährung",
+      histPriceLabel: "Preis (Optional)",
+      histPricePlaceholder: "Preis in gewählter Währung",
+      histQtyLabel: "Menge",
+      histRoomLabel: "Zimmernummer / Notiz",
+      histRoomPlaceholder: "z. B. Zimmer 110",
+      addHistSaleBtn: "Früheren Verkauf erfassen",
+      accountsTitle: "🔐 Konten & Berechtigungen (PIN)",
+      rolePrefix: "Rolle:",
+      switchAccBtn: "Konto wechseln",
+      activeAccLabel: "Aktiv",
+      newAccNamePlaceholder: "Neuer Kontoname",
+      roleCashier: "Kassierer (Cashier)",
+      roleStaff: "Personal (Staff)",
+      roleManager: "Manager",
+      newAccPinPlaceholder: "PIN-Code (z. B. 1234)",
+      addAccBtn: "Konto hinzufügen",
+      toneQrBackupTitle: "🔔 Bestellton, QR, Währungen & Backup",
+      toneLabel: "Signalton",
+      toneChime: "Ruhiger Meeresklang",
+      toneBell: "Schnelle Bestellglocke",
+      toneCustom: "Eigene Audiodatei vom Gerät",
+      audioFileLabel: "Audiodatei vom Gerät wählen",
+      testToneBtn: "▶ Ton testen",
+      extQrLabel: "Alter QR-Link / Alternatives Menü",
+      saveExtQrBtn: "QR-Link speichern",
+      openExtQrBtn: "Externen Link öffnen",
+      exportBackupBtn: "💾 Backup im Ordner Freshly Backups speichern",
+      importBackupBtn: "JSON-Backup importieren",
+      notifPanelTitle: "🔔 Telefon-Benachrichtigungen",
+      notifPanelDesc: "Freshly-Benachrichtigungen aktivieren, um bei neuen QR-Bestellungen benachrichtigt zu werden.",
+      openNotifSettingsBtn: "Telefon-Benachrichtigungseinstellungen öffnen",
+      testNotifBtn: "Benachrichtigung testen",
+      notifHint: "Falls blockiert, Benachrichtigungen in den sich öffnenden Telefoneinstellungen erlauben.",
+      syncPanelTitle: "📡 QR-Menü-Bestellungen in dieser App empfangen",
+      syncPanelDesc: "Mit einem berechtigten Firebase-Konto anmelden, um Freshly-Bestellungen zu lesen. Sitzungen werden über Firebase verwaltet.",
+      syncEmailPlaceholder: "Firebase-Konto-E-Mail",
+      syncPassPlaceholder: "Firebase-Konto-Passwort",
+      connectSyncBtn: "Bestellsynchronisation aktivieren",
+      disconnectSyncBtn: "Von Synchronisation abmelden",
+      syncStatusPrefix: "Sync-Status:",
+      syncDisconnected: "Getrennt",
+      dailyModalTitle: "Tagesangebote verwalten",
+      dailySearchPlaceholder: "Getränk suchen...",
+      dailySelectedCount: (n) => `Ausgewählte Artikel: ${n}`,
+      saveDailyBtn: "💾 Tagesangebote speichern",
+      cancelModalBtn: "Abbrechen",
+      editOrderModalTitle: "Bestellung / Rechnung bearbeiten",
+      editRoomLabel: "Zimmer- / Tischnummer",
+      editTotalEgpLabel: "Gesamt in EGP",
+      editTotalUsdLabel: "Gesamt in USD",
+      editTotalEurLabel: "Gesamt in EUR",
+      editStatusLabel: "Status",
+      saveOrderEditBtn: "Änderungen speichern"
+    },
+    fr: {
+      brandTag: "Good Drinks... Good Mood",
+      lockBtn: "🔒 Verrouiller",
+      lockTitle: "FRESHLY · PREMIER",
+      lockDesc: "Entrez votre code PIN pour déverrouiller le système",
+      lockPinPlaceholder: "Code PIN",
+      lockEnterBtn: "Déverrouiller",
+      lockErrPin: "Code PIN incorrect",
+      onlineBadge: "● En ligne (Cloud + Hors ligne)",
+      offlineBadge: "● Mode hors ligne (Enregistrement local)",
+      accountPrefix: "Compte :",
+      fxBadge: (usd, eur) => `Taux : $1 = ${usd} EGP | €1 = ${eur} EGP`,
+      navHome: "🏠 Accueil",
+      navMenu: "🍹 Carte",
+      navInvoice: "🧾 Caisse",
+      navOrders: "📊 Commandes & Comptes",
+      navSettings: "⚙️ Paramètres",
+      dailyTitle: "⭐ Spécialités du jour",
+      dailyManageBtn: "✚ Gérer les spécialités",
+      dailyEmpty: "Aucune spécialité sélectionnée pour aujourd'hui.",
+      roomSearchTitle: "🔎 Recherche par numéro de chambre",
+      roomSearchPlaceholder: "Entrez le numéro de chambre ou table (ex. 102)",
+      searchBtn: "Rechercher",
+      clearBtn: "Effacer",
+      roomSearchEmpty: "Aucune commande trouvée pour ce numéro.",
+      roomSearchTotal: (total, count) => `Total chambre : ${total} (${count} commandes)`,
+      homeStatsTitle: "📊 Résumé du jour",
+      statTodaySales: "Ventes du jour",
+      statTodayPending: "Commandes en attente",
+      statTodayExp: "Dépenses du jour",
+      statTodayNet: "Net du jour",
+      menuTitle: "📋 Carte & Catégories",
+      allCat: "Tout",
+      addBtn: "+ Ajouter",
+      posTitle: "🧾 Caisse & Facture en cours",
+      roomLabel: "Numéro de chambre / table",
+      roomPlaceholder: "ex. Chambre 205 ou Table 4",
+      noteLabel: "Nom du client / Remarque",
+      notePlaceholder: "Optionnel",
+      payMethodLabel: "Mode de paiement",
+      payCash: "Espèces",
+      payCard: "Carte / Visa",
+      cartEmpty: "Le panier est vide — appuyez sur un article pour l'ajouter.",
+      totalPrefix: "Total :",
+      payNowBtn: "✅ Confirmer & Payer",
+      savePendingBtn: "⏳ Enregistrer en commande en attente",
+      clearCartBtn: "Vider le panier",
+      cartDockTitle: "🛒 Panier",
+      cartSummaryText: (count, totalsStr) => `${count} article(s) · ${totalsStr || "0"} · Appuyer pour voir`,
+      lineCurrencyBoxTitle: "Devise et prix du prochain article",
+      lineCurrencyLabel: "Devise",
+      currEgpOpt: "Livre égyptienne EGP",
+      currUsdOpt: "Dollar américain USD",
+      currEurOpt: "Euro EUR",
+      linePriceLabel: "Prix manuel de l'article (Optionnel)",
+      linePricePlaceholder: "Laisser vide pour le prix standard",
+      linePriceHint: "Chaque ligne conserve sa devise et son prix et peut être modifiée dans le panier.",
+      adjBoxTitle: "Remise & Taxe — Montants fixes par devise",
+      discEgpLabel: "Remise (EGP)",
+      taxEgpLabel: "Taxe (EGP)",
+      discUsdLabel: "Remise (USD)",
+      taxUsdLabel: "Taxe (USD)",
+      discEurLabel: "Remise (EUR)",
+      taxEurLabel: "Taxe (EUR)",
+      adjHint: "La remise et la taxe sont des montants fixes, pas des pourcentages.",
+      unitPriceEditLabel: (c) => `Modifier le prix unitaire (${c})`,
+      unitPriceLabel: "Prix unitaire :",
+      subtotalLine: (c) => `${c} — Sous-total`,
+      discountLine: (c) => `Remise ${c}`,
+      taxLine: (c) => `Taxe ${c}`,
+      totalLine: (c) => `Total ${c}`,
+      pendingOrdersTitle: "⏳ Commandes en attente de paiement",
+      closeShiftBtn: "🔒 Clôturer le service & Fin de journée",
+      editPastOrdersBtn: "✏️ Modifier les anciennes commandes",
+      noPendingToday: "Aucune commande en attente aujourd'hui.",
+      allOrdersTitle: "📜 Historique des commandes (Payées, En attente & Annulées)",
+      noOrdersYet: "Aucune commande enregistrée pour le moment.",
+      badgePaid: "Payée",
+      badgePending: "En attente",
+      badgeCancelled: "Annulée",
+      roomLabelShort: "Chambre :",
+      collectNowBtn: "✔ Encaisser",
+      editBtn: "Modifier",
+      deleteBtn: "Supprimer",
+      cancelBtn: "Annuler",
+      expensesTitle: "💸 Dépenses, Approvisionnements & Dépenses personnelles",
+      expTypeSupply: "Stock / Fournitures",
+      expTypePersonal: "Dépense personnelle",
+      expTypeCustody: "Caisse / Exploitation",
+      expTitlePlaceholder: "Libellé de la dépense",
+      expAmountPlaceholder: "Montant en EGP",
+      addExpenseBtn: "Ajouter une dépense",
+      expDateFilterLabel: "Afficher les dépenses d'une date précise :",
+      showAllBtn: "Tout afficher",
+      noExpensesMatch: "Aucune dépense ne correspond à la date sélectionnée.",
+      pastOrdersSecTitle: "✏️ Modifier les anciennes commandes",
+      hideSecBtn: "Masquer la section ✕",
+      pastDateLabel: "Date de commande",
+      pastQueryLabel: "Rechercher par N° commande, chambre ou article",
+      pastQueryPlaceholder: "ex. ORD- ou 105 ou Mangue",
+      noPastOrdersMatch: "Aucune ancienne commande correspondante.",
+      periodReportTitle: "📈 Rapports par période (Du — Au) & Conversion EGP",
+      fromDateLabel: "Date de début",
+      toDateLabel: "Date de fin",
+      reportCurrModeLabel: "Mode d'affichage des devises dans le rapport",
+      reportCurrOriginal: "Devises d'origine — Sans conversion",
+      reportCurrEgp: "Convertir toutes les devises en EGP",
+      showReportBtn: "Afficher le rapport",
+      repPaidOrig: "Ventes encaissées — Devises d'origine",
+      repPendingOrig: "Commandes en attente — Devises d'origine",
+      repPaidEgp: "Ventes encaissées — Équivalent EGP",
+      repPendingEgp: "Commandes en attente — Équivalent EGP",
+      repExpEgp: "Dépenses (EGP)",
+      repNetEgp: "Net de la période (Équivalent EGP)",
+      fxSettingsTitle: "💱 Paramètres des taux de change",
+      fxSettingsDesc: "Définissez la valeur du dollar et de l'euro par rapport à la livre égyptienne.",
+      fxUsdLabel: "Combien vaut 1 USD en EGP ?",
+      fxEurLabel: "Combien vaut 1 EUR en EGP ?",
+      saveFxBtn: "💾 Enregistrer les taux",
+      itemsManageTitle: "🍹 Gérer les catégories, articles & images",
+      chooseCatLabel: "Choisir la catégorie",
+      chooseItemLabel: "Choisir l'article",
+      nameArLabel: "Nom de l'article (Arabe)",
+      nameEnLabel: "Nom de l'article (Anglais)",
+      priceEgpLabel: "Prix (EGP)",
+      priceUsdOptLabel: "Prix de l'article en USD (Optionnel)",
+      priceEurOptLabel: "Prix de l'article en EUR (Optionnel)",
+      imgUrlLabel: "URL de l'image de l'article",
+      imgFileLabel: "Ou choisir une image sur l'appareil",
+      saveItemBtn: "Enregistrer l'article",
+      resetImgBtn: "Restaurer l'image par défaut",
+      histSalesTitle: "🕒 Ajouter des ventes antérieures",
+      histDateLabel: "Date de vente antérieure",
+      histItemLabel: "Article",
+      histCurrLabel: "Devise des ventes antérieures",
+      histPriceLabel: "Prix (Optionnel)",
+      histPricePlaceholder: "Prix dans la devise choisie",
+      histQtyLabel: "Quantité",
+      histRoomLabel: "Numéro de chambre / Remarque",
+      histRoomPlaceholder: "ex. Chambre 110",
+      addHistSaleBtn: "Enregistrer la vente antérieure",
+      accountsTitle: "🔐 Comptes & Autorisations (PIN)",
+      rolePrefix: "Rôle :",
+      switchAccBtn: "Changer de compte",
+      activeAccLabel: "Actif",
+      newAccNamePlaceholder: "Nom du nouveau compte",
+      roleCashier: "Caissier (Cashier)",
+      roleStaff: "Personnel (Staff)",
+      roleManager: "Manager",
+      newAccPinPlaceholder: "Code PIN (ex. 1234)",
+      addAccBtn: "Ajouter un compte",
+      toneQrBackupTitle: "🔔 Sonnerie, QR, Devises & Sauvegarde",
+      toneLabel: "Sonnerie d'alerte",
+      toneChime: "Carillon marin doux",
+      toneBell: "Cloche rapide de commande",
+      toneCustom: "Audio personnalisé de l'appareil",
+      audioFileLabel: "Choisir un fichier audio sur l'appareil",
+      testToneBtn: "▶ Tester la sonnerie",
+      extQrLabel: "Ancien lien QR / Menu alternatif",
+      saveExtQrBtn: "Enregistrer le lien QR",
+      openExtQrBtn: "Ouvrir le lien externe",
+      exportBackupBtn: "💾 Enregistrer une sauvegarde dans Freshly Backups",
+      importBackupBtn: "Importer une sauvegarde JSON",
+      notifPanelTitle: "🔔 Notifications du téléphone",
+      notifPanelDesc: "Activez les notifications Freshly pour être alerté lors d'une nouvelle commande QR.",
+      openNotifSettingsBtn: "Ouvrir les paramètres de notification du téléphone",
+      testNotifBtn: "Tester la notification",
+      notifHint: "Si l'état est Bloqué, autorisez les notifications dans les paramètres du téléphone.",
+      syncPanelTitle: "📡 Recevoir les commandes du menu QR dans cette application",
+      syncPanelDesc: "Connectez-vous avec un compte Firebase autorisé pour lire les commandes Freshly.",
+      syncEmailPlaceholder: "E-mail du compte Firebase",
+      syncPassPlaceholder: "Mot de passe du compte Firebase",
+      connectSyncBtn: "Activer la réception des commandes",
+      disconnectSyncBtn: "Déconnexion de la synchro",
+      syncStatusPrefix: "État de synchro :",
+      syncDisconnected: "Déconnecté",
+      dailyModalTitle: "Gérer les spécialités du jour",
+      dailySearchPlaceholder: "Rechercher une boisson...",
+      dailySelectedCount: (n) => `Articles sélectionnés : ${n}`,
+      saveDailyBtn: "💾 Enregistrer les spécialités",
+      cancelModalBtn: "Annuler",
+      editOrderModalTitle: "Modifier la commande / facture",
+      editRoomLabel: "Numéro de chambre / table",
+      editTotalEgpLabel: "Total en EGP",
+      editTotalUsdLabel: "Total en USD",
+      editTotalEurLabel: "Total en EUR",
+      editStatusLabel: "Statut",
+      saveOrderEditBtn: "Enregistrer les modifications"
+    },
+    ru: {
+      brandTag: "Good Drinks... Good Mood",
+      lockBtn: "🔒 Блокировка",
+      lockTitle: "FRESHLY · PREMIER",
+      lockDesc: "Введите PIN-код для входа в систему",
+      lockPinPlaceholder: "PIN-код",
+      lockEnterBtn: "Войти",
+      lockErrPin: "Неверный PIN-код",
+      onlineBadge: "● Онлайн (Облако + Офлайн)",
+      offlineBadge: "● Офлайн-режим (Локально)",
+      accountPrefix: "Аккаунт:",
+      fxBadge: (usd, eur) => `Курс: $1 = ${usd} EGP | €1 = ${eur} EGP`,
+      navHome: "🏠 Главная",
+      navMenu: "🍹 Меню",
+      navInvoice: "🧾 Касса",
+      navOrders: "📊 Заказы и учёт",
+      navSettings: "⚙️ Настройки",
+      dailyTitle: "⭐ Предложения дня",
+      dailyManageBtn: "✚ Настроить предложения",
+      dailyEmpty: "На сегодня напитки дня ещё не выбраны.",
+      roomSearchTitle: "🔎 Поиск по номеру комнаты",
+      roomSearchPlaceholder: "Введите номер комнаты или стола (напр. 102)",
+      searchBtn: "Найти",
+      clearBtn: "Очистить",
+      roomSearchEmpty: "Заказов по этому номеру не найдено.",
+      roomSearchTotal: (total, count) => `Итого по комнате: ${total} (${count} заказов)`,
+      homeStatsTitle: "📊 Сводка за сегодня",
+      statTodaySales: "Продажи за сегодня",
+      statTodayPending: "Ожидают оплаты",
+      statTodayExp: "Расходы за сегодня",
+      statTodayNet: "Итог за сегодня",
+      menuTitle: "📋 Меню и категории",
+      allCat: "Все",
+      addBtn: "+ Добавить",
+      posTitle: "🧾 Касса и текущий счёт",
+      roomLabel: "Номер комнаты / стола",
+      roomPlaceholder: "напр. Комната 205 или Стол 4",
+      noteLabel: "Имя гостя / Заметка",
+      notePlaceholder: "Необязательно",
+      payMethodLabel: "Способ оплаты",
+      payCash: "Наличные",
+      payCard: "Карта / Visa",
+      cartEmpty: "Корзина пуста — нажмите на товар, чтобы добавить.",
+      totalPrefix: "Итого:",
+      payNowBtn: "✅ Подтвердить и оплатить",
+      savePendingBtn: "⏳ Сохранить как неоплаченный заказ",
+      clearCartBtn: "Очистить корзину",
+      cartDockTitle: "🛒 Корзина",
+      cartSummaryText: (count, totalsStr) => `${count} шт. · ${totalsStr || "0"} · Нажмите для просмотра`,
+      lineCurrencyBoxTitle: "Валюта и цена следующей позиции",
+      lineCurrencyLabel: "Валюта",
+      currEgpOpt: "Египетский фунт EGP",
+      currUsdOpt: "Доллар США USD",
+      currEurOpt: "Евро EUR",
+      linePriceLabel: "Своя цена позиции (Необязательно)",
+      linePricePlaceholder: "Оставьте пустым для цены из меню",
+      linePriceHint: "Каждая позиция сохраняет свою валюту и цену и может быть изменена в корзине.",
+      adjBoxTitle: "Скидка и налог — Фиксированные суммы по валютам",
+      discEgpLabel: "Скидка (EGP)",
+      taxEgpLabel: "Налог (EGP)",
+      discUsdLabel: "Скидка (USD)",
+      taxUsdLabel: "Налог (USD)",
+      discEurLabel: "Скидка (EUR)",
+      taxEurLabel: "Налог (EUR)",
+      adjHint: "Скидка и налог указываются в денежных единицах, а не в процентах.",
+      unitPriceEditLabel: (c) => `Изменить цену за шт. (${c})`,
+      unitPriceLabel: "Цена за шт.:",
+      subtotalLine: (c) => `${c} — Подытог`,
+      discountLine: (c) => `Скидка ${c}`,
+      taxLine: (c) => `Налог ${c}`,
+      totalLine: (c) => `Итого ${c}`,
+      pendingOrdersTitle: "⏳ Заказы, ожидающие оплаты",
+      closeShiftBtn: "🔒 Закрыть смену и завершить день",
+      editPastOrdersBtn: "✏️ Редактировать прошлые заказы",
+      noPendingToday: "На сегодня нет неоплаченных заказов.",
+      allOrdersTitle: "📜 Журнал заказов (Оплаченные, Ожидающие и Отменённые)",
+      noOrdersYet: "Заказов пока нет.",
+      badgePaid: "Оплачен",
+      badgePending: "Ожидает",
+      badgeCancelled: "Отменён",
+      roomLabelShort: "Комната:",
+      collectNowBtn: "✔ Принять оплату",
+      editBtn: "Изменить",
+      deleteBtn: "Удалить",
+      cancelBtn: "Отменить",
+      expensesTitle: "💸 Расходы, закупки и личные траты",
+      expTypeSupply: "Закупка / Сырьё",
+      expTypePersonal: "Личный расход",
+      expTypeCustody: "Подотчёт / Хознужды",
+      expTitlePlaceholder: "Описание расхода",
+      expAmountPlaceholder: "Сумма в EGP",
+      addExpenseBtn: "Добавить расход",
+      expDateFilterLabel: "Показать расходы за выбранную дату:",
+      showAllBtn: "Показать все",
+      noExpensesMatch: "Нет расходов за выбранную дату.",
+      pastOrdersSecTitle: "✏️ Редактирование прошлых заказов",
+      hideSecBtn: "Скрыть раздел ✕",
+      pastDateLabel: "Дата заказа",
+      pastQueryLabel: "Поиск по № заказа, комнате или позиции",
+      pastQueryPlaceholder: "напр. ORD- или 105 или Манго",
+      noPastOrdersMatch: "Подходящих прошлых заказов не найдено.",
+      periodReportTitle: "📈 Отчёты за период (С — По) и пересчёт в EGP",
+      fromDateLabel: "Дата с",
+      toDateLabel: "Дата по",
+      reportCurrModeLabel: "Режим отображения валют в отчёте",
+      reportCurrOriginal: "Исходные валюты — Без пересчёта",
+      reportCurrEgp: "Пересчитать все валюты в EGP",
+      showReportBtn: "Показать отчёт",
+      repPaidOrig: "Оплаченные продажи — Исходные валюты",
+      repPendingOrig: "Ожидающие заказы — Исходные валюты",
+      repPaidEgp: "Оплаченные продажи — В пересчёте на EGP",
+      repPendingEgp: "Ожидающие заказы — В пересчёте на EGP",
+      repExpEgp: "Расходы (EGP)",
+      repNetEgp: "Чистый итог за период (В EGP)",
+      fxSettingsTitle: "💱 Настройки курсов валют",
+      fxSettingsDesc: "Укажите курсы доллара и евро к египетскому фунту для счетов и отчётов.",
+      fxUsdLabel: "Сколько EGP стоит 1 USD?",
+      fxEurLabel: "Сколько EGP стоит 1 EUR?",
+      saveFxBtn: "💾 Сохранить курсы валют",
+      itemsManageTitle: "🍹 Управление категориями, позициями и фото",
+      chooseCatLabel: "Выберите категорию",
+      chooseItemLabel: "Выберите позицию",
+      nameArLabel: "Название позиции (Арабский)",
+      nameEnLabel: "Название позиции (Английский)",
+      priceEgpLabel: "Цена (EGP)",
+      priceUsdOptLabel: "Цена позиции в USD (Необязательно)",
+      priceEurOptLabel: "Цена позиции в EUR (Необязательно)",
+      imgUrlLabel: "Ссылка на фото позиции",
+      imgFileLabel: "Или выберите фото с устройства",
+      saveItemBtn: "Сохранить изменения позиции",
+      resetImgBtn: "Вернуть стандартное фото",
+      histSalesTitle: "🕒 Добавить прошлые продажи",
+      histDateLabel: "Дата прошлой продажи",
+      histItemLabel: "Позиция",
+      histCurrLabel: "Валюта прошлой продажи",
+      histPriceLabel: "Цена (Необязательно)",
+      histPricePlaceholder: "Цена в выбранной валюте",
+      histQtyLabel: "Количество",
+      histRoomLabel: "Номер комнаты / Заметка",
+      histRoomPlaceholder: "напр. Комната 110",
+      addHistSaleBtn: "Записать прошлую продажу",
+      accountsTitle: "🔐 Аккаунты и права доступа (PIN)",
+      rolePrefix: "Роль:",
+      switchAccBtn: "Сменить аккаунт",
+      activeAccLabel: "Активен",
+      newAccNamePlaceholder: "Имя нового аккаунта",
+      roleCashier: "Кассир (Cashier)",
+      roleStaff: "Персонал (Staff)",
+      roleManager: "Менеджер (Manager)",
+      newAccPinPlaceholder: "PIN-код (напр. 1234)",
+      addAccBtn: "Добавить аккаунт",
+      toneQrBackupTitle: "🔔 Звук заказа, QR, валюты и резервная копия",
+      toneLabel: "Звук уведомления",
+      toneChime: "Спокойный морской звон",
+      toneBell: "Быстрый звонок заказа",
+      toneCustom: "Свой аудиофайл с устройства",
+      audioFileLabel: "Выбрать аудиофайл с устройства",
+      testToneBtn: "▶ Проверить звук",
+      extQrLabel: "Старая ссылка QR / Альтернативное меню",
+      saveExtQrBtn: "Сохранить ссылку QR",
+      openExtQrBtn: "Открыть внешнюю ссылку",
+      exportBackupBtn: "💾 Сохранить копию в папку Freshly Backups",
+      importBackupBtn: "Импортировать JSON-копию",
+      notifPanelTitle: "🔔 Уведомления телефона",
+      notifPanelDesc: "Включите уведомления Freshly, чтобы получать оповещения о новых заказах из QR-меню.",
+      openNotifSettingsBtn: "Открыть настройки уведомлений телефона",
+      testNotifBtn: "Проверить уведомление",
+      notifHint: "Если статус Blocked, разрешите уведомления в открывшихся настройках телефона.",
+      syncPanelTitle: "📡 Приём заказов из QR-меню в этом приложении",
+      syncPanelDesc: "Войдите через авторизованный аккаунт Firebase для чтения заказов Freshly.",
+      syncEmailPlaceholder: "Email аккаунта Firebase",
+      syncPassPlaceholder: "Пароль аккаунта Firebase",
+      connectSyncBtn: "Включить приём заказов",
+      disconnectSyncBtn: "Выйти из синхронизации",
+      syncStatusPrefix: "Статус синхронизации:",
+      syncDisconnected: "Не подключено",
+      dailyModalTitle: "Настройка предложений дня",
+      dailySearchPlaceholder: "Поиск напитка...",
+      dailySelectedCount: (n) => `Выбрано позиций: ${n}`,
+      saveDailyBtn: "💾 Сохранить предложения",
+      cancelModalBtn: "Отмена",
+      editOrderModalTitle: "Изменить заказ / счёт",
+      editRoomLabel: "Номер комнаты / стола",
+      editTotalEgpLabel: "Итого в EGP",
+      editTotalUsdLabel: "Итого в USD",
+      editTotalEurLabel: "Итого в EUR",
+      editStatusLabel: "Статус",
+      saveOrderEditBtn: "Сохранить изменения"
+    }
+  };
+
+  function t(key, ...args) {
+    const lang = (typeof state !== "undefined" && UI_I18N[state.lang]) ? state.lang : "ar";
+    const dict = UI_I18N[lang] || UI_I18N.ar;
+    const val = dict[key] !== undefined ? dict[key] : (UI_I18N.ar[key] !== undefined ? UI_I18N.ar[key] : key);
+    return typeof val === "function" ? val(...args) : val;
+  }
+
+  function setText(selectorOrEl, text) {
+    const el = typeof selectorOrEl === "string" ? document.querySelector(selectorOrEl) : selectorOrEl;
+    if (el && typeof text === "string") el.textContent = text;
+  }
+
+  function setPlaceholder(selectorOrEl, text) {
+    const el = typeof selectorOrEl === "string" ? document.querySelector(selectorOrEl) : selectorOrEl;
+    if (el && typeof text === "string") el.placeholder = text;
+  }
+
+  function setPrevLabelText(inputId, text) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const prev = inp.previousElementSibling;
+    if (prev && prev.tagName === "LABEL") prev.textContent = text;
+  }
+
+  function localizeStaticDOM() {
+    setText(".brand-tag", t("brandTag"));
+    const lockBtn = document.querySelector('#currBar button[onclick="openLockScreen()"]');
+    if (lockBtn) lockBtn.textContent = t("lockBtn");
+
+    setText("#lockScreen .lock-card > div:nth-child(1)", t("lockTitle"));
+    setText("#lockScreen .lock-card > div:nth-child(2)", t("lockDesc"));
+    setPlaceholder("#lockPinInput", t("lockPinPlaceholder"));
+    setText('#lockScreen button[onclick="unlockApp()"]', t("lockEnterBtn"));
+
+    setText("#nav-home", t("navHome"));
+    setText("#nav-menu", t("navMenu"));
+    setText("#nav-invoice", t("navInvoice"));
+    setText("#nav-orders", t("navOrders"));
+    setText("#nav-settings", t("navSettings"));
+
+    setText("#tab-home .daily-box > div:first-child > div:first-child", t("dailyTitle"));
+    setText('#tab-home button[onclick="openDailyModal()"]', t("dailyManageBtn"));
+    setText("#tab-home .panel:nth-of-type(1) h3", t("roomSearchTitle"));
+    setPlaceholder("#roomSearchInput", t("roomSearchPlaceholder"));
+    setText('#tab-home button[onclick="searchByRoom()"]', t("searchBtn"));
+    setText('#tab-home button[onclick="clearRoomSearch()"]', t("clearBtn"));
+    setText("#tab-home .panel:nth-of-type(2) h3", t("homeStatsTitle"));
+
+    setText("#tab-menu h3", t("menuTitle"));
+
+    setText("#tab-invoice > .panel > h3", t("posTitle"));
+    setPrevLabelText("orderRoomInput", t("roomLabel"));
+    setPlaceholder("#orderRoomInput", t("roomPlaceholder"));
+    setPrevLabelText("orderNoteInput", t("noteLabel"));
+    setPlaceholder("#orderNoteInput", t("notePlaceholder"));
+    setPrevLabelText("orderPayMethod", t("payMethodLabel"));
+    const paySel = document.getElementById("orderPayMethod");
+    if (paySel && paySel.options.length >= 2) {
+      paySel.options[0].text = t("payCash");
+      paySel.options[1].text = t("payCard");
+    }
+    setText('#tab-invoice button[onclick="submitOrder(\'paid\')"]', t("payNowBtn"));
+    setText('#tab-invoice button[onclick="submitOrder(\'pending\')"]', t("savePendingBtn"));
+    setText('#tab-invoice button[onclick="clearCart()"]', t("clearCartBtn"));
+
+    const lineBox = document.getElementById("posLineCurrency")?.closest(".panel");
+    if (lineBox) {
+      const b = lineBox.querySelector(":scope > b");
+      if (b) b.textContent = t("lineCurrencyBoxTitle");
+      const hint = lineBox.querySelector(":scope > div:last-child");
+      if (hint) hint.textContent = t("linePriceHint");
+    }
+    setPrevLabelText("posLineCurrency", t("lineCurrencyLabel"));
+    const posCurr = document.getElementById("posLineCurrency");
+    if (posCurr && posCurr.options.length >= 3) {
+      posCurr.options[0].text = t("currEgpOpt");
+      posCurr.options[1].text = t("currUsdOpt");
+      posCurr.options[2].text = t("currEurOpt");
+    }
+    setPrevLabelText("posLinePrice", t("linePriceLabel"));
+    setPlaceholder("#posLinePrice", t("linePricePlaceholder"));
+
+    const adjBox = document.getElementById("cartAdjustmentsBox");
+    if (adjBox) {
+      const b = adjBox.querySelector(":scope > b");
+      if (b) b.textContent = t("adjBoxTitle");
+      const hint = adjBox.querySelector(":scope > div:last-child");
+      if (hint) hint.textContent = t("adjHint");
+    }
+    setPrevLabelText("cartDiscountEGP", t("discEgpLabel"));
+    setPrevLabelText("cartTaxEGP", t("taxEgpLabel"));
+    setPrevLabelText("cartDiscountUSD", t("discUsdLabel"));
+    setPrevLabelText("cartTaxUSD", t("taxUsdLabel"));
+    setPrevLabelText("cartDiscountEUR", t("discEurLabel"));
+    setPrevLabelText("cartTaxEUR", t("taxEurLabel"));
+
+    const cartToggle = document.getElementById("freshlyCartToggle");
+    if (cartToggle && cartToggle.firstElementChild) {
+      cartToggle.firstElementChild.textContent = t("cartDockTitle");
+    }
+
+    const ordersTab = document.getElementById("tab-orders");
+    if (ordersTab) {
+      const panels = ordersTab.querySelectorAll(":scope > .panel");
+      if (panels[0]) {
+        const h = panels[0].querySelector("h3");
+        if (h) h.textContent = t("pendingOrdersTitle");
+      }
+      if (panels[1]) {
+        const h = panels[1].querySelector("h3");
+        if (h) h.textContent = t("allOrdersTitle");
+      }
+      if (panels[2]) {
+        const h = panels[2].querySelector("h3");
+        if (h) h.textContent = t("expensesTitle");
+        const expType = document.getElementById("expenseType");
+        if (expType && expType.options.length >= 3) {
+          expType.options[0].text = t("expTypeSupply");
+          expType.options[1].text = t("expTypePersonal");
+          expType.options[2].text = t("expTypeCustody");
+        }
+        setPlaceholder("#expenseTitle", t("expTitlePlaceholder"));
+        setPlaceholder("#expenseAmountEGP", t("expAmountPlaceholder"));
+        setText('#tab-orders button[onclick="addExpense()"]', t("addExpenseBtn"));
+      }
+      if (panels[3]) {
+        const h = panels[3].querySelector("h3");
+        if (h) h.textContent = t("periodReportTitle");
+        setPrevLabelText("reportFromDate", t("fromDateLabel"));
+        setPrevLabelText("reportToDate", t("toDateLabel"));
+        setPrevLabelText("reportCurrencyMode", t("reportCurrModeLabel"));
+        const repMode = document.getElementById("reportCurrencyMode");
+        if (repMode && repMode.options.length >= 2) {
+          repMode.options[0].text = t("reportCurrOriginal");
+          repMode.options[1].text = t("reportCurrEgp");
+        }
+        setText('#tab-orders button[onclick="renderPeriodReport()"]', t("showReportBtn"));
+      }
+    }
+
+    const closeShiftBtn = document.querySelector('#freshlyShiftBar button[onclick="freshlyCloseShift()"]');
+    if (closeShiftBtn) closeShiftBtn.textContent = t("closeShiftBtn");
+    const editPastBtn = document.querySelector('#freshlyShiftBar button[onclick="freshlyOpenPastOrdersSection()"]');
+    if (editPastBtn) editPastBtn.textContent = t("editPastOrdersBtn");
+
+    const pastSec = document.getElementById("freshlyPastOrdersSection");
+    if (pastSec) {
+      setText("#freshlyPastOrdersSection h3", t("pastOrdersSecTitle"));
+      setText('#freshlyPastOrdersSection button[onclick="freshlyClosePastOrdersSection()"]', t("hideSecBtn"));
+      setPrevLabelText("pastOrdersFilterDate", t("pastDateLabel"));
+      setPrevLabelText("pastOrdersFilterQuery", t("pastQueryLabel"));
+      setPlaceholder("#pastOrdersFilterQuery", t("pastQueryPlaceholder"));
+    }
+
+    const expFilterWrap = document.getElementById("freshlyExpensesDateFilter")?.parentElement;
+    if (expFilterWrap) {
+      const lbl = expFilterWrap.querySelector("label");
+      if (lbl) lbl.textContent = t("expDateFilterLabel");
+      const showAllBtn = expFilterWrap.querySelector("button");
+      if (showAllBtn) showAllBtn.textContent = t("showAllBtn");
+    }
+
+    const fxPanel = document.getElementById("exchangeRatesPanel");
+    if (fxPanel) {
+      setText("#exchangeRatesPanel h3", t("fxSettingsTitle"));
+      const desc = fxPanel.querySelector(":scope > div:first-of-type");
+      if (desc) desc.textContent = t("fxSettingsDesc");
+      setPrevLabelText("fxUsdInput", t("fxUsdLabel"));
+      setPrevLabelText("fxEurInput", t("fxEurLabel"));
+      setText('#exchangeRatesPanel button[onclick="saveFxRates()"]', t("saveFxBtn"));
+    }
+
+    const settingsTab = document.getElementById("tab-settings");
+    if (settingsTab) {
+      const sPanels = settingsTab.querySelectorAll(":scope > .panel");
+      // sPanels[1] = items management
+      if (sPanels[1]) {
+        const h = sPanels[1].querySelector("h3");
+        if (h) h.textContent = t("itemsManageTitle");
+        setPrevLabelText("manageCategorySelect", t("chooseCatLabel"));
+        setPrevLabelText("manageItemSelect", t("chooseItemLabel"));
+        setPrevLabelText("manageItemNameAr", t("nameArLabel"));
+        setPrevLabelText("manageItemNameEn", t("nameEnLabel"));
+        setPrevLabelText("manageItemPriceEGP", t("priceEgpLabel"));
+        setPrevLabelText("manageItemPriceUSD", t("priceUsdOptLabel"));
+        setPrevLabelText("manageItemPriceEUR", t("priceEurOptLabel"));
+        setPrevLabelText("manageItemImageUrl", t("imgUrlLabel"));
+        setPrevLabelText("manageItemSelect", t("chooseItemLabel"));
+        const fileInputs = sPanels[1].querySelectorAll('input[type="file"]');
+        if (fileInputs[0] && fileInputs[0].previousElementSibling) {
+          fileInputs[0].previousElementSibling.textContent = t("imgFileLabel");
+        }
+        setText('#tab-settings button[onclick="saveItemEdits()"]', t("saveItemBtn"));
+        setText('#tab-settings button[onclick="resetItemImageToDefault()"]', t("resetImgBtn"));
+      }
+      // sPanels[2] = historical sales
+      if (sPanels[2]) {
+        const h = sPanels[2].querySelector("h3");
+        if (h) h.textContent = t("histSalesTitle");
+        setPrevLabelText("histDate", t("histDateLabel"));
+        setPrevLabelText("histItemSelect", t("histItemLabel"));
+        setPrevLabelText("histCurrency", t("histCurrLabel"));
+        setPrevLabelText("histPrice", t("histPriceLabel"));
+        setPlaceholder("#histPrice", t("histPricePlaceholder"));
+        setPrevLabelText("histQty", t("histQtyLabel"));
+        setPrevLabelText("histRoom", t("histRoomLabel"));
+        setPlaceholder("#histRoom", t("histRoomPlaceholder"));
+        setText('#tab-settings button[onclick="addHistoricalSale()"]', t("addHistSaleBtn"));
+      }
+      // sPanels[3] = accounts
+      if (sPanels[3]) {
+        const h = sPanels[3].querySelector("h3");
+        if (h) h.textContent = t("accountsTitle");
+        setPlaceholder("#newAccName", t("newAccNamePlaceholder"));
+        const roleSel = document.getElementById("newAccRole");
+        if (roleSel && roleSel.options.length >= 3) {
+          roleSel.options[0].text = t("roleCashier");
+          roleSel.options[1].text = t("roleStaff");
+          roleSel.options[2].text = t("roleManager");
+        }
+        setPlaceholder("#newAccPin", t("newAccPinPlaceholder"));
+        setText('#tab-settings button[onclick="addAccount()"]', t("addAccBtn"));
+      }
+      // sPanels[4] = tone, qr, backup
+      if (sPanels[4]) {
+        const h = sPanels[4].querySelector("h3");
+        if (h) h.textContent = t("toneQrBackupTitle");
+        setPrevLabelText("tonePresetSelect", t("toneLabel"));
+        const toneSel = document.getElementById("tonePresetSelect");
+        if (toneSel && toneSel.options.length >= 3) {
+          toneSel.options[0].text = t("toneChime");
+          toneSel.options[1].text = t("toneBell");
+          toneSel.options[2].text = t("toneCustom");
+        }
+        const audioInp = sPanels[4].querySelector('input[type="file"][accept^="audio"]');
+        if (audioInp && audioInp.previousElementSibling) {
+          audioInp.previousElementSibling.textContent = t("audioFileLabel");
+        }
+        setText('#tab-settings button[onclick="playOrderTone()"]', t("testToneBtn"));
+        const qrInp = document.getElementById("externalQrUrl");
+        if (qrInp && qrInp.previousElementSibling && qrInp.previousElementSibling.tagName === "LABEL") {
+          qrInp.previousElementSibling.textContent = t("extQrLabel");
+        }
+        setText('#tab-settings button[onclick="saveExternalQr()"]', t("saveExtQrBtn"));
+        setText('#tab-settings button[onclick="openExternalQr()"]', t("openExtQrBtn"));
+        setText('#tab-settings button[onclick="exportBackupJson()"]', t("exportBackupBtn"));
+        const impBtn = sPanels[4].querySelector('button[onclick*="backupImportFile"]');
+        if (impBtn) impBtn.textContent = t("importBackupBtn");
+      }
+    }
+
+    const notifPanel = document.getElementById("freshlyNotificationPanel");
+    if (notifPanel) {
+      setText("#freshlyNotificationPanel h3", t("notifPanelTitle"));
+      const pDesc = notifPanel.querySelector(":scope > div:nth-of-type(1)");
+      if (pDesc) pDesc.textContent = t("notifPanelDesc");
+      setText('#freshlyNotificationPanel button[onclick="openFreshlyNotificationSettings()"]', t("openNotifSettingsBtn"));
+      setText('#freshlyNotificationPanel button[onclick="testFreshlyNotification()"]', t("testNotifBtn"));
+      const pHint = notifPanel.querySelector(":scope > div:last-of-type");
+      if (pHint) pHint.textContent = t("notifHint");
+    }
+
+    const syncPanel = document.getElementById("firebaseOrderSyncPanel");
+    if (syncPanel) {
+      setText("#firebaseOrderSyncPanel h3", t("syncPanelTitle"));
+      const sDesc = syncPanel.querySelector(":scope > div:nth-of-type(1)");
+      if (sDesc) sDesc.textContent = t("syncPanelDesc");
+      setPlaceholder("#firebaseSyncEmail", t("syncEmailPlaceholder"));
+      setPlaceholder("#firebaseSyncPassword", t("syncPassPlaceholder"));
+      setText('#firebaseOrderSyncPanel button[onclick="connectFirebaseOrderSync()"]', t("connectSyncBtn"));
+      setText('#firebaseOrderSyncPanel button[onclick="disconnectFirebaseOrderSync()"]', t("disconnectSyncBtn"));
+      const syncStatusEl = document.getElementById("firebaseSyncStatus");
+      if (syncStatusEl && (!freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser)) {
+        syncStatusEl.textContent = `${t("syncStatusPrefix")} ${t("syncDisconnected")}`;
+      }
+    }
+
+    const dailyModal = document.getElementById("dailyModal");
+    if (dailyModal) {
+      setText("#dailyModal .modal-card > div:first-child > strong", t("dailyModalTitle"));
+      setText('#dailyModal .modal-card > div:first-child > button[onclick="closeDailyModal()"]', "✕");
+      setPlaceholder("#dailySearchInput", t("dailySearchPlaceholder"));
+      setText('#dailyModal button[onclick="saveDailyChoices()"]', t("saveDailyBtn"));
+      setText('#dailyModal button[onclick="closeDailyModal()"]', t("cancelModalBtn"));
+    }
+
+    const editModal = document.getElementById("editOrderModal");
+    if (editModal) {
+      setText("#editOrderModal .modal-card > div:first-child > strong", t("editOrderModalTitle"));
+      setText('#editOrderModal .modal-card > div:first-child > button[onclick="closeEditOrderModal()"]', "✕");
+      setPrevLabelText("editOrderRoom", t("editRoomLabel"));
+      setPrevLabelText("editOrderTotalEGP", t("editTotalEgpLabel"));
+      setPrevLabelText("editOrderTotalUSD", t("editTotalUsdLabel"));
+      setPrevLabelText("editOrderTotalEUR", t("editTotalEurLabel"));
+      setPrevLabelText("editOrderStatus", t("editStatusLabel"));
+      const stSel = document.getElementById("editOrderStatus");
+      if (stSel && stSel.options.length >= 3) {
+        stSel.options[0].text = t("badgePaid");
+        stSel.options[1].text = t("badgePending");
+        stSel.options[2].text = t("badgeCancelled");
+      }
+      setText('#editOrderModal button[onclick="saveOrderEdit()"]', t("saveOrderEditBtn"));
+      setText('#editOrderModal button[onclick="closeEditOrderModal()"]', t("cancelModalBtn"));
+    }
+  }
+
+  // Wrap key functions so dynamic content also respects the selected language
+  const origUpdateNetBadge = typeof updateNetBadge === "function" ? updateNetBadge : null;
+  window.updateNetBadge = function () {
+    const online = navigator.onLine;
+    const el = document.getElementById("netBadge");
+    if (!el) return;
+    el.textContent = online ? t("onlineBadge") : t("offlineBadge");
+    el.style.color = online ? "#15803d" : "#b45309";
+  };
+
+  const origRenderTopBadges = typeof renderTopBadges === "function" ? renderTopBadges : null;
+  window.renderTopBadges = function () {
+    const acc = getCurrentAccount();
+    setText("#activeAccountBadge", `${t("accountPrefix")} ${acc.name}`);
+    setText("#fxSummaryBadge", t("fxBadge", state.fx.USD, state.fx.EUR));
+  };
+
+  const origRenderDaily = typeof renderDaily === "function" ? renderDaily : null;
+  window.renderDaily = function () {
+    const localeMap = { ar: "ar-EG", en: "en-US", de: "de-DE", fr: "fr-FR", ru: "ru-RU" };
+    const loc = localeMap[state.lang] || "ar-EG";
+    setText("#todayDateLabel", new Intl.DateTimeFormat(loc, {
+      weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Africa/Cairo"
+    }).format(new Date()));
+    const dailyItems = state.items.filter(i => state.dailyIds.includes(i.id));
+    document.getElementById("dailyGrid").innerHTML = dailyItems.length
+      ? dailyItems.map(i => itemCardHtml(i, true)).join("")
+      : `<div style="color:#fff;">${t("dailyEmpty")}</div>`;
+  };
+
+  const origUpdateDailyCount = typeof updateDailySelectionCount === "function" ? updateDailySelectionCount : null;
+  window.updateDailySelectionCount = function () {
+    const el = document.getElementById("dailySelectionCount");
+    if (el) el.textContent = t("dailySelectedCount", dailyDraftIds.length);
+  };
+
+  const origItemCardHtml = typeof itemCardHtml === "function" ? itemCardHtml : null;
+  window.itemCardHtml = function (item, showAddBtn = true) {
+    const title = (item.names && (item.names[state.lang] || item.names.ar)) || "";
+    const lineCurrency = document.getElementById("posLineCurrency");
+    const currency = (typeof FRESHLY_CURRENCIES !== "undefined" && FRESHLY_CURRENCIES.includes(lineCurrency && lineCurrency.value))
+      ? lineCurrency.value : (state.curr || "EGP");
+    const price = typeof freshlyItemPrice === "function" ? freshlyItemPrice(item, currency) : item.priceEGP;
+    const priceText = typeof freshlyMoney === "function" ? freshlyMoney(price, currency) : formatMoneyFromEGP(price);
+    return '<div class="card"><img src="' + item.image + '" alt="' + title + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + item.defaultImage + '\'"><div class="card-body"><div class="card-title">' + title + '</div><div class="card-price">' + priceText + '</div>' +
+      (showAddBtn ? '<button class="btn" style="width:100%;" onclick="addToCart(\'' + item.id + '\')">' + t("addBtn") + '</button>' : '') +
+      '</div></div>';
+  };
+
+  const origRenderMenuAndPos = typeof renderMenuAndPos === "function" ? renderMenuAndPos : null;
+  window.renderMenuAndPos = function () {
+    const catButtonsHtml = (activeCat, fnName) =>
+      [`<button class="${activeCat === "all" ? "active" : ""}" onclick="${fnName}('all')">${t("allCat")}</button>`]
+        .concat(CATEGORIES.map(c => `<button class="${activeCat === c.id ? "active" : ""}" onclick="${fnName}('${c.id}')">${(c.names && (c.names[state.lang] || c.names.ar)) || c.id}</button>`))
+        .join("");
+
+    document.getElementById("menuCategoryFilters").innerHTML = catButtonsHtml(selectedMenuCat, "selectMenuCat");
+    const menuList = state.items.filter(i => selectedMenuCat === "all" || i.categoryId === selectedMenuCat);
+    document.getElementById("menuItemsGrid").innerHTML = menuList.map(i => itemCardHtml(i, true)).join("");
+
+    document.getElementById("posCategoryFilters").innerHTML = catButtonsHtml(selectedPosCat, "selectPosCat");
+    const posList = state.items.filter(i => selectedPosCat === "all" || i.categoryId === selectedPosCat);
+    document.getElementById("posItemsGrid").innerHTML = posList.map(i => itemCardHtml(i, true)).join("");
+  };
+
+  window.renderCart = function () {
+    const box = document.getElementById("cartItemsBox");
+    if (!box) return;
+    const totals = freshlyCartTotals();
+    if (!cart.length) {
+      box.innerHTML = `<div style="color:#64748b;font-size:12px;">${t("cartEmpty")}</div>`;
+    } else {
+      box.innerHTML = cart.map((line, idx) => {
+        const c = FRESHLY_CURRENCIES.includes(line.currency) ? line.currency : "EGP";
+        const p = Number(line.unitPrice !== undefined ? line.unitPrice : freshlyFromEGP(line.priceEGP, c));
+        return '<div class="list-item"><div style="flex:1;min-width:150px;"><b>' + line.name + '</b><div style="font-size:12px;">' +
+          freshlyMoney(p * line.qty, c) + ' — ' + t("unitPriceLabel") + ' ' + freshlyMoney(p, c) + '</div>' +
+          '<label style="font-size:11px;font-weight:800;">' + t("unitPriceEditLabel", c) + '</label><input type="number" min="0" step="any" value="' + p + '" onchange="setCartLinePrice(' + idx + ',this.value)" style="max-width:160px;margin:3px 0;"></div>' +
+          '<div style="display:flex;align-items:center;gap:6px;"><button class="btn ghost" onclick="changeCartQty(' + idx + ',-1)">-</button><b>' + line.qty + '</b><button class="btn ghost" onclick="changeCartQty(' + idx + ',1)">+</button></div></div>';
+      }).join("");
+    }
+    const parts = [];
+    FRESHLY_CURRENCIES.forEach(c => {
+      if (totals.subtotal[c] || totals.discount[c] || totals.tax[c]) {
+        parts.push('<div style="display:flex;justify-content:space-between;gap:8px;"><span>' + t("subtotalLine", c) + '</span><b>' + freshlyMoney(totals.subtotal[c], c) + '</b></div>');
+        if (totals.discount[c]) parts.push('<div style="display:flex;justify-content:space-between;gap:8px;color:#b91c1c;"><span>' + t("discountLine", c) + '</span><b>-' + freshlyMoney(totals.discount[c], c) + '</b></div>');
+        if (totals.tax[c]) parts.push('<div style="display:flex;justify-content:space-between;gap:8px;"><span>' + t("taxLine", c) + '</span><b>+' + freshlyMoney(totals.tax[c], c) + '</b></div>');
+        parts.push('<div style="display:flex;justify-content:space-between;gap:8px;font-weight:900;"><span>' + t("totalLine", c) + '</span><b>' + freshlyMoney(totals.total[c], c) + '</b></div>');
+      }
+    });
+    document.getElementById("cartTotalText").innerHTML = parts.join("") || `${t("totalPrefix")} 0`;
+    const cartSummary = document.getElementById("freshlyCartSummary");
+    if (cartSummary) {
+      const count = cart.reduce((sum, line) => sum + Number(line.qty || 0), 0);
+      const totalsStr = FRESHLY_CURRENCIES.filter(c => totals.total[c] !== 0).map(c => freshlyMoney(totals.total[c], c)).join(" + ");
+      cartSummary.textContent = t("cartSummaryText", count, totalsStr);
+    }
+  };
+
+  window.freshlyRenderOrderCard = function (order, pendingMode) {
+    const badge = order.status === "paid" ? t("badgePaid") : (order.status === "pending" ? t("badgePending") : t("badgeCancelled"));
+    const managerButtons = canManagerAction()
+      ? '<button class="btn ghost" onclick="openEditOrderModal(\'' + order.id + '\')">' + t("editBtn") + '</button><button class="btn bad" onclick="deleteOrder(\'' + order.id + '\')">' + t("deleteBtn") + '</button>'
+      : '';
+    const cancelButton = order.status !== "cancelled" && canManagerAction()
+      ? '<button class="btn bad" onclick="cancelOrder(\'' + order.id + '\')">' + t("cancelBtn") + '</button>' : '';
+    const settleButton = pendingMode && canCashierOrManagerAction()
+      ? '<button class="btn ok" onclick="settlePendingOrder(\'' + order.id + '\')">' + t("collectNowBtn") + '</button>' : '';
+    const elapsed = pendingMode ? ' (' + elapsedMinutesText(order.createdAt) + ')' : '';
+    return '<div class="list-item"><div style="flex:1;min-width:190px;"><b>' + order.id + '</b> [' + badge + '] — ' + t("roomLabelShort") + ' <b>' + (order.room || '') +
+      '</b>' + elapsed + ' — ' + (order.dateStr || '') + ' ' + (order.timeStr || '') +
+      '<div style="font-size:12px;color:#334155;">' + freshlyOrderLines(order) + '</div>' +
+      '<div style="font-weight:900;">' + freshlyTotalsText(freshlyOrderTotals(order)) + '</div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + settleButton + managerButtons + cancelButton + '</div></div>';
+  };
+
+  window.freshlyRenderPastOrdersList = function () {
+    const container = document.getElementById("pastOrdersEditorList");
+    if (!container) return;
+    const dateVal = (document.getElementById("pastOrdersFilterDate") && document.getElementById("pastOrdersFilterDate").value) || "";
+    const queryVal = ((document.getElementById("pastOrdersFilterQuery") && document.getElementById("pastOrdersFilterQuery").value) || "").trim().toLowerCase();
+
+    const matches = (state.orders || []).filter(o => {
+      const dMatch = !dateVal || String(o.dateStr || "") === dateVal;
+      const qMatch = !queryVal || (
+        String(o.id || "").toLowerCase().includes(queryVal) ||
+        String(o.room || "").toLowerCase().includes(queryVal) ||
+        freshlyOrderLines(o).toLowerCase().includes(queryVal)
+      );
+      return dMatch && qMatch;
+    });
+
+    if (!matches.length) {
+      container.innerHTML = `<div style="color:#64748b;font-size:12px;">${t("noPastOrdersMatch")}</div>`;
+      return;
+    }
+
+    container.innerHTML = matches.slice(0, 50).map(o => {
+      const badge = o.status === "paid" ? t("badgePaid") : (o.status === "pending" ? t("badgePending") : t("badgeCancelled"));
+      return '<div class="list-item"><div style="flex:1;min-width:190px;"><b>' + o.id + '</b> [' + badge + '] — ' + t("roomLabelShort") + ' <b>' + (o.room || '') +
+        '</b> — ' + (o.dateStr || '') + ' ' + (o.timeStr || '') +
+        '<div style="font-size:12px;color:#334155;">' + freshlyOrderLines(o) + '</div>' +
+        '<div style="font-weight:900;">' + freshlyTotalsText(freshlyOrderTotals(o)) + '</div></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button class="btn ghost" onclick="openEditOrderModal(\'' + o.id + '\')">' + t("editBtn") + '</button>' +
+        '<button class="btn bad" onclick="deleteOrder(\'' + o.id + '\')">' + t("deleteBtn") + '</button>' +
+        '</div></div>';
+    }).join("");
+  };
+
+  window.renderOrdersAndAccounting = function () {
+    freshlyEnsureOrdersControlsUI();
+    freshlyGetActiveShift();
+    localizeStaticDOM();
+
+    const pending = state.orders.filter(o => o.status === "pending" && freshlyIsOrderInActiveTodayShift(o));
+    document.getElementById("pendingOrdersList").innerHTML = pending.length
+      ? pending.map(o => freshlyRenderOrderCard(o, true)).join("")
+      : `<div style="color:#64748b;font-size:12px;">${t("noPendingToday")}</div>`;
+
+    document.getElementById("allOrdersList").innerHTML = state.orders.length
+      ? state.orders.slice(0, 100).map(o => freshlyRenderOrderCard(o, false)).join("")
+      : `<div style="color:#64748b;font-size:12px;">${t("noOrdersYet")}</div>`;
+
+    const expDateInput = document.getElementById("freshlyExpensesDateFilter");
+    const selectedExpDate = expDateInput ? expDateInput.value : "";
+    const visibleExpenses = selectedExpDate
+      ? (state.expenses || []).filter(e => String(e.dateStr || "").slice(0, 10) === selectedExpDate)
+      : (state.expenses || []);
+
+    document.getElementById("expensesList").innerHTML = visibleExpenses.length
+      ? visibleExpenses.map(e => '<div class="list-item"><div><b>' + e.title + '</b> (' + e.type + ') — ' + e.dateStr + '</div><b>' + formatMoneyFromEGP(e.amountEGP) + '</b></div>').join("")
+      : `<div style="color:#64748b;font-size:12px;">${t("noExpensesMatch")}</div>`;
+
+    if (!document.getElementById("freshlyPastOrdersSection")?.hidden) {
+      freshlyRenderPastOrdersList();
+    }
+    renderPeriodReport();
+  };
+
+  window.renderPeriodReport = function () {
+    const fromVal = document.getElementById("reportFromDate").value || state.reportFrom;
+    const toVal = document.getElementById("reportToDate").value || state.reportTo;
+    state.reportFrom = fromVal;
+    state.reportTo = toVal;
+    const modeEl = document.getElementById("reportCurrencyMode");
+    const mode = modeEl ? modeEl.value : (state.reportCurrencyMode || "original");
+    state.reportCurrencyMode = mode;
+    saveState();
+    const paid = state.orders.filter(o => o.status === "paid" && o.dateStr >= fromVal && o.dateStr <= toVal);
+    const pending = state.orders.filter(o => o.status === "pending" && o.dateStr >= fromVal && o.dateStr <= toVal);
+    const expenses = state.expenses.filter(e => e.dateStr >= fromVal && e.dateStr <= toVal);
+    const paidBy = { EGP: 0, USD: 0, EUR: 0 }, pendingBy = { EGP: 0, USD: 0, EUR: 0 };
+    paid.forEach(o => { const tObj = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => paidBy[c] += tObj[c]); });
+    pending.forEach(o => { const tObj = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => pendingBy[c] += tObj[c]); });
+    const expEGP = expenses.reduce((s, e) => s + Number(e.amountEGP || 0), 0);
+    const paidEGPEq = paid.reduce((s, o) => s + freshlyOrderEGP(o), 0);
+    const pendingEGPEq = pending.reduce((s, o) => s + freshlyOrderEGP(o), 0);
+    const salesHtml = mode === "egp"
+      ? '<div class="stat"><span>' + t("repPaidEgp") + '</span><b>' + freshlyMoney(paidEGPEq, "EGP") + '</b></div>' +
+        '<div class="stat"><span>' + t("repPendingEgp") + '</span><b>' + freshlyMoney(pendingEGPEq, "EGP") + '</b></div>'
+      : '<div class="stat"><span>' + t("repPaidOrig") + '</span><b>' + freshlyTotalsText(paidBy) + '</b></div>' +
+        '<div class="stat"><span>' + t("repPendingOrig") + '</span><b>' + freshlyTotalsText(pendingBy) + '</b></div>';
+    const expHtml = '<div class="stat"><span>' + t("repExpEgp") + '</span><b>' + freshlyMoney(expEGP, "EGP") + '</b></div>' +
+      '<div class="stat"><span>' + t("repNetEgp") + '</span><b>' + freshlyMoney(paidEGPEq - expEGP, "EGP") + '</b></div>';
+    document.getElementById("periodReportBox").innerHTML = '<div class="stats">' + salesHtml + expHtml + '</div>';
+  };
+
+  window.renderHomeStats = function () {
+    const today = new Date().toISOString().slice(0, 10);
+    const todayPaid = state.orders.filter(o => o.status === "paid" && o.dateStr === today).reduce((s, o) => s + o.totalEGP, 0);
+    const todayPending = state.orders.filter(o => o.status === "pending").reduce((s, o) => s + o.totalEGP, 0);
+    const todayExp = state.expenses.filter(e => e.dateStr === today).reduce((s, e) => s + e.amountEGP, 0);
+    document.getElementById("homeStats").innerHTML = `
+      <div class="stat"><span>${t("statTodaySales")}</span><b>${formatMoneyFromEGP(todayPaid)}</b></div>
+      <div class="stat"><span>${t("statTodayPending")}</span><b>${formatMoneyFromEGP(todayPending)}</b></div>
+      <div class="stat"><span>${t("statTodayExp")}</span><b>${formatMoneyFromEGP(todayExp)}</b></div>
+      <div class="stat"><span>${t("statTodayNet")}</span><b>${formatMoneyFromEGP(todayPaid - todayExp)}</b></div>
+    `;
+  };
+
+  window.searchByRoom = function () {
+    const q = (document.getElementById("roomSearchInput").value || "").trim().toLowerCase();
+    if (!q) {
+      document.getElementById("roomSearchResult").innerHTML = "";
+      return;
+    }
+    const matched = state.orders.filter(o => o.status !== "cancelled" && String(o.room || "").toLowerCase().includes(q));
+    if (!matched.length) {
+      document.getElementById("roomSearchResult").innerHTML = `<div style="color:#64748b;font-size:12px;">${t("roomSearchEmpty")}</div>`;
+      return;
+    }
+    const itemCounts = {};
+    let totalRoomEGP = 0;
+    matched.forEach(o => {
+      totalRoomEGP += Number(o.totalEGP || 0);
+      o.items.forEach(it => {
+        itemCounts[it.name] = (itemCounts[it.name] || 0) + Number(it.qty || 1);
+      });
+    });
+    const listHtml = Object.entries(itemCounts).map(([name, qty]) => `<li><b>${name}</b> × ${qty}</li>`).join("");
+    document.getElementById("roomSearchResult").innerHTML = `
+      <div class="list-item" style="display:block;">
+        <div><b>${t("roomSearchTotal", formatMoneyFromEGP(totalRoomEGP), matched.length)}</b></div>
+        <ul style="margin:6px 0 0;padding-right:18px;">${listHtml}</ul>
+      </div>
+    `;
+  };
+
+  window.renderSettings = function () {
+    const catSel = document.getElementById("manageCategorySelect");
+    const curCat = catSel.value || CATEGORIES[0].id;
+    catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}" ${c.id === curCat ? "selected" : ""}>${(c.names && (c.names[state.lang] || c.names.ar)) || c.id}</option>`).join("");
+    onManageCategoryChange();
+
+    const histSel = document.getElementById("histItemSelect");
+    const prevHistVal = histSel.value;
+    histSel.innerHTML = state.items.map(i => `<option value="${i.id}">${(i.names && (i.names[state.lang] || i.names.ar)) || i.id} (${i.priceEGP} EGP)</option>`).join("");
+    if (prevHistVal) histSel.value = prevHistVal;
+
+    document.getElementById("histDate").value = document.getElementById("histDate").value || new Date().toISOString().slice(0, 10);
+
+    document.getElementById("accountsList").innerHTML = state.accounts.map(a => `
+      <div class="list-item">
+        <div><b>${a.name}</b> — ${t("rolePrefix")} <b>${a.role}</b> — PIN: <b>${canManagerAction() ? a.pin : "****"}</b></div>
+        ${a.id !== state.currentAccountId ? `<button class="btn ghost" onclick="quickSwitchAccount('${a.id}')">${t("switchAccBtn")}</button>` : `<span style="color:#15803d;font-weight:800;">${t("activeAccLabel")}</span>`}
+      </div>
+    `).join("");
+
+    document.getElementById("auditLogList").innerHTML = state.auditLog.slice(0, 10).map(l => `
+      <div style="font-size:11px;color:#334155;padding:4px 0;border-bottom:1px dashed #cbd5e1;">• ${l.text} — <b>${l.by}</b> (${l.at})</div>
+    `).join("");
+
+    document.getElementById("tonePresetSelect").value = state.tonePreset;
+    document.getElementById("fxUsdInput").value = state.fx.USD;
+    document.getElementById("fxEurInput").value = state.fx.EUR;
+    document.getElementById("externalQrUrl").value = state.externalQrUrl || "";
+    document.getElementById("reportFromDate").value = state.reportFrom;
+    document.getElementById("reportToDate").value = state.reportTo;
+
+    ["USD", "EUR"].forEach(c => {
+      const el = document.getElementById("manageItemPrice" + c);
+      const item = state.items.find(i => i.id === document.getElementById("manageItemSelect").value);
+      if (el) el.value = item && item.prices && item.prices[c] !== undefined ? item.prices[c] : "";
+    });
+    const mode = document.getElementById("reportCurrencyMode");
+    if (mode) mode.value = state.reportCurrencyMode || "original";
+    localizeStaticDOM();
+  };
+
+  window.onManageCategoryChange = function () {
+    const catId = document.getElementById("manageCategorySelect").value;
+    const list = state.items.filter(i => i.categoryId === catId);
+    const itemSel = document.getElementById("manageItemSelect");
+    itemSel.innerHTML = list.map(i => `<option value="${i.id}">${(i.names && (i.names[state.lang] || i.names.ar)) || i.id}</option>`).join("");
+    onManageItemChange();
+  };
+
+  const origRenderAll = typeof renderAll === "function" ? renderAll : null;
+  window.renderAll = function () {
+    if (origRenderAll) origRenderAll();
+    localizeStaticDOM();
+  };
+
+  const origSetLang = typeof setLang === "function" ? setLang : null;
+  window.setLang = function (l) {
+    state.lang = l;
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("#langBar .pill").forEach(b => b.classList.toggle("active", b.dataset.lang === l));
+    saveState();
+    renderAll();
+  };
+
+  // Apply on load
+  document.documentElement.lang = state.lang || "ar";
+  document.documentElement.dir = (state.lang || "ar") === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("#langBar .pill").forEach(b => b.classList.toggle("active", b.dataset.lang === (state.lang || "ar")));
+  renderAll();
+})();
+</script>
+
 </body>
 </html>
