@@ -470,7 +470,12 @@
           <input type="file" accept="audio/*" onchange="onPickAudioFile(event)">
         </div>
       </div>
-      <button class="btn ghost" onclick="playOrderTone()">▶ تجربة النغمة</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;">
+        <button type="button" class="btn ghost" onclick="playOrderTone()">▶ تجربة النغمة</button>
+        <button type="button" class="btn bad" onclick="stopOrderTone()">⏹ إيقاف النغمة</button>
+        <button type="button" class="btn ok" id="saveToneBtn" onclick="confirmSaveToneSettings()">💾 حفظ النغمة</button>
+        <span id="toneSaveStatus" style="font-size:12px;font-weight:800;color:#15803d;"></span>
+      </div>
 
       <div style="margin-top:10px;">
         <label style="font-size:12px;font-weight:800;">رابط الـ QR القديم / المنيو البديل</label>
@@ -623,6 +628,58 @@ let dailyDraftIds = [];
 let selectedMenuCat = "all";
 let selectedPosCat = "all";
 
+let activeToneAudio = null;
+let activeToneCtx = null;
+let activeToneOsc = null;
+let activeToneTimeout = null;
+
+function stopOrderTone() {
+  if (activeToneTimeout) {
+    clearTimeout(activeToneTimeout);
+    activeToneTimeout = null;
+  }
+  if (activeToneAudio) {
+    try {
+      activeToneAudio.pause();
+      activeToneAudio.currentTime = 0;
+    } catch (_) {}
+    activeToneAudio = null;
+  }
+  if (activeToneOsc) {
+    try {
+      activeToneOsc.stop();
+      activeToneOsc.disconnect();
+    } catch (_) {}
+    activeToneOsc = null;
+  }
+  if (activeToneCtx) {
+    try {
+      activeToneCtx.close();
+    } catch (_) {}
+    activeToneCtx = null;
+  }
+}
+
+function confirmSaveToneSettings() {
+  stopOrderTone();
+  const sel = document.getElementById("tonePresetSelect");
+  if (sel) {
+    state.tonePreset = sel.value;
+  }
+  if (typeof addAudit === "function") {
+    addAudit("حفظ نغمة استقبال الأوردرات: " + (state.tonePreset || "chime"));
+  }
+  saveState();
+  const statusEl = document.getElementById("toneSaveStatus");
+  if (statusEl) {
+    statusEl.textContent = "✔ تم حفظ النغمة وإيقاف التشغيل";
+    setTimeout(() => {
+      if (statusEl) statusEl.textContent = "";
+    }, 3000);
+  }
+  alert("تم حفظ نغمة الأوردرات بنجاح.");
+}
+
 function mergeItemsWithCurrentImages(savedItems, defaultItems) {
   const defaultsById = new Map(defaultItems.map(item => [item.id, item]));
   return (Array.isArray(savedItems) ? savedItems : []).map(savedItem => {
@@ -716,6 +773,7 @@ function setCurr(c) {
 }
 
 function switchTab(tabName) {
+  stopOrderTone();
   const tabs = ["home", "menu", "invoice", "orders", "settings"];
   tabs.forEach(t => {
     const el = document.getElementById("tab-" + t);
@@ -727,6 +785,7 @@ function switchTab(tabName) {
 }
 
 function openLockScreen() {
+  stopOrderTone();
   const sel = document.getElementById("lockUserSelect");
   sel.innerHTML = state.accounts.map(a => `<option value="${a.id}" ${a.id === state.currentAccountId ? "selected" : ""}>${a.name} (${a.role})</option>`).join("");
   document.getElementById("lockPinInput").value = "";
@@ -891,6 +950,7 @@ function renderCart() {
 }
 
 function submitOrder(status) {
+  if (typeof stopOrderTone === 'function') stopOrderTone();
   if (!cart.length) {
     alert("اختر صنفاً واحداً على الأقل أولاً");
     return;
@@ -925,6 +985,7 @@ function submitOrder(status) {
 }
 
 function settlePendingOrder(orderId) {
+  if (typeof stopOrderTone === 'function') stopOrderTone();
   if (!canCashierOrManagerAction()) {
     alert("صلاحية الكاشير أو المدير مطلوبة لتحصيل الأوردر");
     return;
@@ -940,6 +1001,7 @@ function settlePendingOrder(orderId) {
 }
 
 function cancelOrder(orderId) {
+  if (typeof stopOrderTone === 'function') stopOrderTone();
   if (!canManagerAction()) {
     alert("إلغاء الطلبات متاح لحساب المدير فقط");
     return;
@@ -1302,11 +1364,13 @@ function addHistoricalSale() {
 }
 
 function saveToneSettings() {
+  stopOrderTone();
   state.tonePreset = document.getElementById("tonePresetSelect").value;
   saveState();
 }
 
 function onPickAudioFile(ev) {
+  stopOrderTone();
   const file = ev.target.files && ev.target.files[0];
   if (!file) return;
   const reader = new FileReader();
@@ -1321,9 +1385,14 @@ function onPickAudioFile(ev) {
 }
 
 function playOrderTone() {
+  stopOrderTone();
   if (state.tonePreset === "custom" && state.customAudioData) {
     try {
       const audio = new Audio(state.customAudioData);
+      activeToneAudio = audio;
+      audio.onended = () => {
+        if (activeToneAudio === audio) activeToneAudio = null;
+      };
       audio.play().catch(() => {});
       return;
     } catch (_) {}
@@ -1334,6 +1403,8 @@ function playOrderTone() {
     const ctx = new AudioCtx();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
+    activeToneCtx = ctx;
+    activeToneOsc = osc;
     osc.type = state.tonePreset === "bell" ? "triangle" : "sine";
     osc.frequency.setValueAtTime(state.tonePreset === "bell" ? 880 : 660, ctx.currentTime);
     gain.gain.setValueAtTime(0.12, ctx.currentTime);
@@ -1342,6 +1413,9 @@ function playOrderTone() {
     gain.connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.35);
+    activeToneTimeout = setTimeout(() => {
+      stopOrderTone();
+    }, 400);
   } catch (_) {}
 }
 
@@ -1927,6 +2001,7 @@ function clearCart() {
   renderCart();
 }
 function submitOrder(status) {
+  if (typeof stopOrderTone === 'function') stopOrderTone();
   if (!cart.length) {
     alert("اختر صنفاً واحداً على الأقل أولاً");
     return;
@@ -2184,6 +2259,7 @@ function renderOrdersAndAccounting() {
 }
 
 function deleteOrder(orderId) {
+  if (typeof stopOrderTone === 'function') stopOrderTone();
   if (!canManagerAction()) { alert("حذف الفواتير السابقة متاح للمدير فقط"); return; }
   const order = state.orders.find(o => o.id === orderId);
   if (!order) return;
@@ -2353,7 +2429,6 @@ function installFreshlyMultiCurrencyUI() {
     '</div><div style="font-size:11px;color:#475569;">الخصم والضريبة أرقام نقدية وليسا نسبًا مئوية.</div></div>');
   const adjustmentBox = document.getElementById("cartAdjustmentsBox");
   if (adjustmentBox && filters) filters.insertAdjacentElement("beforebegin", adjustmentBox);
-  // Compact cart dock above products: details expand on demand.
   const cartItems = document.getElementById("cartItemsBox");
   const cartTotal = document.getElementById("cartTotalText");
   const cartActions = cartTotal && cartTotal.nextElementSibling;
@@ -2565,6 +2640,9 @@ renderAll();
       toneCustom: "نغمة مخصصة من الهاتف",
       audioFileLabel: "اختيار ملف صوتي من الهاتف",
       testToneBtn: "▶ تجربة النغمة",
+      stopToneBtn: "⏹ إيقاف النغمة",
+      saveToneBtn: "💾 حفظ النغمة",
+      toneSavedMsg: "✔ تم حفظ النغمة وإيقاف التشغيل",
       extQrLabel: "رابط الـ QR القديم / المنيو البديل",
       saveExtQrBtn: "حفظ رابط QR",
       openExtQrBtn: "فتح الرابط الخارجي",
@@ -2754,6 +2832,9 @@ renderAll();
       toneCustom: "Custom Audio from Device",
       audioFileLabel: "Choose Audio File from Device",
       testToneBtn: "▶ Test Tone",
+      stopToneBtn: "⏹ Stop Tone",
+      saveToneBtn: "💾 Save Tone",
+      toneSavedMsg: "✔ Tone saved & stopped",
       extQrLabel: "Legacy QR URL / Alternate Menu",
       saveExtQrBtn: "Save QR URL",
       openExtQrBtn: "Open External URL",
@@ -2943,6 +3024,9 @@ renderAll();
       toneCustom: "Eigene Audiodatei vom Gerät",
       audioFileLabel: "Audiodatei vom Gerät wählen",
       testToneBtn: "▶ Ton testen",
+      stopToneBtn: "⏹ Ton stoppen",
+      saveToneBtn: "💾 Ton speichern",
+      toneSavedMsg: "✔ Ton gespeichert & gestoppt",
       extQrLabel: "Alter QR-Link / Alternatives Menü",
       saveExtQrBtn: "QR-Link speichern",
       openExtQrBtn: "Externen Link öffnen",
@@ -3132,6 +3216,9 @@ renderAll();
       toneCustom: "Audio personnalisé de l'appareil",
       audioFileLabel: "Choisir un fichier audio sur l'appareil",
       testToneBtn: "▶ Tester la sonnerie",
+      stopToneBtn: "⏹ Arrêter la sonnerie",
+      saveToneBtn: "💾 Enregistrer la sonnerie",
+      toneSavedMsg: "✔ Sonnerie enregistrée et arrêtée",
       extQrLabel: "Ancien lien QR / Menu alternatif",
       saveExtQrBtn: "Enregistrer le lien QR",
       openExtQrBtn: "Ouvrir le lien externe",
@@ -3321,6 +3408,9 @@ renderAll();
       toneCustom: "Свой аудиофайл с устройства",
       audioFileLabel: "Выбрать аудиофайл с устройства",
       testToneBtn: "▶ Проверить звук",
+      stopToneBtn: "⏹ Остановить звук",
+      saveToneBtn: "💾 Сохранить звук",
+      toneSavedMsg: "✔ Звук сохранён и остановлен",
       extQrLabel: "Старая ссылка QR / Альтернативное меню",
       saveExtQrBtn: "Сохранить ссылку QR",
       openExtQrBtn: "Открыть внешнюю ссылку",
@@ -3529,7 +3619,6 @@ renderAll();
     const settingsTab = document.getElementById("tab-settings");
     if (settingsTab) {
       const sPanels = settingsTab.querySelectorAll(":scope > .panel");
-      // sPanels[1] = items management
       if (sPanels[1]) {
         const h = sPanels[1].querySelector("h3");
         if (h) h.textContent = t("itemsManageTitle");
@@ -3549,7 +3638,6 @@ renderAll();
         setText('#tab-settings button[onclick="saveItemEdits()"]', t("saveItemBtn"));
         setText('#tab-settings button[onclick="resetItemImageToDefault()"]', t("resetImgBtn"));
       }
-      // sPanels[2] = historical sales
       if (sPanels[2]) {
         const h = sPanels[2].querySelector("h3");
         if (h) h.textContent = t("histSalesTitle");
@@ -3563,7 +3651,6 @@ renderAll();
         setPlaceholder("#histRoom", t("histRoomPlaceholder"));
         setText('#tab-settings button[onclick="addHistoricalSale()"]', t("addHistSaleBtn"));
       }
-      // sPanels[3] = accounts
       if (sPanels[3]) {
         const h = sPanels[3].querySelector("h3");
         if (h) h.textContent = t("accountsTitle");
@@ -3577,7 +3664,6 @@ renderAll();
         setPlaceholder("#newAccPin", t("newAccPinPlaceholder"));
         setText('#tab-settings button[onclick="addAccount()"]', t("addAccBtn"));
       }
-      // sPanels[4] = tone, qr, backup
       if (sPanels[4]) {
         const h = sPanels[4].querySelector("h3");
         if (h) h.textContent = t("toneQrBackupTitle");
@@ -3593,6 +3679,8 @@ renderAll();
           audioInp.previousElementSibling.textContent = t("audioFileLabel");
         }
         setText('#tab-settings button[onclick="playOrderTone()"]', t("testToneBtn"));
+        setText('#tab-settings button[onclick="stopOrderTone()"]', t("stopToneBtn"));
+        setText('#tab-settings button[onclick="confirmSaveToneSettings()"]', t("saveToneBtn"));
         const qrInp = document.getElementById("externalQrUrl");
         if (qrInp && qrInp.previousElementSibling && qrInp.previousElementSibling.tagName === "LABEL") {
           qrInp.previousElementSibling.textContent = t("extQrLabel");
@@ -3660,8 +3748,6 @@ renderAll();
     }
   }
 
-  // Wrap key functions so dynamic content also respects the selected language
-  const origUpdateNetBadge = typeof updateNetBadge === "function" ? updateNetBadge : null;
   window.updateNetBadge = function () {
     const online = navigator.onLine;
     const el = document.getElementById("netBadge");
@@ -3670,59 +3756,64 @@ renderAll();
     el.style.color = online ? "#15803d" : "#b45309";
   };
 
-  const origRenderTopBadges = typeof renderTopBadges === "function" ? renderTopBadges : null;
   window.renderTopBadges = function () {
     const acc = getCurrentAccount();
     setText("#activeAccountBadge", `${t("accountPrefix")} ${acc.name}`);
     setText("#fxSummaryBadge", t("fxBadge", state.fx.USD, state.fx.EUR));
   };
 
-  const origRenderDaily = typeof renderDaily === "function" ? renderDaily : null;
   window.renderDaily = function () {
+    const lang = state.lang || "ar";
     const localeMap = { ar: "ar-EG", en: "en-US", de: "de-DE", fr: "fr-FR", ru: "ru-RU" };
-    const loc = localeMap[state.lang] || "ar-EG";
-    setText("#todayDateLabel", new Intl.DateTimeFormat(loc, {
-      weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Africa/Cairo"
-    }).format(new Date()));
+    const dateEl = document.getElementById("todayDateLabel");
+    if (dateEl) {
+      dateEl.textContent = new Intl.DateTimeFormat(localeMap[lang] || "ar-EG", {
+        weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Africa/Cairo"
+      }).format(new Date());
+    }
     const dailyItems = state.items.filter(i => state.dailyIds.includes(i.id));
-    document.getElementById("dailyGrid").innerHTML = dailyItems.length
-      ? dailyItems.map(i => itemCardHtml(i, true)).join("")
-      : `<div style="color:#fff;">${t("dailyEmpty")}</div>`;
+    const grid = document.getElementById("dailyGrid");
+    if (grid) {
+      grid.innerHTML = dailyItems.length
+        ? dailyItems.map(i => itemCardHtml(i, true)).join("")
+        : `<div style="color:#fff;">${t("dailyEmpty")}</div>`;
+    }
   };
 
-  const origUpdateDailyCount = typeof updateDailySelectionCount === "function" ? updateDailySelectionCount : null;
   window.updateDailySelectionCount = function () {
     const el = document.getElementById("dailySelectionCount");
     if (el) el.textContent = t("dailySelectedCount", dailyDraftIds.length);
   };
 
-  const origItemCardHtml = typeof itemCardHtml === "function" ? itemCardHtml : null;
-  window.itemCardHtml = function (item, showAddBtn = true) {
-    const title = (item.names && (item.names[state.lang] || item.names.ar)) || "";
-    const lineCurrency = document.getElementById("posLineCurrency");
-    const currency = (typeof FRESHLY_CURRENCIES !== "undefined" && FRESHLY_CURRENCIES.includes(lineCurrency && lineCurrency.value))
-      ? lineCurrency.value : (state.curr || "EGP");
-    const price = typeof freshlyItemPrice === "function" ? freshlyItemPrice(item, currency) : item.priceEGP;
-    const priceText = typeof freshlyMoney === "function" ? freshlyMoney(price, currency) : formatMoneyFromEGP(price);
-    return '<div class="card"><img src="' + item.image + '" alt="' + title + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + item.defaultImage + '\'"><div class="card-body"><div class="card-title">' + title + '</div><div class="card-price">' + priceText + '</div>' +
-      (showAddBtn ? '<button class="btn" style="width:100%;" onclick="addToCart(\'' + item.id + '\')">' + t("addBtn") + '</button>' : '') +
-      '</div></div>';
-  };
-
-  const origRenderMenuAndPos = typeof renderMenuAndPos === "function" ? renderMenuAndPos : null;
   window.renderMenuAndPos = function () {
+    const lang = state.lang || "ar";
     const catButtonsHtml = (activeCat, fnName) =>
       [`<button class="${activeCat === "all" ? "active" : ""}" onclick="${fnName}('all')">${t("allCat")}</button>`]
-        .concat(CATEGORIES.map(c => `<button class="${activeCat === c.id ? "active" : ""}" onclick="${fnName}('${c.id}')">${(c.names && (c.names[state.lang] || c.names.ar)) || c.id}</button>`))
+        .concat(CATEGORIES.map(c => `<button class="${activeCat === c.id ? "active" : ""}" onclick="${fnName}('${c.id}')">${c.names[lang] || c.names.en || c.names.ar}</button>`))
         .join("");
 
-    document.getElementById("menuCategoryFilters").innerHTML = catButtonsHtml(selectedMenuCat, "selectMenuCat");
+    const menuFilters = document.getElementById("menuCategoryFilters");
+    if (menuFilters) menuFilters.innerHTML = catButtonsHtml(selectedMenuCat, "selectMenuCat");
     const menuList = state.items.filter(i => selectedMenuCat === "all" || i.categoryId === selectedMenuCat);
-    document.getElementById("menuItemsGrid").innerHTML = menuList.map(i => itemCardHtml(i, true)).join("");
+    const menuGrid = document.getElementById("menuItemsGrid");
+    if (menuGrid) menuGrid.innerHTML = menuList.map(i => itemCardHtml(i, true)).join("");
 
-    document.getElementById("posCategoryFilters").innerHTML = catButtonsHtml(selectedPosCat, "selectPosCat");
+    const posFilters = document.getElementById("posCategoryFilters");
+    if (posFilters) posFilters.innerHTML = catButtonsHtml(selectedPosCat, "selectPosCat");
     const posList = state.items.filter(i => selectedPosCat === "all" || i.categoryId === selectedPosCat);
-    document.getElementById("posItemsGrid").innerHTML = posList.map(i => itemCardHtml(i, true)).join("");
+    const posGrid = document.getElementById("posItemsGrid");
+    if (posGrid) posGrid.innerHTML = posList.map(i => itemCardHtml(i, true)).join("");
+  };
+
+  window.itemCardHtml = function (item, showAddBtn) {
+    const lang = state.lang || "ar";
+    const title = item.names[lang] || item.names.en || item.names.ar;
+    const lineCurrency = document.getElementById("posLineCurrency");
+    const currency = FRESHLY_CURRENCIES.includes(lineCurrency && lineCurrency.value) ? lineCurrency.value : (state.curr || "EGP");
+    const price = freshlyItemPrice(item, currency);
+    return '<div class="card"><img src="' + item.image + '" alt="' + title + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + item.defaultImage + '\'"><div class="card-body"><div class="card-title">' + title + '</div><div class="card-price">' + freshlyMoney(price, currency) + '</div>' +
+      (showAddBtn ? '<button class="btn" style="width:100%;" onclick="addToCart(\'' + item.id + '\')">' + t("addBtn") + '</button>' : '') +
+      '</div></div>';
   };
 
   window.renderCart = function () {
@@ -3750,12 +3841,60 @@ renderAll();
         parts.push('<div style="display:flex;justify-content:space-between;gap:8px;font-weight:900;"><span>' + t("totalLine", c) + '</span><b>' + freshlyMoney(totals.total[c], c) + '</b></div>');
       }
     });
-    document.getElementById("cartTotalText").innerHTML = parts.join("") || `${t("totalPrefix")} 0`;
+    const totalEl = document.getElementById("cartTotalText");
+    if (totalEl) totalEl.innerHTML = parts.join("") || `${t("totalPrefix")} 0`;
     const cartSummary = document.getElementById("freshlyCartSummary");
     if (cartSummary) {
       const count = cart.reduce((sum, line) => sum + Number(line.qty || 0), 0);
-      const totalsStr = FRESHLY_CURRENCIES.filter(c => totals.total[c] !== 0).map(c => freshlyMoney(totals.total[c], c)).join(" + ");
-      cartSummary.textContent = t("cartSummaryText", count, totalsStr);
+      const sumStr = FRESHLY_CURRENCIES.filter(c => totals.total[c] !== 0).map(c => freshlyMoney(totals.total[c], c)).join(" + ");
+      cartSummary.textContent = t("cartSummaryText", count, sumStr);
+    }
+  };
+
+  window.renderHomeStats = function () {
+    const today = new Date().toISOString().slice(0, 10);
+    const todayPaid = state.orders.filter(o => o.status === "paid" && o.dateStr === today).reduce((s, o) => s + o.totalEGP, 0);
+    const todayPending = state.orders.filter(o => o.status === "pending").reduce((s, o) => s + o.totalEGP, 0);
+    const todayExp = state.expenses.filter(e => e.dateStr === today).reduce((s, e) => s + e.amountEGP, 0);
+    const el = document.getElementById("homeStats");
+    if (el) {
+      el.innerHTML = `
+        <div class="stat"><span>${t("statTodaySales")}</span><b>${formatMoneyFromEGP(todayPaid)}</b></div>
+        <div class="stat"><span>${t("statTodayPending")}</span><b>${formatMoneyFromEGP(todayPending)}</b></div>
+        <div class="stat"><span>${t("statTodayExp")}</span><b>${formatMoneyFromEGP(todayExp)}</b></div>
+        <div class="stat"><span>${t("statTodayNet")}</span><b>${formatMoneyFromEGP(todayPaid - todayExp)}</b></div>
+      `;
+    }
+  };
+
+  window.searchByRoom = function () {
+    const q = (document.getElementById("roomSearchInput").value || "").trim().toLowerCase();
+    const resEl = document.getElementById("roomSearchResult");
+    if (!q) {
+      if (resEl) resEl.innerHTML = "";
+      return;
+    }
+    const matched = state.orders.filter(o => o.status !== "cancelled" && String(o.room || "").toLowerCase().includes(q));
+    if (!matched.length) {
+      if (resEl) resEl.innerHTML = `<div style="color:#64748b;font-size:12px;">${t("roomSearchEmpty")}</div>`;
+      return;
+    }
+    const itemCounts = {};
+    let totalRoomEGP = 0;
+    matched.forEach(o => {
+      totalRoomEGP += Number(o.totalEGP || 0);
+      o.items.forEach(it => {
+        itemCounts[it.name] = (itemCounts[it.name] || 0) + Number(it.qty || 1);
+      });
+    });
+    const listHtml = Object.entries(itemCounts).map(([name, qty]) => `<li><b>${name}</b> × ${qty}</li>`).join("");
+    if (resEl) {
+      resEl.innerHTML = `
+        <div class="list-item" style="display:block;">
+          <div><b>${t("roomSearchTotal", formatMoneyFromEGP(totalRoomEGP), matched.length)}</b></div>
+          <ul style="margin:6px 0 0;padding-inline-start:18px;">${listHtml}</ul>
+        </div>
+      `;
     }
   };
 
@@ -3853,8 +3992,8 @@ renderAll();
     const pending = state.orders.filter(o => o.status === "pending" && o.dateStr >= fromVal && o.dateStr <= toVal);
     const expenses = state.expenses.filter(e => e.dateStr >= fromVal && e.dateStr <= toVal);
     const paidBy = { EGP: 0, USD: 0, EUR: 0 }, pendingBy = { EGP: 0, USD: 0, EUR: 0 };
-    paid.forEach(o => { const tObj = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => paidBy[c] += tObj[c]); });
-    pending.forEach(o => { const tObj = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => pendingBy[c] += tObj[c]); });
+    paid.forEach(o => { const t = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => paidBy[c] += t[c]); });
+    pending.forEach(o => { const t = freshlyOrderTotals(o); FRESHLY_CURRENCIES.forEach(c => pendingBy[c] += t[c]); });
     const expEGP = expenses.reduce((s, e) => s + Number(e.amountEGP || 0), 0);
     const paidEGPEq = paid.reduce((s, o) => s + freshlyOrderEGP(o), 0);
     const pendingEGPEq = pending.reduce((s, o) => s + freshlyOrderEGP(o), 0);
@@ -3865,267 +4004,598 @@ renderAll();
         '<div class="stat"><span>' + t("repPendingOrig") + '</span><b>' + freshlyTotalsText(pendingBy) + '</b></div>';
     const expHtml = '<div class="stat"><span>' + t("repExpEgp") + '</span><b>' + freshlyMoney(expEGP, "EGP") + '</b></div>' +
       '<div class="stat"><span>' + t("repNetEgp") + '</span><b>' + freshlyMoney(paidEGPEq - expEGP, "EGP") + '</b></div>';
-    document.getElementById("periodReportBox").innerHTML = '<div class="stats">' + salesHtml + expHtml + '</div>';
+    const box = document.getElementById("periodReportBox");
+    if (box) box.innerHTML = '<div class="stats">' + salesHtml + expHtml + '</div>';
   };
 
-  window.renderHomeStats = function () {
-    const today = new Date().toISOString().slice(0, 10);
-    const todayPaid = state.orders.filter(o => o.status === "paid" && o.dateStr === today).reduce((s, o) => s + o.totalEGP, 0);
-    const todayPending = state.orders.filter(o => o.status === "pending").reduce((s, o) => s + o.totalEGP, 0);
-    const todayExp = state.expenses.filter(e => e.dateStr === today).reduce((s, e) => s + e.amountEGP, 0);
-    document.getElementById("homeStats").innerHTML = `
-      <div class="stat"><span>${t("statTodaySales")}</span><b>${formatMoneyFromEGP(todayPaid)}</b></div>
-      <div class="stat"><span>${t("statTodayPending")}</span><b>${formatMoneyFromEGP(todayPending)}</b></div>
-      <div class="stat"><span>${t("statTodayExp")}</span><b>${formatMoneyFromEGP(todayExp)}</b></div>
-      <div class="stat"><span>${t("statTodayNet")}</span><b>${formatMoneyFromEGP(todayPaid - todayExp)}</b></div>
-    `;
-  };
-
-  window.searchByRoom = function () {
-    const q = (document.getElementById("roomSearchInput").value || "").trim().toLowerCase();
-    if (!q) {
-      document.getElementById("roomSearchResult").innerHTML = "";
-      return;
-    }
-    const matched = state.orders.filter(o => o.status !== "cancelled" && String(o.room || "").toLowerCase().includes(q));
-    if (!matched.length) {
-      document.getElementById("roomSearchResult").innerHTML = `<div style="color:#64748b;font-size:12px;">${t("roomSearchEmpty")}</div>`;
-      return;
-    }
-    const itemCounts = {};
-    let totalRoomEGP = 0;
-    matched.forEach(o => {
-      totalRoomEGP += Number(o.totalEGP || 0);
-      o.items.forEach(it => {
-        itemCounts[it.name] = (itemCounts[it.name] || 0) + Number(it.qty || 1);
-      });
-    });
-    const listHtml = Object.entries(itemCounts).map(([name, qty]) => `<li><b>${name}</b> × ${qty}</li>`).join("");
-    document.getElementById("roomSearchResult").innerHTML = `
-      <div class="list-item" style="display:block;">
-        <div><b>${t("roomSearchTotal", formatMoneyFromEGP(totalRoomEGP), matched.length)}</b></div>
-        <ul style="margin:6px 0 0;padding-right:18px;">${listHtml}</ul>
-      </div>
-    `;
-  };
-
+  const prevRenderSettings = window.renderSettings;
   window.renderSettings = function () {
+    const lang = state.lang || "ar";
     const catSel = document.getElementById("manageCategorySelect");
-    const curCat = catSel.value || CATEGORIES[0].id;
-    catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}" ${c.id === curCat ? "selected" : ""}>${(c.names && (c.names[state.lang] || c.names.ar)) || c.id}</option>`).join("");
+    const curCat = (catSel && catSel.value) || CATEGORIES[0].id;
+    if (catSel) {
+      catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}" ${c.id === curCat ? "selected" : ""}>${c.names[lang] || c.names.en || c.names.ar}</option>`).join("");
+    }
     onManageCategoryChange();
 
     const histSel = document.getElementById("histItemSelect");
-    const prevHistVal = histSel.value;
-    histSel.innerHTML = state.items.map(i => `<option value="${i.id}">${(i.names && (i.names[state.lang] || i.names.ar)) || i.id} (${i.priceEGP} EGP)</option>`).join("");
-    if (prevHistVal) histSel.value = prevHistVal;
+    if (histSel) {
+      const prevHistVal = histSel.value;
+      histSel.innerHTML = state.items.map(i => `<option value="${i.id}">${i.names[lang] || i.names.en || i.names.ar} (${i.priceEGP} EGP)</option>`).join("");
+      if (prevHistVal) histSel.value = prevHistVal;
+    }
+    const histDateEl = document.getElementById("histDate");
+    if (histDateEl && !histDateEl.value) histDateEl.value = new Date().toISOString().slice(0, 10);
 
-    document.getElementById("histDate").value = document.getElementById("histDate").value || new Date().toISOString().slice(0, 10);
+    const accListEl = document.getElementById("accountsList");
+    if (accListEl) {
+      accListEl.innerHTML = state.accounts.map(a => `
+        <div class="list-item">
+          <div><b>${a.name}</b> — ${t("rolePrefix")} <b>${a.role}</b> — PIN: <b>${canManagerAction() ? a.pin : "****"}</b></div>
+          ${a.id !== state.currentAccountId ? `<button class="btn ghost" onclick="quickSwitchAccount('${a.id}')">${t("switchAccBtn")}</button>` : `<span style="color:#15803d;font-weight:800;">${t("activeAccLabel")}</span>`}
+        </div>
+      `).join("");
+    }
 
-    document.getElementById("accountsList").innerHTML = state.accounts.map(a => `
-      <div class="list-item">
-        <div><b>${a.name}</b> — ${t("rolePrefix")} <b>${a.role}</b> — PIN: <b>${canManagerAction() ? a.pin : "****"}</b></div>
-        ${a.id !== state.currentAccountId ? `<button class="btn ghost" onclick="quickSwitchAccount('${a.id}')">${t("switchAccBtn")}</button>` : `<span style="color:#15803d;font-weight:800;">${t("activeAccLabel")}</span>`}
-      </div>
-    `).join("");
+    const auditEl = document.getElementById("auditLogList");
+    if (auditEl) {
+      auditEl.innerHTML = state.auditLog.slice(0, 10).map(l => `
+        <div style="font-size:11px;color:#334155;padding:4px 0;border-bottom:1px dashed #cbd5e1;">• ${l.text} — <b>${l.by}</b> (${l.at})</div>
+      `).join("");
+    }
 
-    document.getElementById("auditLogList").innerHTML = state.auditLog.slice(0, 10).map(l => `
-      <div style="font-size:11px;color:#334155;padding:4px 0;border-bottom:1px dashed #cbd5e1;">• ${l.text} — <b>${l.by}</b> (${l.at})</div>
-    `).join("");
+    const toneSel = document.getElementById("tonePresetSelect");
+    if (toneSel) toneSel.value = state.tonePreset;
+    const usdInp = document.getElementById("fxUsdInput");
+    if (usdInp) usdInp.value = state.fx.USD;
+    const eurInp = document.getElementById("fxEurInput");
+    if (eurInp) eurInp.value = state.fx.EUR;
+    const qrInp = document.getElementById("externalQrUrl");
+    if (qrInp) qrInp.value = state.externalQrUrl || "";
+    const fromInp = document.getElementById("reportFromDate");
+    if (fromInp) fromInp.value = state.reportFrom;
+    const toInp = document.getElementById("reportToDate");
+    if (toInp) toInp.value = state.reportTo;
 
-    document.getElementById("tonePresetSelect").value = state.tonePreset;
-    document.getElementById("fxUsdInput").value = state.fx.USD;
-    document.getElementById("fxEurInput").value = state.fx.EUR;
-    document.getElementById("externalQrUrl").value = state.externalQrUrl || "";
-    document.getElementById("reportFromDate").value = state.reportFrom;
-    document.getElementById("reportToDate").value = state.reportTo;
-
-    ["USD", "EUR"].forEach(c => {
-      const el = document.getElementById("manageItemPrice" + c);
-      const item = state.items.find(i => i.id === document.getElementById("manageItemSelect").value);
-      if (el) el.value = item && item.prices && item.prices[c] !== undefined ? item.prices[c] : "";
-    });
+    if (typeof freshlyRefreshManagePrices === "function") freshlyRefreshManagePrices();
     const mode = document.getElementById("reportCurrencyMode");
     if (mode) mode.value = state.reportCurrencyMode || "original";
     localizeStaticDOM();
   };
 
   window.onManageCategoryChange = function () {
+    const lang = state.lang || "ar";
     const catId = document.getElementById("manageCategorySelect").value;
     const list = state.items.filter(i => i.categoryId === catId);
     const itemSel = document.getElementById("manageItemSelect");
-    itemSel.innerHTML = list.map(i => `<option value="${i.id}">${(i.names && (i.names[state.lang] || i.names.ar)) || i.id}</option>`).join("");
+    if (itemSel) {
+      itemSel.innerHTML = list.map(i => `<option value="${i.id}">${i.names[lang] || i.names.en || i.names.ar}</option>`).join("");
+    }
     onManageItemChange();
   };
 
-  const origRenderAll = typeof renderAll === "function" ? renderAll : null;
+  const prevRenderAll = window.renderAll;
   window.renderAll = function () {
-    if (origRenderAll) origRenderAll();
+    if (typeof prevRenderAll === "function") prevRenderAll();
     localizeStaticDOM();
   };
 
-  const origSetLang = typeof setLang === "function" ? setLang : null;
-  window.setLang = function (l) {
-    state.lang = l;
-    document.documentElement.lang = l;
-    document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
-    document.querySelectorAll("#langBar .pill").forEach(b => b.classList.toggle("active", b.dataset.lang === l));
-    saveState();
-    renderAll();
-  };
-
-  // Apply on load
-  document.documentElement.lang = state.lang || "ar";
-  document.documentElement.dir = (state.lang || "ar") === "ar" ? "rtl" : "ltr";
-  document.querySelectorAll("#langBar .pill").forEach(b => b.classList.toggle("active", b.dataset.lang === (state.lang || "ar")));
-  renderAll();
+  const initLang = state.lang || "ar";
+  document.documentElement.lang = initLang;
+  document.documentElement.dir = initLang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("#langBar .pill").forEach(b => b.classList.toggle("active", b.dataset.lang === initLang));
+  if (typeof renderAll === "function") renderAll();
 })();
 </script>
 
-<script>
-(function seedFreshlyAllPeriodsLedger() {
-  const SEED_FLAG = "freshly_seed_all_periods_v1";
-  if (localStorage.getItem(SEED_FLAG) === "done") return;
+<script id="freshlyReportsProEngine">
+(function () {
+  if (window.__FRESHLY_REPORTS_PRO_V1__) return;
+  window.__FRESHLY_REPORTS_PRO_V1__ = true;
 
-  const usdRate = (typeof state !== "undefined" && state.fx && Number(state.fx.USD)) ? Number(state.fx.USD) : 50;
-  const eurRate = (typeof state !== "undefined" && state.fx && Number(state.fx.EUR)) ? Number(state.fx.EUR) : 54;
+  const frState = {
+    preset: "day",
+    fromDate: "",
+    toDate: "",
+    searchQuery: "",
+    filterSource: "all",
+    filterStatus: "all",
+    filterCurrency: "all",
+    selectedDate: ""
+  };
 
-  function toEgp(egp, usd, eur) {
-    return Number(egp || 0) + (Number(usd || 0) * usdRate) + (Number(eur || 0) * eurRate);
+  function frTodayIso() {
+    return new Date().toISOString().slice(0, 10);
   }
 
-  function makeOrder(id, dateStr, egp, usd, eur, noteText) {
-    const e = Number(egp || 0);
-    const u = Number(usd || 0);
-    const r = Number(eur || 0);
-    const totalEGP = toEgp(e, u, r);
-    const items = [];
-    if (e > 0) items.push({ itemId: "hist_egp", name: `إيراد مبيعات (${dateStr}) - ج.م`, currency: "EGP", unitPrice: e, priceEGP: e, qty: 1 });
-    if (u > 0) items.push({ itemId: "hist_usd", name: `إيراد مبيعات (${dateStr}) - USD`, currency: "USD", unitPrice: u, priceEGP: u * usdRate, qty: 1 });
-    if (r > 0) items.push({ itemId: "hist_eur", name: `إيراد مبيعات (${dateStr}) - EUR`, currency: "EUR", unitPrice: r, priceEGP: r * eurRate, qty: 1 });
+  function frShiftIsoDays(isoDate, deltaDays) {
+    const parts = String(isoDate || frTodayIso()).split("-").map(Number);
+    const dt = new Date(Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1));
+    dt.setUTCDate(dt.getUTCDate() + Number(deltaDays || 0));
+    return dt.toISOString().slice(0, 10);
+  }
 
-    return {
-      id,
-      createdAt: `${dateStr}T18:00:00.000Z`,
-      dateStr,
-      timeStr: "سجل يومي",
-      room: "رويال كروز",
-      note: noteText || "سجل الحركة المالية اليومية",
-      payMethod: "cash",
-      status: "paid",
-      totalEGP,
-      subtotalByCurrency: { EGP: e, USD: u, EUR: r },
-      discountsByCurrency: { EGP: 0, USD: 0, EUR: 0 },
-      taxesByCurrency: { EGP: 0, USD: 0, EUR: 0 },
-      totalByCurrency: { EGP: e, USD: u, EUR: r },
-      items
+  function frMonthStartIso(isoDate) {
+    return String(isoDate || frTodayIso()).slice(0, 7) + "-01";
+  }
+
+  function frEnsureDatesInitialized() {
+    const today = frTodayIso();
+    if (!frState.fromDate) frState.fromDate = (typeof state !== "undefined" && state.reportFrom) ? state.reportFrom : today;
+    if (!frState.toDate) frState.toDate = (typeof state !== "undefined" && state.reportTo) ? state.reportTo : today;
+  }
+
+  function frFormatEgp(val) {
+    return Math.round(Number(val || 0)).toLocaleString("ar-EG") + " ج.م";
+  }
+
+  function frFormatUsd(val) {
+    return "$" + Number(val || 0).toFixed(2);
+  }
+
+  function frFormatEur(val) {
+    return "€" + Number(val || 0).toFixed(2);
+  }
+
+  function frOrderTotals(order) {
+    if (typeof freshlyOrderTotals === "function") return freshlyOrderTotals(order);
+    return { EGP: Number(order && order.totalEGP || 0), USD: 0, EUR: 0 };
+  }
+
+  function frOrderEgp(order) {
+    if (typeof freshlyOrderEGP === "function") return freshlyOrderEGP(order);
+    return Number(order && order.totalEGP || 0);
+  }
+
+  function frOrderSourceLabel(order) {
+    if (order && order.source === "freshly-public-menu") return "منيو QR";
+    if (String(order && order.id || "").startsWith("HIST-")) return "مبيعات سابقة";
+    return "كاشير / بار";
+  }
+
+  function frOrderStatusLabel(status) {
+    if (status === "paid") return "مدفوع";
+    if (status === "pending") return "معلق";
+    if (status === "cancelled") return "ملغي";
+    return status || "";
+  }
+
+  function frGetFilteredData() {
+    frEnsureDatesInitialized();
+    const fromD = frState.fromDate;
+    const toD = frState.toDate;
+    const q = (frState.searchQuery || "").trim().toLowerCase();
+
+    const orders = (state.orders || []).filter(o => {
+      const d = String(o.dateStr || (o.createdAt ? String(o.createdAt).slice(0, 10) : "")).slice(0, 10);
+      if (!d || d < fromD || d > toD) return false;
+      if (frState.selectedDate && d !== frState.selectedDate) return false;
+      if (frState.filterStatus !== "all" && o.status !== frState.filterStatus) return false;
+
+      const src = o.source === "freshly-public-menu" ? "qr" : (String(o.id || "").startsWith("HIST-") ? "hist" : "pos");
+      if (frState.filterSource !== "all" && src !== frState.filterSource) return false;
+
+      const t = frOrderTotals(o);
+      if (frState.filterCurrency !== "all") {
+        const hasCurr = Number(t[frState.filterCurrency] || 0) !== 0 ||
+          (Array.isArray(o.items) && o.items.some(it => (it.currency || "EGP") === frState.filterCurrency));
+        if (!hasCurr) return false;
+      }
+
+      if (q) {
+        const itemsText = (o.items || []).map(it => `${it.name || ""} ×${it.qty || 1}`).join(" ");
+        const hay = `${o.id || ""} ${o.room || ""} ${o.note || ""} ${itemsText}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const expenses = (state.expenses || []).filter(e => {
+      const d = String(e.dateStr || "").slice(0, 10);
+      if (!d || d < fromD || d > toD) return false;
+      if (frState.selectedDate && d !== frState.selectedDate) return false;
+      if (q) {
+        const hay = `${e.title || ""} ${e.type || ""} ${e.dateStr || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    return { orders, expenses };
+  }
+
+  function frBuildDailyBreakdown(orders, expenses) {
+    const map = new Map();
+    const ensureDay = (d) => {
+      if (!map.has(d)) {
+        map.set(d, {
+          dateStr: d,
+          paidCount: 0,
+          pendingCount: 0,
+          cancelledCount: 0,
+          paidEgp: 0,
+          paidUsd: 0,
+          paidEur: 0,
+          pendingEgp: 0,
+          expensesEgp: 0
+        });
+      }
+      return map.get(d);
     };
+
+    orders.forEach(o => {
+      const d = String(o.dateStr || (o.createdAt ? String(o.createdAt).slice(0, 10) : "")).slice(0, 10);
+      if (!d) return;
+      const row = ensureDay(d);
+      const t = frOrderTotals(o);
+      if (o.status === "paid") {
+        row.paidCount += 1;
+        row.paidEgp += frOrderEgp(o);
+        row.paidUsd += Number(t.USD || 0);
+        row.paidEur += Number(t.EUR || 0);
+      } else if (o.status === "pending") {
+        row.pendingCount += 1;
+        row.pendingEgp += frOrderEgp(o);
+      } else if (o.status === "cancelled") {
+        row.cancelledCount += 1;
+      }
+    });
+
+    expenses.forEach(e => {
+      const d = String(e.dateStr || "").slice(0, 10);
+      if (!d) return;
+      const row = ensureDay(d);
+      row.expensesEgp += Number(e.amountEGP || 0);
+    });
+
+    return Array.from(map.values()).sort((a, b) => a.dateStr.localeCompare(b.dateStr));
   }
 
-  function makeExpense(id, dateStr, amountEGP, title) {
-    return {
-      id,
-      type: "supply",
-      title,
-      amountEGP: Number(amountEGP || 0),
-      dateStr
-    };
+  function frBuildTopItems(paidOrders) {
+    const counts = new Map();
+    paidOrders.forEach(o => {
+      (o.items || []).forEach(it => {
+        const key = String(it.name || it.itemId || "صنف");
+        const cur = counts.get(key) || { name: key, qty: 0, egp: 0 };
+        const q = Number(it.qty || 1);
+        const lineEgp = it.priceEGP !== undefined
+          ? Number(it.priceEGP) * q
+          : (typeof freshlyToEGP === "function" ? freshlyToEGP(Number(it.unitPrice || 0) * q, it.currency || "EGP") : Number(it.unitPrice || 0) * q);
+        cur.qty += q;
+        cur.egp += lineEgp;
+        counts.set(key, cur);
+      });
+    });
+    return Array.from(counts.values()).sort((a, b) => b.qty - a.qty).slice(0, 8);
   }
 
-  // 1) سبتمبر 2026: مبيعات 8/9 إلى 30/9 + مجموع المصروفات بالكامل في يوم 30/9 (51,270 ج.م)
-  const sepSales = [
-    ["2026-09-08", 750],  ["2026-09-09", 0],    ["2026-09-10", 1000], ["2026-09-11", 2600],
-    ["2026-09-12", 1500], ["2026-09-13", 3050], ["2026-09-14", 3900], ["2026-09-15", 200],
-    ["2026-09-16", 3700], ["2026-09-17", 3100], ["2026-09-18", 1500], ["2026-09-19", 2150],
-    ["2026-09-20", 2300], ["2026-09-21", 2100], ["2026-09-22", 1900], ["2026-09-23", 2750],
-    ["2026-09-24", 0],    ["2026-09-25", 0],    ["2026-09-26", 2900], ["2026-09-27", 500],
-    ["2026-09-28", 3250], ["2026-09-29", 2250], ["2026-09-30", 1100]
-  ];
+  function frEnsureReportWorkspace() {
+    const reportBox = document.getElementById("periodReportBox");
+    if (!reportBox) return null;
+    const reportPanel = reportBox.closest(".panel");
+    if (!reportPanel) return null;
 
-  // 2) أكتوبر 2026: مبيعات ومصروفات 1/10 إلى 31/10
-  const octRows = [
-    ["2026-10-01", 1550, 150],   ["2026-10-02", 1200, 250],   ["2026-10-03", 2150, 1025],
-    ["2026-10-04", 4850, 3275],  ["2026-10-05", 1300, 0],     ["2026-10-06", 1500, 0],
-    ["2026-10-07", 2800, 100],   ["2026-10-08", 1400, 11300], ["2026-10-09", 1000, 0],
-    ["2026-10-10", 4100, 3570],  ["2026-10-11", 1600, 0],     ["2026-10-12", 3300, 870],
-    ["2026-10-13", 900,  300],   ["2026-10-14", 3400, 200],   ["2026-10-15", 900,  0],
-    ["2026-10-16", 300,  150],   ["2026-10-17", 3500, 11600], ["2026-10-18", 0,    0],
-    ["2026-10-19", 900,  0],     ["2026-10-20", 1200, 1150],  ["2026-10-21", 1700, 200],
-    ["2026-10-22", 1700, 0],     ["2026-10-23", 0,    0],     ["2026-10-24", 2700, 1245],
-    ["2026-10-25", 0,    0],     ["2026-10-26", 900,  170],   ["2026-10-27", 1200, 1000],
-    ["2026-10-28", 1400, 450],   ["2026-10-29", 3000, 750],   ["2026-10-30", 0,    0],
-    ["2026-10-31", 0,    0]
-  ];
+    if (!document.getElementById("frProReportControls")) {
+      const controls = document.createElement("div");
+      controls.id = "frProReportControls";
+      controls.style.cssText = "margin-bottom:10px;padding:10px;border-radius:14px;background:#f2faff;border:1px solid #cbe9f8;";
+      controls.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" id="frPresetButtons">' +
+          '<button type="button" data-fr-preset="day" onclick="frSelectReportPreset(\'day\')">📅 اليوم</button>' +
+          '<button type="button" data-fr-preset="week" onclick="frSelectReportPreset(\'week\')">🗓️ الأسبوع</button>' +
+          '<button type="button" data-fr-preset="month" onclick="frSelectReportPreset(\'month\')">📆 الشهر</button>' +
+          '<button type="button" data-fr-preset="custom" onclick="frSelectReportPreset(\'custom\')">⚙️ مخصص (من — إلى)</button>' +
+        '</div>' +
+        '<div class="row2">' +
+          '<div><label style="font-size:12px;font-weight:800;">بحث في الطلبات / الغرف / الأصناف / المصروفات</label>' +
+          '<input type="search" id="frReportSearchInput" placeholder="مثال: 102 أو مانجو أو ORD- أو كهرباء" oninput="frOnReportFilterChange()"></div>' +
+          '<div><label style="font-size:12px;font-weight:800;">مصدر الطلب</label>' +
+          '<select id="frReportSourceFilter" onchange="frOnReportFilterChange()">' +
+            '<option value="all">كل المصادر</option>' +
+            '<option value="pos">كاشير / بار</option>' +
+            '<option value="qr">منيو QR</option>' +
+            '<option value="hist">مبيعات سابقة</option>' +
+          '</select></div>' +
+          '<div><label style="font-size:12px;font-weight:800;">حالة الطلب</label>' +
+          '<select id="frReportStatusFilter" onchange="frOnReportFilterChange()">' +
+            '<option value="all">كل الحالات</option>' +
+            '<option value="paid">مدفوع</option>' +
+            '<option value="pending">معلق</option>' +
+            '<option value="cancelled">ملغي</option>' +
+          '</select></div>' +
+          '<div><label style="font-size:12px;font-weight:800;">عملة الفاتورة</label>' +
+          '<select id="frReportCurrencyFilter" onchange="frOnReportFilterChange()">' +
+            '<option value="all">كل العملات</option>' +
+            '<option value="EGP">جنيه EGP</option>' +
+            '<option value="USD">دولار USD</option>' +
+            '<option value="EUR">يورو EUR</option>' +
+          '</select></div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;">' +
+          '<button type="button" class="btn ok" onclick="frPrintReport(\'print\')">🖨️ طباعة التقرير (تفصيل يومي)</button>' +
+          '<button type="button" class="btn gold" onclick="frPrintReport(\'pdf\')">📄 حفظ PDF (تفصيل يومي)</button>' +
+          '<button type="button" class="btn ghost" id="frClearDayFilterBtn" hidden onclick="frClearSelectedDay()">إلغاء فلتر اليوم المحدد ✕</button>' +
+        '</div>';
 
-  // 3) نوفمبر 2026: 1/11 إلى 10/11 (date, egp, usd, eur, expEgp, note)
-  const novRows = [
-    ["2026-11-01", 0,    0,  20, 400,  "إيراد 20 يورو / مصروفات 400 ج.م"],
-    ["2026-11-02", 1200, 40, 0,  0,    "إيراد 1200 ج.م + 40 دولار"],
-    ["2026-11-03", 0,    0,  0,  3415, "مصروفات 3415 ج.م"],
-    ["2026-11-04", 0,    0,  0,  0,    ""],
-    ["2026-11-05", 0,    0,  15, 1750, "إيراد 15 يورو / مصروفات 1750 ج.م (1500 عهدة + 250)"],
-    ["2026-11-06", 0,    0,  0,  0,    "عهدة 2000"],
-    ["2026-11-07", 0,    0,  10, 350,  "إيراد 10 يورو / مصروفات 350 ج.م"],
-    ["2026-11-08", 0,    5,  10, 0,    "إيراد 5 دولار + 10 يورو"],
-    ["2026-11-09", 1200, 0,  10, 100,  "إيراد 1200 ج.م + 10 يورو / مصروفات 100 ج.م"],
-    ["2026-11-10", 2400, 0,  0,  2150, "إيراد 2400 ج.م / مصروفات 2150 ج.م (2000 عهدة + 150)"]
-  ];
-
-  const newOrders = [];
-  const newExpenses = [];
-
-  sepSales.forEach(([d, s]) => {
-    if (s > 0) {
-      newOrders.push(makeOrder(`HIST-SEP-${d.replace(/-/g, "")}`, d, s, 0, 0, "سجل سبتمبر 2026 - رويال كروز"));
+      reportBox.insertAdjacentElement("beforebegin", controls);
     }
-  });
-  newExpenses.push(
-    makeExpense(
-      "EXP-SEP-20260930-ALL",
-      "2026-09-30",
-      7320 + 5980 + 32970 + 5000,
-      "مجموع مصروفات الفترة حتى يوم 30/9 (7320 + 5980 + 32970 إدريس + 5000 راتب) — رويال كروز"
-    )
-  );
 
-  octRows.forEach(([d, s, exp]) => {
-    if (s > 0) {
-      newOrders.push(makeOrder(`HIST-OCT-${d.replace(/-/g, "")}`, d, s, 0, 0, "سجل أكتوبر 2026 - رويال كروز"));
+    if (!document.getElementById("frProReportDetails")) {
+      const details = document.createElement("div");
+      details.id = "frProReportDetails";
+      details.style.marginTop = "10px";
+      reportBox.insertAdjacentElement("afterend", details);
     }
-    if (exp > 0) {
-      newExpenses.push(makeExpense(`EXP-OCT-${d.replace(/-/g, "")}`, d, exp, `مصروفات تشغيل يوم ${d} — رويال كروز`));
-    }
-  });
 
-  novRows.forEach(([d, egp, usd, eur, exp, note]) => {
-    if (egp > 0 || usd > 0 || eur > 0) {
-      newOrders.push(makeOrder(`HIST-NOV-${d.replace(/-/g, "")}`, d, egp, usd, eur, note || "سجل نوفمبر 2026 - رويال كروز"));
-    }
-    if (exp > 0) {
-      newExpenses.push(makeExpense(`EXP-NOV-${d.replace(/-/g, "")}`, d, exp, `مصروفات تشغيل يوم ${d} — رويال كروز`));
-    }
-  });
-
-  if (typeof state !== "undefined") {
-    const existingOrderIds = new Set((state.orders || []).map(o => o.id));
-    const existingExpIds = new Set((state.expenses || []).map(e => e.id));
-
-    state.orders = [
-      ...newOrders.filter(o => !existingOrderIds.has(o.id)),
-      ...(state.orders || [])
-    ];
-    state.expenses = [
-      ...newExpenses.filter(e => !existingExpIds.has(e.id)),
-      ...(state.expenses || [])
-    ];
-
-    if (typeof addAudit === "function") {
-      addAudit("إدخال سجل مبيعات ومصروفات سبتمبر وأكتوبر ونوفمبر (حتى 10/11/2026)");
-    }
-    if (typeof saveState === "function") saveState();
-    if (typeof renderAll === "function") renderAll();
-    localStorage.setItem(SEED_FLAG, "done");
+    return { reportBox, detailsEl: document.getElementById("frProReportDetails") };
   }
+
+  window.frSelectReportPreset = function (preset) {
+    const today = frTodayIso();
+    frState.preset = preset;
+    frState.selectedDate = "";
+    if (preset === "day") {
+      frState.fromDate = today;
+      frState.toDate = today;
+    } else if (preset === "week") {
+      frState.fromDate = frShiftIsoDays(today, -6);
+      frState.toDate = today;
+    } else if (preset === "month") {
+      frState.fromDate = frMonthStartIso(today);
+      frState.toDate = today;
+    }
+    const fromEl = document.getElementById("reportFromDate");
+    const toEl = document.getElementById("reportToDate");
+    if (fromEl) fromEl.value = frState.fromDate;
+    if (toEl) toEl.value = frState.toDate;
+    if (typeof state !== "undefined") {
+      state.reportFrom = frState.fromDate;
+      state.reportTo = frState.toDate;
+    }
+    frSyncPresetButtons();
+    renderPeriodReport();
+  };
+
+  function frSyncPresetButtons() {
+    document.querySelectorAll("#frPresetButtons button[data-fr-preset]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.frPreset === frState.preset);
+      btn.className = "btn " + (btn.dataset.frPreset === frState.preset ? "gold" : "ghost");
+    });
+  }
+
+  window.frOnReportFilterChange = function () {
+    const fromEl = document.getElementById("reportFromDate");
+    const toEl = document.getElementById("reportToDate");
+    if (fromEl && fromEl.value) frState.fromDate = fromEl.value;
+    if (toEl && toEl.value) frState.toDate = toEl.value;
+    const sEl = document.getElementById("frReportSearchInput");
+    const srcEl = document.getElementById("frReportSourceFilter");
+    const stEl = document.getElementById("frReportStatusFilter");
+    const cEl = document.getElementById("frReportCurrencyFilter");
+    frState.searchQuery = sEl ? sEl.value : "";
+    frState.filterSource = srcEl ? srcEl.value : "all";
+    frState.filterStatus = stEl ? stEl.value : "all";
+    frState.filterCurrency = cEl ? cEl.value : "all";
+    if (frState.fromDate !== frTodayIso() || frState.toDate !== frTodayIso()) {
+      if (frState.preset === "day") frState.preset = "custom";
+    }
+    frSyncPresetButtons();
+    renderPeriodReport();
+  };
+
+  window.frSelectDayFilter = function (isoDate) {
+    frState.selectedDate = frState.selectedDate === isoDate ? "" : isoDate;
+    renderPeriodReport();
+  };
+
+  window.frClearSelectedDay = function () {
+    frState.selectedDate = "";
+    renderPeriodReport();
+  };
+
+  window.frPrintReport = function (mode) {
+    frEnsureDatesInitialized();
+    const { orders, expenses } = frGetFilteredData();
+    const dailyRows = frBuildDailyBreakdown(orders, expenses);
+    const paidOrders = orders.filter(o => o.status === "paid");
+    const pendingOrders = orders.filter(o => o.status === "pending");
+    const totalPaidEgp = paidOrders.reduce((s, o) => s + frOrderEgp(o), 0);
+    const totalPendingEgp = pendingOrders.reduce((s, o) => s + frOrderEgp(o), 0);
+    const totalExpEgp = expenses.reduce((s, e) => s + Number(e.amountEGP || 0), 0);
+    const netEgp = totalPaidEgp - totalExpEgp;
+
+    const rowsHtml = dailyRows.length
+      ? dailyRows.map(r => {
+          const netDay = r.paidEgp - r.expensesEgp;
+          return `<tr>
+            <td>${r.dateStr}</td>
+            <td>${r.paidCount}</td>
+            <td>${frFormatEgp(r.paidEgp)}</td>
+            <td>${frFormatUsd(r.paidUsd)}</td>
+            <td>${frFormatEur(r.paidEur)}</td>
+            <td>${frFormatEgp(r.expensesEgp)}</td>
+            <td>${frFormatEgp(r.pendingEgp)}</td>
+            <td style="font-weight:bold;">${frFormatEgp(netDay)}</td>
+          </tr>`;
+        }).join("")
+      : `<tr><td colspan="8" style="text-align:center;">لا توجد بيانات في هذه الفترة</td></tr>`;
+
+    const ordersHtml = orders.length
+      ? orders.map(o => {
+          const itemsStr = (o.items || []).map(it => `${it.name} ×${it.qty}`).join(" ، ");
+          const totStr = typeof freshlyTotalsText === "function" ? freshlyTotalsText(frOrderTotals(o)) : frFormatEgp(frOrderEgp(o));
+          return `<tr>
+            <td>${o.id}</td>
+            <td>${o.dateStr || ""} ${o.timeStr || ""}</td>
+            <td>${o.room || ""}</td>
+            <td>${frOrderSourceLabel(o)}</td>
+            <td>${frOrderStatusLabel(o.status)}</td>
+            <td>${itemsStr}</td>
+            <td>${totStr}</td>
+          </tr>`;
+        }).join("")
+      : `<tr><td colspan="7" style="text-align:center;">لا توجد طلبات مطابقة</td></tr>`;
+
+    const win = window.open("", "_blank");
+    if (!win) {
+      alert("يرجى السماح بفتح النوافذ المنبثقة لطباعة التقرير أو حفظ PDF.");
+      return;
+    }
+
+    const docTitle = mode === "pdf"
+      ? `FRESHLY Report PDF (${frState.fromDate} to ${frState.toDate})`
+      : `FRESHLY Report (${frState.fromDate} to ${frState.toDate})`;
+
+    win.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${docTitle}</title>
+      <style>
+        body { font-family: Arial, Tahoma, sans-serif; margin: 20px; color: #0f172a; }
+        h1 { margin: 0 0 4px; color: #063d70; font-size: 22px; }
+        .sub { color: #475569; font-size: 13px; margin-bottom: 14px; }
+        .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+        .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; }
+        .box span { display: block; font-size: 11px; color: #475569; }
+        .box b { font-size: 15px; color: #063d70; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 12px; }
+        th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; }
+        th { background: #063d70; color: #fff; }
+        @media print { .no-print { display: none; } }
+      </style></head><body>
+      <div class="no-print" style="margin-bottom:12px;">
+        <button onclick="window.print()" style="padding:8px 14px;font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ PDF</button>
+      </div>
+      <h1>FRESHLY · PREMIER BEVERIDGE CO</h1>
+      <div class="sub">تقرير تفصيلي يومي للفترة من <b>${frState.fromDate}</b> إلى <b>${frState.toDate}</b>${frState.selectedDate ? " — يوم محدد: " + frState.selectedDate : ""}</div>
+      <div class="summary">
+        <div class="box"><span>المبيعات المحصلة (EGP)</span><b>${frFormatEgp(totalPaidEgp)}</b></div>
+        <div class="box"><span>المصروفات (EGP)</span><b>${frFormatEgp(totalExpEgp)}</b></div>
+        <div class="box"><span>الأوردرات المعلقة (EGP)</span><b>${frFormatEgp(totalPendingEgp)}</b></div>
+        <div class="box"><span>صافي الفترة (EGP)</span><b>${frFormatEgp(netEgp)}</b></div>
+      </div>
+      <h3>التفصيل اليومي (يوم بيوم)</h3>
+      <table><thead><tr>
+        <th>التاريخ</th><th>عدد المدفوعة</th><th>مبيعات EGP</th><th>مبيعات USD</th><th>مبيعات EUR</th><th>مصروفات EGP</th><th>معلق EGP</th><th>صافي اليوم EGP</th>
+      </tr></thead><tbody>${rowsHtml}</tbody></table>
+      <h3>تفاصيل الطلبات والفواتير</h3>
+      <table><thead><tr>
+        <th>رقم الطلب</th><th>التاريخ / الوقت</th><th>الغرفة / العميل</th><th>المصدر</th><th>الحالة</th><th>الأصناف</th><th>الإجمالي</th>
+      </tr></thead><tbody>${ordersHtml}</tbody></table>
+      <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
+      </body></html>`);
+    win.document.close();
+  };
+
+  const origRenderPeriodReport = window.renderPeriodReport;
+  window.renderPeriodReport = function () {
+    frEnsureDatesInitialized();
+    const fromEl = document.getElementById("reportFromDate");
+    const toEl = document.getElementById("reportToDate");
+    if (fromEl && fromEl.value) frState.fromDate = fromEl.value;
+    if (toEl && toEl.value) frState.toDate = toEl.value;
+
+    if (typeof origRenderPeriodReport === "function") {
+      origRenderPeriodReport();
+    }
+
+    const ws = frEnsureReportWorkspace();
+    if (!ws) return;
+    frSyncPresetButtons();
+
+    const clearDayBtn = document.getElementById("frClearDayFilterBtn");
+    if (clearDayBtn) {
+      clearDayBtn.hidden = !frState.selectedDate;
+      clearDayBtn.textContent = `إلغاء فلتر اليوم (${frState.selectedDate}) ✕`;
+    }
+
+    const { orders, expenses } = frGetFilteredData();
+    const paidOrders = orders.filter(o => o.status === "paid");
+    const pendingOrders = orders.filter(o => o.status === "pending");
+
+    const paidEgp = paidOrders.reduce((s, o) => s + frOrderEgp(o), 0);
+    const paidUsd = paidOrders.reduce((s, o) => s + Number(frOrderTotals(o).USD || 0), 0);
+    const paidEur = paidOrders.reduce((s, o) => s + Number(frOrderTotals(o).EUR || 0), 0);
+    const pendingEgp = pendingOrders.reduce((s, o) => s + frOrderEgp(o), 0);
+    const expEgp = expenses.reduce((s, e) => s + Number(e.amountEGP || 0), 0);
+    const netEgp = paidEgp - expEgp;
+
+    const dailyRows = frBuildDailyBreakdown(orders, expenses);
+    const topItems = frBuildTopItems(paidOrders);
+
+    const dailyTableHtml = dailyRows.length
+      ? `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:12px;overflow:hidden;">
+          <thead><tr style="background:#063d70;color:#fff;">
+            <th style="padding:8px;text-align:right;">اليوم</th>
+            <th style="padding:8px;text-align:right;">طلبات مدفوعة</th>
+            <th style="padding:8px;text-align:right;">مبيعات EGP</th>
+            <th style="padding:8px;text-align:right;">مبيعات USD</th>
+            <th style="padding:8px;text-align:right;">مبيعات EUR</th>
+            <th style="padding:8px;text-align:right;">مصروفات</th>
+            <th style="padding:8px;text-align:right;">صافي اليوم</th>
+          </tr></thead>
+          <tbody>${dailyRows.map(r => {
+            const isSel = frState.selectedDate === r.dateStr;
+            const netDayEgp = r.paidEgp - r.expensesEgp;
+            return `<tr onclick="frSelectDayFilter('${r.dateStr}')" style="cursor:pointer;border-bottom:1px solid #e2e8f0;background:${isSel ? "#fef08a" : "transparent"};">
+              <td style="padding:7px 8px;font-weight:800;">${r.dateStr}</td>
+              <td style="padding:7px 8px;">${r.paidCount}</td>
+              <td style="padding:7px 8px;font-weight:700;">${frFormatEgp(r.paidEgp)}</td>
+              <td style="padding:7px 8px;">${frFormatUsd(r.paidUsd)}</td>
+              <td style="padding:7px 8px;">${frFormatEur(r.paidEur)}</td>
+              <td style="padding:7px 8px;color:#b91c1c;font-weight:700;">${frFormatEgp(r.expensesEgp)}</td>
+              <td style="padding:7px 8px;font-weight:900;color:${netDayEgp >= 0 ? "#15803d" : "#b91c1c"};">${frFormatEgp(netDayEgp)}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table></div>`
+      : `<div style="color:#64748b;font-size:12px;">لا توجد حركة مالية في النطاق المحدد.</div>`;
+
+    const topItemsHtml = topItems.length
+      ? topItems.map(it => `<div class="list-item" style="padding:7px 10px;margin-bottom:5px;">
+          <span><b>${it.name}</b></span>
+          <span>الكمية: <b>${it.qty}</b> — ${frFormatEgp(it.egp)}</span>
+        </div>`).join("")
+      : `<div style="color:#64748b;font-size:12px;">لا توجد مبيعات محصلة لعرض الأكثر مبيعًا.</div>`;
+
+    const filteredOrdersHtml = orders.length
+      ? orders.slice(0, 40).map(o => {
+          const itemsStr = (o.items || []).map(it => `${it.name} ×${it.qty}`).join(" ، ");
+          const totStr = typeof freshlyTotalsText === "function" ? freshlyTotalsText(frOrderTotals(o)) : frFormatEgp(frOrderEgp(o));
+          return `<div class="list-item">
+            <div style="flex:1;min-width:190px;">
+              <b>${o.id}</b> [${frOrderStatusLabel(o.status)}] — <b>${frOrderSourceLabel(o)}</b> — غرفة: <b>${o.room || ""}</b> — ${o.dateStr || ""} ${o.timeStr || ""}
+              <div style="font-size:12px;color:#334155;">${itemsStr}</div>
+              <div style="font-weight:900;">${totStr}</div>
+            </div>
+          </div>`;
+        }).join("")
+      : `<div style="color:#64748b;font-size:12px;">لا توجد طلبات مطابقة للبحث أو الفلاتر.</div>`;
+
+    ws.detailsEl.innerHTML =
+      `<div class="stats" style="margin-bottom:10px;">
+        <div class="stat"><span>عدد الطلبات المطابقة</span><b>${orders.length}</b></div>
+        <div class="stat"><span>إجمالي USD المحصل</span><b>${frFormatUsd(paidUsd)}</b></div>
+        <div class="stat"><span>إجمالي EUR المحصل</span><b>${frFormatEur(paidEur)}</b></div>
+        <div class="stat"><span>المعلق خلال الفترة</span><b>${frFormatEgp(pendingEgp)}</b></div>
+        <div class="stat"><span>المصروفات خلال الفترة</span><b>${frFormatEgp(expEgp)}</b></div>
+        <div class="stat"><span>الصافي خلال الفترة</span><b>${frFormatEgp(netEgp)}</b></div>
+      </div>
+      <div class="panel" style="padding:10px;margin-bottom:10px;background:#f8fdff;">
+        <div style="font-weight:900;margin-bottom:6px;">📅 التفصيل اليومي (اضغط على أي يوم لتصفية النتائج عليه)</div>
+        ${dailyTableHtml}
+      </div>
+      <div class="panel" style="padding:10px;margin-bottom:10px;background:#f8fdff;">
+        <div style="font-weight:900;margin-bottom:6px;">🏆 الأكثر مبيعًا في الفترة</div>
+        ${topItemsHtml}
+      </div>
+      <div class="panel" style="padding:10px;margin-bottom:0;background:#f8fdff;">
+        <div style="font-weight:900;margin-bottom:6px;">🧾 الطلبات المطابقة للفترة والبحث (${orders.length})</div>
+        ${filteredOrdersHtml}
+      </div>`;
+  };
+
+  setTimeout(() => {
+    frEnsureDatesInitialized();
+    frEnsureReportWorkspace();
+    if (typeof renderPeriodReport === "function") renderPeriodReport();
+  }, 60);
 })();
 </script>
 </body>
