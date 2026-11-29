@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#087bbd">
-        <title>FRESHLY · PREMIER BEVERIDGE CO</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <title>FRESHLY · PREMIER BEVERIDGE CO</title>
   <style>
     :root {
       --blue: #087bbd;
@@ -167,7 +170,7 @@
     }
     .nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+      display: grid; grid-template-columns: repeat(5, 1fr);
       background: linear-gradient(180deg, #075796, #043661);
       border-top: 2px solid #fff;
       padding: 6px 4px;
@@ -195,15 +198,6 @@
     .lock-card {
       width: min(400px, 100%); background: #fff; border-radius: 22px; padding: 18px; text-align: center;
     }
-
-    #tab-reports .report-page-panel { border-color:#b9dff5; }
-    #tab-reports #frProReportDetails tbody tr:nth-child(odd) { background:#ffffff !important; }
-    #tab-reports #frProReportDetails tbody tr:nth-child(even) { background:#eaf5fb !important; }
-    #tab-reports #frProReportDetails th { background:#063d70 !important; color:#fff !important; }
-    #tab-reports #frProReportDetails td, #tab-reports #frProReportDetails th { border:1px solid #cbd5e1; }
-    @media (max-width:520px) { .nav button { font-size:10px; padding:6px 0; } }
-    @media print { @page { size:A4 landscape; margin:10mm; } }
-
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -350,17 +344,6 @@
       <div id="expensesList" style="margin-top:10px;"></div>
     </div>
 
-
-  </section>
-
-  <!-- TAB 5: REPORTS -->
-  <section id="tab-reports" hidden>
-    <div class="panel report-page-panel">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <h2 style="margin:0;color:#063d70;">📊 التقارير</h2>
-        <span style="font-size:12px;color:#64748b;">FRESHLY · REPORT CENTER</span>
-      </div>
-      <div style="font-size:12px;color:#64748b;margin:6px 0 12px;">اختر الفترة ثم اعرض التقرير أو احفظه PDF أو اطبعه.</div>
     <div class="panel">
       <h3 style="margin:0 0 8px;">📈 تقارير الفترات (من — إلى) وتحويل العملات إلى EGP</h3>
       <div class="row2">
@@ -376,10 +359,9 @@
       <button class="btn" onclick="renderPeriodReport()">عرض التقرير</button>
       <div id="periodReportBox" style="margin-top:10px;"></div>
     </div>
-    </div>
   </section>
 
-  <!-- TAB 6: SETTINGS -->
+  <!-- TAB 5: SETTINGS -->
   <section id="tab-settings" hidden>
     <div class="panel" id="exchangeRatesPanel" style="border:2px solid #d6a84f;background:#fffdf5;">
       <h3 style="margin:0 0 8px;">💱 إعدادات سعر الصرف</h3>
@@ -578,8 +560,7 @@
   <button id="nav-home" class="active" onclick="switchTab('home')">🏠 الرئيسية</button>
   <button id="nav-menu" onclick="switchTab('menu')">🍹 المنيو</button>
   <button id="nav-invoice" onclick="switchTab('invoice')">🧾 الفاتورة</button>
-  <button id="nav-orders" onclick="switchTab('orders')">🧾 الطلبات والحسابات</button>
-  <button id="nav-reports" onclick="switchTab('reports')">📊 التقارير</button>
+  <button id="nav-orders" onclick="switchTab('orders')">📊 الطلبات والحسابات</button>
   <button id="nav-settings" onclick="switchTab('settings')">⚙️ الإعدادات</button>
 </nav>
 
@@ -793,7 +774,7 @@ function setCurr(c) {
 
 function switchTab(tabName) {
   stopOrderTone();
-  const tabs = ["home", "menu", "invoice", "orders", "reports", "settings"];
+  const tabs = ["home", "menu", "invoice", "orders", "settings"];
   tabs.forEach(t => {
     const el = document.getElementById("tab-" + t);
     if (el) el.hidden = (t !== tabName);
@@ -4613,100 +4594,5 @@ renderAll();
   }, 60);
 })();
 </script>
-<script>
-(function () {
-  "use strict";
-  function westernDigits(value) {
-    return String(value).replace(/[٠-٩۰-۹]/g, function (d) {
-      const a = "٠١٢٣٤٥٦٧٨٩".indexOf(d);
-      return String(a >= 0 ? a : "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
-    });
-  }
-  function makeReportDocument() {
-    const panel = document.querySelector("#tab-reports .report-page-panel");
-    if (!panel) { alert("افتح قسم التقارير واعرض التقرير أولاً."); return null; }
-    const clone = panel.cloneNode(true);
-    clone.querySelectorAll("#frProReportControls, button, input, select, .no-print").forEach(el => el.remove());
-    const content = westernDigits(clone.innerHTML);
-    return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-      <meta name="viewport" content="width=device-width,initial-scale=1"><title>FRESHLY - Reports</title>
-      <style>
-        @page { size:A4 landscape; margin:10mm; }
-        * { box-sizing:border-box; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
-        body { font-family:Arial,Tahoma,sans-serif; color:#102f4b; margin:0; font-size:10px; }
-        h1,h2,h3 { color:#063d70; }
-        table { width:100%; border-collapse:collapse; table-layout:auto; margin:8px 0 16px; font-size:9px; }
-        th,td { border:1px solid #b8cbd8; padding:5px 6px; text-align:right; vertical-align:top; }
-        thead th { background:#063d70 !important; color:#fff !important; }
-        tbody tr:nth-child(odd) { background:#fff !important; }
-        tbody tr:nth-child(even) { background:#eaf5fb !important; }
-        .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-        .stat,.panel { break-inside:avoid; box-shadow:none !important; }
-        .stat { border:1px solid #cbd5e1; padding:7px; border-radius:5px; }
-        .stat b { display:block; margin-top:3px; }
-        .list-item { border:1px solid #d7e3eb; padding:5px; margin:3px 0; break-inside:avoid; }
-        button,input,select { display:none !important; }
-      </style></head><body><h1>FRESHLY · PREMIER BEVERIDGE CO</h1>${content}</body></html>`;
-  }
-  window.frPrintReport = function () {
-    const doc = makeReportDocument();
-    if (!doc) return;
-    if (window.FreshlyPrint && typeof window.FreshlyPrint.printReport === "function") {
-      window.FreshlyPrint.printReport(doc);
-      return;
-    }
-    let frame = document.getElementById("freshlyReportPrintFrame");
-    if (!frame) {
-      frame = document.createElement("iframe");
-      frame.id = "freshlyReportPrintFrame";
-      frame.setAttribute("aria-hidden", "true");
-      frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
-      document.body.appendChild(frame);
-    }
-    const fw = frame.contentWindow, fd = frame.contentDocument || fw.document;
-    fd.open(); fd.write(doc); fd.close();
-    setTimeout(function () { try { fw.focus(); fw.print(); } catch (_) {
-      alert("تعذر فتح الطباعة. جرّب فتح التطبيق في متصفح Chrome.");
-    } }, 350);
-  };
-
-  let currentTab = "home", previousTab = "home";
-  const originalSwitchTab = window.switchTab;
-  if (typeof originalSwitchTab === "function") {
-    window.switchTab = function (tab) {
-      if (tab !== currentTab) previousTab = currentTab;
-      currentTab = tab;
-      originalSwitchTab(tab);
-      try { history.pushState({ freshlyTab:currentTab }, "", location.href); } catch (_) {}
-    };
-  }
-  try {
-    history.replaceState({ freshlyTab:currentTab }, "", location.href);
-    history.pushState({ freshlyGuard:true }, "", location.href);
-  } catch (_) {}
-  window.addEventListener("popstate", function () {
-    if (currentTab !== "home") {
-      const destination = previousTab || "home";
-      previousTab = "home";
-      if (typeof window.switchTab === "function") window.switchTab(destination);
-    }
-  });
-
-  const reportRoot = document.getElementById("tab-reports");
-  if (reportRoot && "MutationObserver" in window) {
-    const observer = new MutationObserver(function () {
-      reportRoot.querySelectorAll("#frProReportDetails td, #frProReportDetails th, #periodReportBox")
-        .forEach(function (el) {
-          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-          const nodes = [];
-          while (walker.nextNode()) nodes.push(walker.currentNode);
-          nodes.forEach(n => { n.nodeValue = westernDigits(n.nodeValue); });
-        });
-    });
-    observer.observe(reportRoot, { childList:true, subtree:true, characterData:true });
-  }
-})();
-</script>
-
 </body>
 </html>
