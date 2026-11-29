@@ -2092,19 +2092,210 @@ function freshlyRenderOrderCard(order, pendingMode) {
     '<div style="font-weight:900;">' + freshlyTotalsText(freshlyOrderTotals(order)) + '</div></div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + settleButton + managerButtons + cancelButton + '</div></div>';
 }
+function freshlyTodayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function freshlyGetActiveShift() {
+  const today = freshlyTodayStr();
+  const s = state.shiftState || {};
+  if (s.dateStr === today) return s;
+  state.shiftState = {
+    shiftId: "SHIFT-" + today,
+    dateStr: today,
+    isClosed: false,
+    closedAt: null
+  };
+  return state.shiftState;
+}
+
+function freshlyIsOrderInActiveTodayShift(order) {
+  if (!order) return false;
+  const today = freshlyTodayStr();
+  const ordDate = String(order.dateStr || (order.createdAt ? String(order.createdAt).slice(0, 10) : "")).slice(0, 10);
+  if (ordDate !== today) return false;
+  const shift = freshlyGetActiveShift();
+  if (shift.isClosed && shift.dateStr === today && shift.closedAt) {
+    const ordTime = new Date(order.createdAt || 0).getTime();
+    const closedTime = new Date(shift.closedAt).getTime();
+    if (ordTime && closedTime && ordTime <= closedTime) return false;
+  }
+  return true;
+}
+
+function freshlyCloseShift() {
+  if (!canCashierOrManagerAction()) {
+    alert("صلاحية الكاشير أو المدير مطلوبة لإغلاق الوردية");
+    return;
+  }
+  const today = freshlyTodayStr();
+  const shift = freshlyGetActiveShift();
+  if (!confirm("هل تريد إغلاق الوردية وإنهاء اليوم الحالي؟ سيتم أرشفة ملخص الوردية وتصفير عرض الأوردرات المعلقة لليوم.")) {
+    return;
+  }
+  const activePending = state.orders.filter(o => o.status === "pending" && freshlyIsOrderInActiveTodayShift(o));
+  const todayPaid = state.orders.filter(o => o.status === "paid" && o.dateStr === today);
+  const todayExp = state.expenses.filter(e => e.dateStr === today);
+
+  const archiveEntry = {
+    shiftId: "SHIFT-" + today + "-" + Date.now().toString().slice(-5),
+    dateStr: today,
+    closedAt: new Date().toISOString(),
+    closedBy: getCurrentAccount().name,
+    paidOrdersCount: todayPaid.length,
+    pendingCarriedCount: activePending.length,
+    totalPaidEGP: todayPaid.reduce((s, o) => s + freshlyOrderEGP(o), 0),
+    totalExpensesEGP: todayExp.reduce((s, e) => s + Number(e.amountEGP || 0), 0)
+  };
+
+  state.shiftArchives = Array.isArray(state.shiftArchives) ? state.shiftArchives : [];
+  state.shiftArchives.unshift(archiveEntry);
+  state.shiftState = {
+    shiftId: archiveEntry.shiftId,
+    dateStr: today,
+    isClosed: true,
+    closedAt: archiveEntry.closedAt
+  };
+  addAudit("إغلاق الوردية وإنهاء اليوم " + archiveEntry.shiftId);
+  saveState();
+  renderAll();
+  alert("تم إغلاق الوردية بنجاح (" + archiveEntry.shiftId + "). المصروفات متاحة بالبحث حسب التاريخ.");
+}
+
+function freshlyOpenPastOrdersSection() {
+  if (!canManagerAction()) {
+    alert("قسم تعديل الأوردرات السابقة متاح لحساب المدير فقط");
+    return;
+  }
+  const sec = document.getElementById("freshlyPastOrdersSection");
+  if (!sec) return;
+  sec.hidden = false;
+  const dateInput = document.getElementById("pastOrdersFilterDate");
+  if (dateInput && !dateInput.value) {
+    dateInput.value = freshlyTodayStr();
+  }
+  freshlyRenderPastOrdersList();
+  sec.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function freshlyClosePastOrdersSection() {
+  const sec = document.getElementById("freshlyPastOrdersSection");
+  if (sec) sec.hidden = true;
+}
+
+function freshlyRenderPastOrdersList() {
+  const container = document.getElementById("pastOrdersEditorList");
+  if (!container) return;
+  const dateVal = (document.getElementById("pastOrdersFilterDate") && document.getElementById("pastOrdersFilterDate").value) || "";
+  const queryVal = ((document.getElementById("pastOrdersFilterQuery") && document.getElementById("pastOrdersFilterQuery").value) || "").trim().toLowerCase();
+
+  const matches = (state.orders || []).filter(o => {
+    const dMatch = !dateVal || String(o.dateStr || "") === dateVal;
+    const qMatch = !queryVal || (
+      String(o.id || "").toLowerCase().includes(queryVal) ||
+      String(o.room || "").toLowerCase().includes(queryVal) ||
+      freshlyOrderLines(o).toLowerCase().includes(queryVal)
+    );
+    return dMatch && qMatch;
+  });
+
+  if (!matches.length) {
+    container.innerHTML = '<div style="color:#64748b;font-size:12px;">لا توجد أوردرات سابقة مطابقة للتاريخ أو البحث.</div>';
+    return;
+  }
+
+  container.innerHTML = matches.slice(0, 50).map(o => {
+    const badge = o.status === "paid" ? "مدفوع" : (o.status === "pending" ? "معلق" : "ملغي");
+    return '<div class="list-item"><div style="flex:1;min-width:190px;"><b>' + o.id + '</b> [' + badge + '] — غرفة: <b>' + (o.room || '') +
+      '</b> — ' + (o.dateStr || '') + ' ' + (o.timeStr || '') +
+      '<div style="font-size:12px;color:#334155;">' + freshlyOrderLines(o) + '</div>' +
+      '<div style="font-weight:900;">' + freshlyTotalsText(freshlyOrderTotals(o)) + '</div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+      '<button class="btn ghost" onclick="openEditOrderModal(\'' + o.id + '\')">تعديل</button>' +
+      '<button class="btn bad" onclick="deleteOrder(\'' + o.id + '\')">حذف</button>' +
+      '</div></div>';
+  }).join("");
+}
+
+function freshlyEnsureOrdersControlsUI() {
+  const ordersTab = document.getElementById("tab-orders");
+  if (!ordersTab) return;
+
+  const pendingHeading = ordersTab.querySelector("#pendingOrdersList")?.previousElementSibling;
+  if (pendingHeading && !document.getElementById("freshlyShiftBar")) {
+    const shiftBar = document.createElement("div");
+    shiftBar.id = "freshlyShiftBar";
+    shiftBar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;";
+    shiftBar.innerHTML =
+      '<button type="button" class="btn warn" onclick="freshlyCloseShift()">🔒 إغلاق الوردية وإنهاء اليوم</button>' +
+      '<button type="button" class="btn ghost" onclick="freshlyOpenPastOrdersSection()">✏️ تعديل الأوردرات السابقة</button>';
+    pendingHeading.insertAdjacentElement("afterend", shiftBar);
+  }
+
+  const allOrdersPanel = document.getElementById("allOrdersList")?.closest(".panel");
+  if (allOrdersPanel && !document.getElementById("freshlyPastOrdersSection")) {
+    const pastSec = document.createElement("div");
+    pastSec.id = "freshlyPastOrdersSection";
+    pastSec.className = "panel";
+    pastSec.hidden = true;
+    pastSec.style.cssText = "border:2px solid #087bbd;background:#f7fcff;";
+    pastSec.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+      '<h3 style="margin:0;">✏️ قسم تعديل الأوردرات السابقة</h3>' +
+      '<button type="button" class="btn ghost" onclick="freshlyClosePastOrdersSection()">إخفاء القسم ✕</button>' +
+      '</div>' +
+      '<div class="row2">' +
+      '<div><label style="font-size:12px;font-weight:800;">تاريخ الأوردر</label><input type="date" id="pastOrdersFilterDate" onchange="freshlyRenderPastOrdersList()"></div>' +
+      '<div><label style="font-size:12px;font-weight:800;">بحث برقم الأوردر أو الغرفة أو الصنف</label><input type="search" id="pastOrdersFilterQuery" placeholder="مثال: ORD- أو 105 أو مانجو" oninput="freshlyRenderPastOrdersList()"></div>' +
+      '</div>' +
+      '<div id="pastOrdersEditorList" style="margin-top:8px;"></div>';
+    allOrdersPanel.insertAdjacentElement("beforebegin", pastSec);
+  }
+
+  const expensesListEl = document.getElementById("expensesList");
+  if (expensesListEl && !document.getElementById("freshlyExpensesDateFilter")) {
+    const filterWrap = document.createElement("div");
+    filterWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;";
+    filterWrap.innerHTML =
+      '<label style="font-size:12px;font-weight:800;margin:0;">عرض مصروفات تاريخ محدد:</label>' +
+      '<input type="date" id="freshlyExpensesDateFilter" onchange="renderOrdersAndAccounting()" style="max-width:210px;margin:0;">' +
+      '<button type="button" class="btn ghost" onclick="document.getElementById(\'freshlyExpensesDateFilter\').value=\'\';renderOrdersAndAccounting();">عرض الكل</button>';
+    expensesListEl.insertAdjacentElement("beforebegin", filterWrap);
+  }
+}
+
 function renderOrdersAndAccounting() {
-  const pending = state.orders.filter(o => o.status === "pending");
+  freshlyEnsureOrdersControlsUI();
+  freshlyGetActiveShift();
+
+  // Pending orders strictly for TODAY (and after shift close timestamp if shift closed today)
+  const pending = state.orders.filter(o => o.status === "pending" && freshlyIsOrderInActiveTodayShift(o));
   document.getElementById("pendingOrdersList").innerHTML = pending.length
     ? pending.map(o => freshlyRenderOrderCard(o, true)).join("")
-    : '<div style="color:#64748b;font-size:12px;">لا توجد أوردرات معلقة حالياً.</div>';
+    : '<div style="color:#64748b;font-size:12px;">لا توجد أوردرات معلقة لليوم حالياً.</div>';
+
+  // Full order log remains preserved for accounting & past order editing
   document.getElementById("allOrdersList").innerHTML = state.orders.length
     ? state.orders.slice(0, 100).map(o => freshlyRenderOrderCard(o, false)).join("")
     : '<div style="color:#64748b;font-size:12px;">لا توجد طلبات مسجلة بعد.</div>';
-  document.getElementById("expensesList").innerHTML = state.expenses.length
-    ? state.expenses.map(e => '<div class="list-item"><div><b>' + e.title + '</b> (' + e.type + ') — ' + e.dateStr + '</div><b>' + formatMoneyFromEGP(e.amountEGP) + '</b></div>').join("")
-    : '<div style="color:#64748b;font-size:12px;">لا توجد مصروفات مسجلة.</div>';
+
+  // Expenses filtered by selected date when a date is chosen
+  const expDateInput = document.getElementById("freshlyExpensesDateFilter");
+  const selectedExpDate = expDateInput ? expDateInput.value : "";
+  const visibleExpenses = selectedExpDate
+    ? (state.expenses || []).filter(e => String(e.dateStr || "").slice(0, 10) === selectedExpDate)
+    : (state.expenses || []);
+
+  document.getElementById("expensesList").innerHTML = visibleExpenses.length
+    ? visibleExpenses.map(e => '<div class="list-item"><div><b>' + e.title + '</b> (' + e.type + ') — ' + e.dateStr + '</div><b>' + formatMoneyFromEGP(e.amountEGP) + '</b></div>').join("")
+    : '<div style="color:#64748b;font-size:12px;">لا توجد مصروفات مطابقة للتاريخ المحدد.</div>';
+
+  if (!document.getElementById("freshlyPastOrdersSection")?.hidden) {
+    freshlyRenderPastOrdersList();
+  }
   renderPeriodReport();
 }
+
 function deleteOrder(orderId) {
   if (!canManagerAction()) { alert("حذف الفواتير السابقة متاح للمدير فقط"); return; }
   const order = state.orders.find(o => o.id === orderId);
