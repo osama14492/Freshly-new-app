@@ -277,6 +277,104 @@
     }
     [hidden] { display: none !important; }
 
+    /* FRESHLY Tropical POS — responsive cashier presentation */
+    #tab-invoice > .panel {
+      background: linear-gradient(160deg, rgba(255,255,255,.98), rgba(231,250,250,.97));
+      border: 1px solid rgba(255,255,255,.95);
+      box-shadow: 0 12px 28px rgba(3,75,105,.20);
+    }
+    #tab-invoice > .panel > h3 {
+      color: #064d67;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #ccebea;
+    }
+    #freshlyCartDock {
+      position: sticky;
+      top: 6px;
+      z-index: 12;
+      border-radius: 18px;
+      box-shadow: 0 8px 22px rgba(0,94,111,.16);
+    }
+    #freshlyCartToggle {
+      min-height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(115deg, #087f8c, #08a6a0);
+      color: #fff;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0,127,140,.20);
+    }
+    .pos-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+      padding: 0 12px;
+      border: 1px solid #9edbd8;
+      border-radius: 14px;
+      background: #fff;
+      color: #087f8c;
+      box-shadow: 0 3px 10px rgba(0,100,120,.06);
+    }
+    .pos-search-wrap > span { font-size: 25px; line-height: 1; }
+    .pos-search-wrap input {
+      border: 0;
+      box-shadow: none;
+      margin: 0;
+      min-height: 44px;
+      font-size: 14px;
+      outline: none;
+    }
+    #posCategoryFilters button {
+      border-color: #a5deda;
+      box-shadow: 0 2px 7px rgba(0,100,120,.05);
+    }
+    #posCategoryFilters button.active {
+      background: linear-gradient(135deg, #087f8c, #12aaa1);
+      border-color: #087f8c;
+      color: #fff;
+    }
+    #posItemsGrid .card {
+      border: 1px solid #c7e9e6;
+      border-radius: 17px;
+      box-shadow: 0 5px 14px rgba(0,87,105,.10);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    #posItemsGrid .card img {
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(145deg, #f2ffff, #d9f5f1);
+      padding: 8px;
+    }
+    #posItemsGrid .card-title { color: #075568; }
+    #posItemsGrid .card-price { color: #07858d; font-size: 14px; }
+    #posItemsGrid .card .btn {
+      background: linear-gradient(120deg, #087f8c, #0ca69d);
+      min-height: 38px;
+      border-radius: 11px;
+    }
+    .pos-empty-state {
+      grid-column: 1 / -1;
+      padding: 22px 12px;
+      border: 1px dashed #8ccfca;
+      border-radius: 14px;
+      color: #39727a;
+      text-align: center;
+      background: #f5fffd;
+      font-weight: 700;
+    }
+    @media (max-width: 520px) {
+      #tab-invoice > .panel { padding: 10px; border-radius: 17px; }
+      #posItemsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      #posItemsGrid .card img { aspect-ratio: 1 / .92; }
+      #freshlyCartDock { top: 3px; }
+      #freshlyCartDetails .list-item { padding: 8px; }
+      #freshlyCartDetails .list-item > div { min-width: 0 !important; }
+      #freshlyCartDetails .list-item input { max-width: 100% !important; }
+    }
+
     /* Print Landscape Mode directly inside the app */
     @media print {
       @page { size: landscape; margin: 8mm; }
@@ -1123,8 +1221,18 @@ function renderMenuAndPos() {
   document.getElementById("menuItemsGrid").innerHTML = menuList.map(i => itemCardHtml(i, true)).join("");
 
   document.getElementById("posCategoryFilters").innerHTML = catButtonsHtml(selectedPosCat, "selectPosCat");
-  const posList = state.items.filter(i => selectedPosCat === "all" || i.categoryId === selectedPosCat);
-  document.getElementById("posItemsGrid").innerHTML = posList.map(i => itemCardHtml(i, true)).join("");
+  const posSearchEl = document.getElementById("posSearchInput");
+  const posQuery = (posSearchEl && posSearchEl.value ? posSearchEl.value : "").trim().toLocaleLowerCase();
+  const posList = state.items.filter(i => {
+    const categoryMatch = selectedPosCat === "all" || i.categoryId === selectedPosCat;
+    const names = Object.values(i.names || {}).map(v => String(v || "").toLocaleLowerCase());
+    const searchMatch = !posQuery || names.some(name => name.includes(posQuery)) || String(i.id || "").toLocaleLowerCase().includes(posQuery);
+    return categoryMatch && searchMatch;
+  });
+  const posGrid = document.getElementById("posItemsGrid");
+  posGrid.innerHTML = posList.length
+    ? posList.map(i => itemCardHtml(i, true)).join("")
+    : '<div class="pos-empty-state">لا توجد أصناف مطابقة للبحث في هذا القسم.</div>';
 }
 
 function selectMenuCat(catId) { selectedMenuCat = catId; renderMenuAndPos(); }
@@ -1149,6 +1257,8 @@ function toggleFreshlyCart() {
   details.hidden = !details.hidden;
   const button = document.getElementById("freshlyCartToggle");
   if (button) button.setAttribute("aria-expanded", String(!details.hidden));
+  const summary = document.getElementById("freshlyCartSummary");
+  if (summary) summary.textContent = summary.textContent.replace(/ · اضغط (للعرض|للطي)$/, details.hidden ? " · اضغط للعرض" : " · اضغط للطي");
 }
 function changeCartQty(idx, delta) {
   if (!cart[idx]) return;
@@ -1712,11 +1822,21 @@ function initFreshlyFirebase() {
 
     if (!freshlyAuthListenerAttached) {
       freshlyAuthListenerAttached = true;
-      freshlyFirebaseAuth.onAuthStateChanged(
+      freshlyFirebaseAuth.onIdTokenChanged(
         user => {
           if (user) {
+            // Keep the Android background service authenticated with the current Firebase ID token.
+            user.getIdToken().then(token => {
+              if (freshlyFirebaseAuth && freshlyFirebaseAuth.currentUser && freshlyFirebaseAuth.currentUser.uid === user.uid &&
+                  window.FreshlyNotifications && typeof window.FreshlyNotifications.setAuthToken === "function") {
+                window.FreshlyNotifications.setAuthToken(token);
+              }
+            }).catch(error => console.warn("Freshly background token sync failed:", error));
             startFreshlyPendingOrderListener();
           } else {
+            if (window.FreshlyNotifications && typeof window.FreshlyNotifications.setAuthToken === "function") {
+              window.FreshlyNotifications.setAuthToken("");
+            }
             stopFreshlyPendingOrderListener();
             setFirebaseSyncStatus("لم يتم تسجيل الدخول إلى حساب استقبال الطلبات.");
           }
@@ -2082,7 +2202,9 @@ function renderCart() {
   const cartSummary = document.getElementById("freshlyCartSummary");
   if (cartSummary) {
     const count = cart.reduce((sum, line) => sum + Number(line.qty || 0), 0);
-    cartSummary.textContent = toEnglishDigits(count) + " قطعة · " + FRESHLY_CURRENCIES.filter(c => totals.total[c] !== 0).map(c => freshlyMoney(totals.total[c], c)).join(" + ") + " · اضغط للعرض";
+    const cartDetails = document.getElementById("freshlyCartDetails");
+    const cartActionHint = cartDetails && !cartDetails.hidden ? " · اضغط للطي" : " · اضغط للعرض";
+    cartSummary.textContent = toEnglishDigits(count) + " قطعة · " + FRESHLY_CURRENCIES.filter(c => totals.total[c] !== 0).map(c => freshlyMoney(totals.total[c], c)).join(" + ") + cartActionHint;
   }
 }
 function changeCartQty(idx, delta) {
@@ -2476,6 +2598,10 @@ function installFreshlyMultiCurrencyUI() {
   const invoice = document.getElementById("tab-invoice");
   if (!invoice || document.getElementById("posLineCurrency")) return;
   const filters = document.getElementById("posCategoryFilters");
+  if (filters && !document.getElementById("posSearchInput")) {
+    filters.insertAdjacentHTML("afterend",
+      '<div class="pos-search-wrap"><span aria-hidden="true">⌕</span><input id="posSearchInput" type="search" inputmode="search" autocomplete="off" placeholder="ابحث عن مشروب أو صنف..." oninput="renderMenuAndPos()" aria-label="البحث في أصناف الكاشير"></div>');
+  }
   const header = invoice.querySelector(".row2");
   if (header && filters) invoice.querySelector(".panel").insertBefore(header, filters);
   if (filters) filters.insertAdjacentHTML("beforebegin",
@@ -2500,8 +2626,8 @@ function installFreshlyMultiCurrencyUI() {
     const dock = document.createElement("div");
     dock.id = "freshlyCartDock";
     dock.className = "panel";
-    dock.style.cssText = "padding:10px;margin:8px 0;background:#f2faff;border:1px solid #b9dff5;";
-    dock.innerHTML = '<button type="button" class="btn" id="freshlyCartToggle" onclick="toggleFreshlyCart()" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>🛒 سلة المشتريات</span><span id="freshlyCartSummary">0 صنف · اضغط للعرض</span></button><div id="freshlyCartDetails" hidden style="padding-top:8px;"></div>';
+    dock.style.cssText = "padding:10px;margin:8px 0;background:rgba(255,255,255,.97);border:1px solid #72d6d2;";
+    dock.innerHTML = '<button type="button" class="btn" id="freshlyCartToggle" aria-expanded="true" onclick="toggleFreshlyCart()" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>🛒 سلة المشتريات</span><span id="freshlyCartSummary">0 صنف · اضغط للطي</span></button><div id="freshlyCartDetails" style="padding-top:8px;"></div>';
     filters.insertAdjacentElement("beforebegin", dock);
     const details = document.getElementById("freshlyCartDetails");
     if (adjustmentBox) details.appendChild(adjustmentBox);
@@ -2726,45 +2852,47 @@ function repBuildHtmlDocument() {
     </body></html>`;
 }
 
+function repOpenAndroidPrintDialog() {
+  const reportHtml = repBuildHtmlDocument();
+  if (window.FreshlyPrint && typeof window.FreshlyPrint.printReport === "function") {
+    try {
+      window.FreshlyPrint.printReport(reportHtml);
+      return true;
+    } catch (error) {
+      console.error("Freshly Android print bridge failed:", error);
+    }
+  }
+  try {
+    const printWindow = window.open("", "_blank");
+    if (printWindow) {
+      printWindow.document.open();
+      printWindow.document.write(reportHtml);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => printWindow.print(), 400);
+      return true;
+    }
+  } catch (error) {
+    console.error("Browser print fallback failed:", error);
+  }
+  window.print();
+  return false;
+}
+
 function repPrintLandscape() {
   switchTab("reports");
-  setTimeout(() => {
-    try {
-      window.print();
-    } catch (_) {
-      repSavePdfFile();
-    }
-  }, 150);
+  setTimeout(() => repOpenAndroidPrintDialog(), 150);
 }
 
 function repSavePdfFile() {
-  const html = repBuildHtmlDocument();
-  const fileName = `Freshly-Report-${repState.from}-to-${repState.to}.html`;
-
-  if (window.FreshlyBackup && typeof window.FreshlyBackup.saveBackup === "function") {
-    try {
-      const res = window.FreshlyBackup.saveBackup(html, fileName);
-      if (!String(res).startsWith("ERROR:")) {
-        alert("تم حفظ ملف التقرير الجاهز للطباعة (PDF/HTML) في مجلد Documents/Freshly Backups:\n" + fileName);
-        return;
-      }
-    } catch (_) {}
-  }
-
-  try {
-    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    alert("تم تنزيل ملف التقرير (" + fileName + "). افتحه من مدير الملفات واضغط طباعة لحفظه كـ PDF بالعرض.");
-  } catch (_) {
-    window.print();
-  }
+  // Android's print sheet provides "Save as PDF"; this is intentionally separate from backups.
+  switchTab("reports");
+  setTimeout(() => {
+    const opened = repOpenAndroidPrintDialog();
+    if (!opened && !(window.FreshlyPrint && typeof window.FreshlyPrint.printReport === "function")) {
+      alert("تم فتح نافذة الطباعة. اختر «حفظ بتنسيق PDF» من قائمة الطابعات لحفظ التقرير.");
+    }
+  }, 150);
 }
 
 function renderPeriodReport() {
