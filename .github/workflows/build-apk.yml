@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "FRESHLY_PREMIER_ANDROID_APK_PROJECT (1).zip"
+      - "Freshly-new-app-main/**"
       - "app/**"
       - "tools/image-assets/**"
       - ".github/workflows/build-apk.yml"
@@ -42,6 +43,9 @@ jobs:
           if [ -f "settings.gradle" ] && [ -d "app" ]; then
             echo "Building the maintained Android project from the repository."
             SEARCH_ROOT="."
+          elif [ -f "Freshly-new-app-main/settings.gradle" ] && [ -d "Freshly-new-app-main/app" ]; then
+            echo "Building the maintained Android project from its source folder."
+            SEARCH_ROOT="Freshly-new-app-main"
           elif [ -f "FRESHLY_PREMIER_ANDROID_APK_PROJECT (1).zip" ]; then
             mkdir -p android-project
             unzip -q "FRESHLY_PREMIER_ANDROID_APK_PROJECT (1).zip" -d android-project
@@ -84,8 +88,8 @@ jobs:
           import base64, json, os, urllib.parse, urllib.request
 
           root = os.environ.get("PROJECT_DIR", ".")
-          manifest_path = "tools/image-assets/manifest.json"
-          embedded_path = "tools/image-assets/embedded.json"
+          manifest_path = os.path.join(root, "tools/image-assets/manifest.json")
+          embedded_path = os.path.join(root, "tools/image-assets/embedded.json")
           with open(manifest_path, encoding="utf-8") as f:
               manifest = json.load(f)
           with open(embedded_path, encoding="utf-8") as f:
