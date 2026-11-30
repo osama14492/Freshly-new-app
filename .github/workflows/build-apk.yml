@@ -98,28 +98,40 @@ jobs:
           if len(manifest) != 112:
               raise SystemExit(f"Expected 112 product images, found {len(manifest)}")
 
-          base = "https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/3368c4cb6c11cd840d3dbd44420a804fdee93aed/"
+          bases = [
+              "https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/main/",
+              "https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/3368c4cb6c11cd840d3dbd44420a804fdee93aed/",
+          ]
           destination = os.path.join(root, "app", "src", "main", "assets", "images")
           os.makedirs(destination, exist_ok=True)
           total_bytes = 0
 
+          def try_fetch_github(rel_source):
+              clean_rel = rel_source.lstrip("/")
+              for b in bases:
+                  for candidate in [clean_rel, clean_rel.rsplit(".", 1)[0] + ".webp", clean_rel.rsplit(".", 1)[0] + ".jpg"]:
+                      url = b + urllib.parse.quote(candidate, safe="/")
+                      try:
+                          req = urllib.request.Request(url, headers={"User-Agent": "Freshly-Android-Builder"})
+                          with urllib.request.urlopen(req, timeout=30) as resp:
+                              data = resp.read()
+                              if len(data) >= 1000:
+                                  return data
+                      except Exception:
+                          continue
+              return None
+
           for item_id, spec in manifest.items():
               output = os.path.join(destination, spec["output"])
+              content = None
               if spec["kind"] == "github":
-                  url = base + urllib.parse.quote(spec["source"], safe="")
-                  request = urllib.request.Request(url, headers={"User-Agent": "Freshly-Android-Builder"})
-                  with urllib.request.urlopen(request, timeout=60) as response:
-                      content = response.read()
-              elif spec["kind"] == "embedded":
+                  content = try_fetch_github(spec["source"])
+              if content is None and item_id in embedded:
                   data_url = embedded.get(item_id, "")
-                  if "," not in data_url or ";base64" not in data_url[:80]:
-                      raise SystemExit(f"Invalid embedded image for {item_id}")
-                  content = base64.b64decode(data_url.split(",", 1)[1])
-              else:
-                  raise SystemExit(f"Unknown image source for {item_id}")
-
-              if len(content) < 1000:
-                  raise SystemExit(f"Image for {item_id} is unexpectedly small")
+                  if "," in data_url and ";base64" in data_url[:80]:
+                      content = base64.b64decode(data_url.split(",", 1)[1])
+              if content is None or len(content) < 1000:
+                  raise SystemExit(f"Failed to restore valid image for {item_id}")
               with open(output, "wb") as f:
                   f.write(content)
               total_bytes += len(content)
@@ -160,6 +172,10 @@ jobs:
           if [ "$FRESHLY_SIGNED_RELEASE" != "true" ]; then
             echo "::error::Stable Freshly signing key is required; refusing to publish an unsigned APK."
             exit 1
+          fi
+          mkdir -p "$PROJECT_DIR/app/src/main/assets"
+          if [ ! -f "$PROJECT_DIR/app/src/main/assets/index.html" ] && [ -f "$PROJECT_DIR/index.html" ]; then
+            cp "$PROJECT_DIR/index.html" "$PROJECT_DIR/app/src/main/assets/index.html"
           fi
           cd "$PROJECT_DIR"
           gradle --no-daemon --stacktrace assembleRelease
