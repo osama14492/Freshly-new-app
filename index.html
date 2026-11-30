@@ -1,16 +1,1229 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#087f8c" />
-    <meta name="description" content="نظام الكاشير وإدارة المنيو والتقارير متعددة العملات — FRESHLY PREMIER BEVERIDGE CO" />
-    <meta property="og:title" content="FRESHLY · PREMIER BEVERIDGE CO" />
-    <meta property="og:description" content="نظام الكاشير وإدارة المنيو والتقارير متعددة العملات — FRESHLY PREMIER BEVERIDGE CO" />
-    <title>FRESHLY · PREMIER BEVERIDGE CO</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#054863" />
+  <title>FRESHLY · PREMIER BEVERIDGE CO — POS Cashier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Cinzel:wght@700;800;900&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold-hi: #fff7b8;
+      --gold-mid: #f2be29;
+      --gold-lo: #b87910;
+      --gold-edge: #7c4d03;
+      --teal-top: #0c7b9d;
+      --teal-mid: #065370;
+      --teal-deep: #032d40;
+      --card-glass: rgba(255, 255, 255, 0.93);
+      --ink: #053247;
+      --muted: #4a6e80;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 74px 0;
+      font-family: 'Montserrat', 'Cairo', sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(6, 118, 156, 0.32) 0%, rgba(7, 134, 173, 0.52) 48%, rgba(3, 62, 87, 0.88) 100%),
+        url('./images/hero_freshly_banner_1795980938863.jpg') center top / cover fixed no-repeat,
+        linear-gradient(180deg, #38bdf8 0%, #0284c7 45%, #034e6e 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body[dir="rtl"] {
+      font-family: 'Cairo', 'Montserrat', sans-serif;
+    }
+
+    /* Top Marine & Yacht Header */
+    .pos-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background:
+        linear-gradient(180deg, rgba(4, 62, 88, 0.62) 0%, rgba(6, 112, 145, 0.42) 55%, rgba(3, 53, 75, 0.82) 100%),
+        url('./images/hero_freshly_banner_1795980938863.jpg') center 35% / cover no-repeat;
+      border-bottom: 2.5px solid var(--gold-mid);
+      box-shadow: 0 6px 18px rgba(1, 29, 43, 0.45);
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-cup {
+      width: 44px;
+      height: 52px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    .brand-titles {
+      line-height: 1.05;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-family: 'Cinzel', 'Montserrat', sans-serif;
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(180deg, #fff9c9 0%, #f5c633 50%, #c48212 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff6bd;
+      letter-spacing: 0.7px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      margin-top: 2px;
+    }
+
+    .lang-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lang-pill {
+      border: 2px solid rgba(255, 245, 175, 0.8);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(180deg, #0d82a6 0%, #054c68 100%);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lang-pill.active {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid) 55%, var(--gold-lo));
+      color: #241300;
+      border-color: #fffbe0;
+    }
+
+    .right-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clock-pill {
+      background: rgba(3, 44, 63, 0.85);
+      border: 1.5px solid rgba(242, 190, 41, 0.75);
+      color: #fff;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .icon-sq-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(242, 190, 41, 0.8);
+      background: linear-gradient(180deg, #0b7899 0%, #04445e 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main 3-Column POS Workspace */
+    .pos-main {
+      display: grid;
+      grid-template-columns: 185px 1fr 315px;
+      gap: 10px;
+      padding: 10px 12px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 980px) {
+      .pos-main {
+        grid-template-columns: 155px 1fr;
+      }
+      .order-panel {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .pos-main {
+        grid-template-columns: 1fr;
+      }
+      .cat-sidebar {
+        display: flex;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 6px;
+      }
+      .cat-btn, .offers-cat-btn {
+        min-width: 132px;
+        flex-shrink: 0;
+      }
+    }
+
+    /* Left Sidebar: Today's Offers + 13 Categories */
+    .cat-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .offers-cat-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 2px solid #fff8c4;
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid) 55%, var(--gold-lo));
+      color: #241300;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      text-align: start;
+    }
+
+    .cat-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(242, 190, 41, 0.72);
+      background: linear-gradient(180deg, rgba(11, 118, 153, 0.92) 0%, rgba(4, 62, 87, 0.96) 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(1, 28, 41, 0.35);
+      text-align: start;
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid) 55%, var(--gold-lo));
+      color: #241300;
+      border-color: #fff;
+    }
+
+    .cat-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 248, 196, 0.7);
+      background: #04394e;
+      flex-shrink: 0;
+    }
+
+    /* Center Catalog Panel */
+    .catalog-panel {
+      background: rgba(6, 98, 132, 0.42);
+      border: 1.5px solid rgba(242, 190, 41, 0.55);
+      border-radius: 16px;
+      padding: 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    .search-strip {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .pos-search {
+      flex: 1;
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .view-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(242, 190, 41, 0.85);
+      background: linear-gradient(180deg, #0d7c9e 0%, #04455f 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 10px;
+    }
+
+    .products-grid.list-mode {
+      grid-template-columns: 1fr;
+    }
+
+    .prod-card {
+      background: var(--card-glass);
+      border: 2px solid rgba(242, 190, 41, 0.85);
+      border-radius: 14px;
+      padding: 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.12s ease;
+      box-shadow: 0 5px 12px rgba(2, 34, 49, 0.28);
+    }
+
+    .products-grid.list-mode .prod-card {
+      flex-direction: row;
+      text-align: start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .prod-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-hi);
+    }
+
+    .prod-img {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #e3f3fa;
+    }
+
+    .products-grid.list-mode .prod-img {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+
+    .prod-title {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .prod-price {
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #095b7a;
+    }
+
+    /* Right Panel: Current Order */
+    .order-panel {
+      background: linear-gradient(180deg, rgba(10, 114, 148, 0.88) 0%, rgba(4, 62, 88, 0.94) 100%);
+      border: 2px solid rgba(242, 190, 41, 0.8);
+      border-radius: 16px;
+      padding: 12px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 20px rgba(1, 28, 41, 0.42);
+    }
+
+    .order-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid rgba(242, 190, 41, 0.55);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .order-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .order-lines {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .order-line {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: 1px solid rgba(242, 190, 41, 0.7);
+    }
+
+    .line-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .line-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .line-name {
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .qty-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid #8eb8ca;
+      background: #e6f4fa;
+      color: var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .line-price {
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: #b91c1c;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .summary-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 3px 8px;
+      width: 112px;
+      justify-content: space-between;
+    }
+
+    .summary-input {
+      width: 64px;
+      border: none;
+      outline: none;
+      font-weight: 900;
+      font-size: 13px;
+      color: var(--ink);
+      text-align: end;
+    }
+
+    .total-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px solid rgba(242, 190, 41, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .total-label {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .total-val {
+      font-size: 23px;
+      font-weight: 900;
+      color: var(--gold-hi);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Bottom Action Dock */
+    .pos-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr) 1.35fr;
+      gap: 5px;
+      padding: 6px 8px;
+      background: linear-gradient(180deg, #054d69 0%, #022738 100%);
+      border-top: 2px solid var(--gold-mid);
+    }
+
+    @media (max-width: 820px) {
+      .pos-dock {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .dock-btn {
+      border: 1.5px solid rgba(242, 190, 41, 0.65);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #0a7496 0%, #043e56 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .dock-btn .ico {
+      font-size: 15px;
+      color: var(--gold-mid);
+    }
+
+    .dock-btn.visa-btn {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 55%, #1e3a8a 100%);
+      border-color: #93c5fd;
+    }
+
+    .dock-btn.complete-btn {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid) 55%, var(--gold-lo));
+      color: #241300;
+      font-weight: 900;
+      font-size: 13px;
+      flex-direction: row;
+      gap: 6px;
+      border-color: #fff8c4;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(1, 22, 34, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(560px, 100%);
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #f4fbfe;
+      color: var(--ink);
+      border-radius: 16px;
+      border: 2px solid var(--gold-mid);
+      padding: 16px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-close {
+      border: 1px solid #96c5d8;
+      background: #e1f3fa;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="pos-topbar">
+    <div class="brand-lockup">
+      <img src="./images/freshly_logo.png" data-img-base="freshly_logo" onerror="freshlyHandleImageError(this, 'freshly_logo')" alt="FRESHLY" class="brand-cup" />
+      <div class="brand-titles">
+        <h1 class="brand-name">FRESHLY</h1>
+        <div class="brand-sub">PREMIER BEVERIDGE CO.</div>
+      </div>
+    </div>
+
+    <div class="lang-pills" id="posLangBar">
+      <button type="button" class="lang-pill" data-lang="ar">العربية</button>
+      <button type="button" class="lang-pill active" data-lang="en">EN</button>
+      <button type="button" class="lang-pill" data-lang="de">DE</button>
+      <button type="button" class="lang-pill" data-lang="fr">FR</button>
+      <button type="button" class="lang-pill" data-lang="ru">RU</button>
+    </div>
+
+    <div class="right-meta">
+      <div class="clock-pill" id="liveClockBox">Mon, Dec 1, 2026<br />03:15 PM</div>
+      <button type="button" class="icon-sq-btn" id="topSettingsBtn" title="Settings">⚙</button>
+      <button type="button" class="icon-sq-btn" id="topSyncBtn" title="Sync">⇄</button>
+    </div>
+  </header>
+
+  <main class="pos-main">
+    <aside class="cat-sidebar" id="categorySidebar"></aside>
+
+    <section class="catalog-panel">
+      <div class="search-strip">
+        <input type="search" id="posSearchInput" class="pos-search" placeholder="Search for product..." />
+        <button type="button" class="view-toggle-btn" id="viewModeBtn" title="Toggle Grid/List">☰</button>
+      </div>
+      <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <aside class="order-panel">
+      <div>
+        <div class="order-head">
+          <h2>🛒 <span id="currentOrderLabel">Current Order</span></h2>
+          <span id="firebaseSyncBadge" style="font-size:11px;font-weight:800;color:#fff7b8;">● Live</span>
+        </div>
+
+        <div class="order-lines" id="orderLinesList"></div>
+      </div>
+
+      <div>
+        <div class="summary-row">
+          <span id="discountLabel">🏷 Discount</span>
+          <div class="summary-input-wrap">
+            <input type="number" id="discountInput" class="summary-input" value="0" min="0" />
+            <span>EGP</span>
+          </div>
+        </div>
+
+        <div class="summary-row">
+          <span id="taxLabel">% Tax</span>
+          <div class="summary-input-wrap">
+            <input type="number" id="taxInput" class="summary-input" value="0" min="0" />
+            <span>EGP</span>
+          </div>
+        </div>
+
+        <div class="total-box">
+          <div class="total-label" id="totalLabel">Total</div>
+          <div class="total-val" id="grandTotalVal">0 EGP</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="pos-dock">
+    <button type="button" class="dock-btn" id="dockHomeBtn"><span class="ico">🏠</span><span id="dockHomeTxt">Home</span></button>
+    <button type="button" class="dock-btn" id="dockOrdersBtn"><span class="ico">📋</span><span id="dockOrdersTxt">Orders</span> (<span id="pendingOrdersCount">0</span>)</button>
+    <button type="button" class="dock-btn" id="dockReportsBtn"><span class="ico">📊</span><span id="dockReportsTxt">Reports</span></button>
+    <button type="button" class="dock-btn" id="dockSettingsBtn"><span class="ico">⚙</span><span id="dockSettingsTxt">Settings</span></button>
+    <button type="button" class="dock-btn" id="dockPrintBtn"><span class="ico">🖨</span><span id="dockPrintTxt">Print Bill</span></button>
+    <button type="button" class="dock-btn" id="dockCashBtn"><span class="ico">💵</span><span id="dockCashTxt">Cash</span></button>
+    <button type="button" class="dock-btn visa-btn" id="dockVisaBtn"><span class="ico">💳</span><span id="dockVisaTxt">Pay by Visa</span></button>
+    <button type="button" class="dock-btn complete-btn" id="dockCompleteBtn"><span>✓</span><span id="dockCompleteTxt">Complete Order</span></button>
+  </footer>
+
+  <div class="modal-backdrop" id="posModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <strong id="posModalTitle">POS</strong>
+        <button type="button" class="modal-close" id="posModalClose">✕</button>
+      </div>
+      <div id="posModalBody"></div>
+    </div>
+  </div>
+
+  <script src="./freshly-image-resolver.js"></script>
+  <script src="./freshly-pos-shift-orders-patch.js"></script>
+  <script>
+    const DB_URL = 'https://freshly-pos-default-rtdb.firebaseio.com';
+    const CATEGORIES_DATA = [
+  { id: 'milkshake', names: { ar: 'ميلك شيك', en: 'Milkshake', de: 'Milchshake', fr: 'Milkshake', ru: 'Милкшейк' } },
+  { id: 'iced_coffee', names: { ar: 'آيس كوفي', en: 'Iced Coffee', de: 'Eiskaffee', fr: 'Café Glacé', ru: 'Айс Кофе' } },
+  { id: 'fresh_juice', names: { ar: 'عصائر فريش', en: 'Fresh Juices', de: 'Frische Säfte', fr: 'Jus Frais', ru: 'Свежие соки' } },
+  { id: 'fruit_platters', names: { ar: 'أطباق فاكهة فريش', en: 'Fruit Platters', de: 'Obstteller', fr: 'Assiettes Fruits', ru: 'Фруктовые тарелки' } },
+  { id: 'matcha', names: { ar: 'الماتشا', en: 'Matcha', de: 'Matcha', fr: 'Matcha', ru: 'Матча' } },
+  { id: 'frappe', names: { ar: 'فرابيه', en: 'Frappe', de: 'Frappé', fr: 'Frappé', ru: 'Фраппе' } },
+  { id: 'iced_tea', names: { ar: 'آيس تي', en: 'Iced Tea', de: 'Eistee', fr: 'Thé Glacé', ru: 'Айс Ти' } },
+  { id: 'smoothie', names: { ar: 'سموزي', en: 'Smoothie', de: 'Smoothie', fr: 'Smoothie', ru: 'Смузи' } },
+  { id: 'mojito', names: { ar: 'موهيتو', en: 'Mojito', de: 'Mojito', fr: 'Mojito', ru: 'Мохито' } },
+  { id: 'hot_drinks', names: { ar: 'مشروبات ساخنة', en: 'Hot Drinks', de: 'Heißgetränke', fr: 'Boissons Chaudes', ru: 'Горячие напитки' } },
+  { id: 'soft_drinks', names: { ar: 'سوفت درينكس', en: 'Soft Drinks', de: 'Softdrinks', fr: 'Boissons Fraîches', ru: 'Напитки' } },
+  { id: 'asian_drinks', names: { ar: 'مشروبات آسيوية', en: 'Asian Drinks', de: 'Asiatische Getränke', fr: 'Boissons Asiatiques', ru: 'Азиатские напитки' } },
+  { id: 'energy_refresh', names: { ar: 'الطاقة والانتعاش', en: 'Energy & Refreshment', de: 'Energie', fr: 'Énergie', ru: 'Энергия' } },
+];
+    const RAW_ITEMS_DATA = [
+  { id: 'ms_mango', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : مانجو', en: 'Milkshake : Mango', de: 'Milchshake : Mango', fr: 'Milkshake : Mangue', ru: 'Милкшейк : Манго' },
+  { id: 'ms_strawberry', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : فراولة', en: 'Milkshake : Strawberry', de: 'Milchshake : Erdbeere', fr: 'Milkshake : Fraise', ru: 'Милкшейк : Клубника' },
+  { id: 'ms_chocolate', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : شيكولاتة', en: 'Milkshake : Chocolate', de: 'Milchshake : Schokolade', fr: 'Milkshake : Chocolat', ru: 'Милкшейк : Шоколад' },
+  { id: 'ms_caramel', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : كراميل', en: 'Milkshake : Caramel', de: 'Milchshake : Karamell', fr: 'Milkshake : Caramel', ru: 'Милкшейк : Карамель' },
+  { id: 'ms_oreo', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : اوريو', en: 'Milkshake : Oreo', de: 'Milchshake : Oreo', fr: 'Milkshake : Oreo', ru: 'Милкшейк : Орео' },
+  { id: 'ms_passion', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : باشون فروت', en: 'Milkshake : Passion Fruit', de: 'Milchshake : Maracuja', fr: 'Milkshake : Fruit de la Passion', ru: 'Милкшейк : Маракуйя' },
+  { id: 'ms_kiwi', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : كيوي', en: 'Milkshake : Kiwi', de: 'Milchshake : Kiwi', fr: 'Milkshake : Kiwi', ru: 'Милкшейк : Киви' },
+  { id: 'ms_pina', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : بينا كولادا', en: 'Milkshake : Pina Colada', de: 'Milchshake : Piña Colada', fr: 'Milkshake : Piña Colada', ru: 'Милкшейк : Пина Колада' },
+  { id: 'ms_pineapple', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : أناناس', en: 'Milkshake : Pineapple', de: 'Milchshake : Ananas', fr: 'Milkshake : Ananas', ru: 'Милкшейк : Ананас' },
+  { id: 'ms_blueberry', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : بلوبيري', en: 'Milkshake : Blueberry', de: 'Milchshake : Blaubeere', fr: 'Milkshake : Myrtille', ru: 'Милкшейк : Черника' },
+  { id: 'ms_mixberry', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : ميكس بيري', en: 'Milkshake : Mix Berry', de: 'Milchshake : Beerenmix', fr: 'Milkshake : Fruits Rouges', ru: 'Милкшейк : Ягодный микс' },
+  { id: 'ms_pistachio', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : بستاشيو', en: 'Milkshake : Pistachio', de: 'Milchshake : Pistazie', fr: 'Milkshake : Pistache', ru: 'Милкшейк : Фисташка' },
+  { id: 'ms_lotus', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : لوتس', en: 'Milkshake : Lotus', de: 'Milchshake : Lotus', fr: 'Milkshake : Lotus', ru: 'Милкшейк : Лотус' },
+  { id: 'ic_pistachio', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : بستاشيو', en: 'Iced Coffee : Pistachio', de: 'Eiskaffee : Pistazie', fr: 'Café Glacé : Pistache', ru: 'Айс Кофе : Фисташка' },
+  { id: 'ic_caramel_hazelnut', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : كراميل بندق', en: 'Iced Coffee : Caramel Hazelnut', de: 'Eiskaffee : Karamell Haselnuss', fr: 'Café Glacé : Caramel Noisette', ru: 'Айс Кофе : Карамель и фундук' },
+  { id: 'ic_mocha', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : آيس موكا', en: 'Iced Coffee : Iced Mocha', de: 'Eiskaffee : Eis-Mokka', fr: 'Café Glacé : Moka Glacé', ru: 'Айс Кофе : Айс Мокко' },
+  { id: 'ic_hazelnut', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : بندق', en: 'Iced Coffee : Hazelnut', de: 'Eiskaffee : Haselnuss', fr: 'Café Glacé : Noisette', ru: 'Айс Кофе : Фундук' },
+  { id: 'ic_caramel', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : كراميل', en: 'Iced Coffee : Caramel', de: 'Eiskaffee : Karamell', fr: 'Café Glacé : Caramel', ru: 'Айс Кофе : Карамель' },
+  { id: 'ic_classic', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : كلاسيك', en: 'Iced Coffee : Classic', de: 'Eiskaffee : Klassisch', fr: 'Café Glacé : Classique', ru: 'Айс Кофе : Классический' },
+  { id: 'ic_latte', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : آيس لاتيه', en: 'Iced Coffee : Iced Latte', de: 'Eiskaffee : Eis-Latte', fr: 'Café Glacé : Latte Glacé', ru: 'Айс Кофе : Айс Латте' },
+  { id: 'ic_chocolate', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : شيكولاتة', en: 'Iced Coffee : Chocolate', de: 'Eiskaffee : Schokolade', fr: 'Café Glacé : Chocolat', ru: 'Айс Кофе : Шоколад' },
+  { id: 'ic_spanish', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : آيس سبانيش لاتيه', en: 'Iced Coffee : Iced Spanish Latte', de: 'Eiskaffee : Spanischer Eis-Latte', fr: 'Café Glacé : Latte Espagnol Glacé', ru: 'Айс Кофе : Испанский Айс Латте' },
+  { id: 'fj_pomegranate', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : رمان', en: 'Fresh Juices : Pomegranate', de: 'Frische Säfte : Granatapfel', fr: 'Jus Frais : Grenade', ru: 'Свежие соки : Гранат' },
+  { id: 'fj_apple', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : تفاح', en: 'Fresh Juices : Apple', de: 'Frische Säfte : Apfel', fr: 'Jus Frais : Pomme', ru: 'Свежие соки : Яблоко' },
+  { id: 'fj_lemon_mint', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : ليمون نعناع', en: 'Fresh Juices : Lemon Mint', de: 'Frische Säfte : Zitrone Minze', fr: 'Jus Frais : Citron Menthe', ru: 'Свежие соки : Лимон и мята' },
+  { id: 'fj_strawberry', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : فراولة', en: 'Fresh Juices : Strawberry', de: 'Frische Säfte : Erdbeere', fr: 'Jus Frais : Fraise', ru: 'Свежие соки : Клубника' },
+  { id: 'fj_mango', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : مانجو', en: 'Fresh Juices : Mango', de: 'Frische Säfte : Mango', fr: 'Jus Frais : Mangue', ru: 'Свежие соки : Манго' },
+  { id: 'fj_banana_milk', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : موز باللبن', en: 'Fresh Juices : Banana with Milk', de: 'Frische Säfte : Banane mit Milch', fr: 'Jus Frais : Banane au Lait', ru: 'Свежие соки : Банан с молоком' },
+  { id: 'fj_watermelon', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : بطيخ', en: 'Fresh Juices : Watermelon', de: 'Frische Säfte : Wassermelone', fr: 'Jus Frais : Pastèque', ru: 'Свежие соки : Арбуз' },
+  { id: 'fj_orange', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : برتقال', en: 'Fresh Juices : Orange', de: 'Frische Säfte : Orange', fr: 'Jus Frais : Orange', ru: 'Свежие соки : Апельсин' },
+  { id: 'fj_cantaloupe', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : كانتلوب', en: 'Fresh Juices : Cantaloupe', de: 'Frische Säfte : Honigmelone', fr: 'Jus Frais : Melon', ru: 'Свежие соки : Дыня' },
+  { id: 'fp_small', categoryId: 'fruit_platters', priceEGP: 300, ar: 'اطباق فاكهة فريش : طبق صغير', en: 'Fruit Platters : Small Plate', de: 'Obstteller : Kleiner Teller', fr: 'Assiettes de Fruits : Petite Assiette', ru: 'Фруктовые тарелки : Малая тарелка' },
+  { id: 'fp_medium', categoryId: 'fruit_platters', priceEGP: 450, ar: 'اطباق فاكهة فريش : طبق وسط', en: 'Fruit Platters : Medium Plate', de: 'Obstteller : Mittlerer Teller', fr: 'Assiettes de Fruits : Moyenne Assiette', ru: 'Фруктовые тарелки : Средняя тарелка' },
+  { id: 'fp_large', categoryId: 'fruit_platters', priceEGP: 600, ar: 'اطباق فاكهة فريش : طبق كبير', en: 'Fruit Platters : Large Plate', de: 'Obstteller : Großer Teller', fr: 'Assiettes de Fruits : Grande Assiette', ru: 'Фруктовые тарелки : Большая тарелка' },
+  { id: 'mc_blueberry', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : بلوبيري', en: 'Matcha : Blueberry', de: 'Matcha : Blaubeere', fr: 'Matcha : Myrtille', ru: 'Матча : Черника' },
+  { id: 'mc_coconut', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : جوز هند', en: 'Matcha : Coconut', de: 'Matcha : Kokosnuss', fr: 'Matcha : Noix de Coco', ru: 'Матча : Кокос' },
+  { id: 'mc_mango', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : مانجو', en: 'Matcha : Mango', de: 'Matcha : Mango', fr: 'Matcha : Mangue', ru: 'Матча : Манго' },
+  { id: 'mc_classic', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : كلاسيك', en: 'Matcha : Classic', de: 'Matcha : Klassisch', fr: 'Matcha : Classique', ru: 'Матча : Классический' },
+  { id: 'mc_strawberry', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : فراولة', en: 'Matcha : Strawberry', de: 'Matcha : Erdbeere', fr: 'Matcha : Fraise', ru: 'Матча : Клубника' },
+  { id: 'mc_pistachio', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : بستاشيو', en: 'Matcha : Pistachio', de: 'Matcha : Pistazie', fr: 'Matcha : Pistache', ru: 'Матча : Фисташка' },
+  { id: 'mc_caramel', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : كراميل', en: 'Matcha : Caramel', de: 'Matcha : Karamell', fr: 'Matcha : Caramel', ru: 'Матча : Карамель' },
+  { id: 'mc_vanilla', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : فانيليا', en: 'Matcha : Vanilla', de: 'Matcha : Vanille', fr: 'Matcha : Vanille', ru: 'Матча : Ваниль' },
+  { id: 'mc_espresso', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : اسبريسو', en: 'Matcha : Espresso', de: 'Matcha : Espresso', fr: 'Matcha : Espresso', ru: 'Матча : Эспрессо' },
+  { id: 'fr_caramel_cookies', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : كراميل كوكيز', en: 'Frappe : Caramel Cookies', de: 'Frappé : Karamell-Kekse', fr: 'Frappé : Biscuits Caramel', ru: 'Фраппе : Карамельное печенье' },
+  { id: 'fr_oreo', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : اوريو', en: 'Frappe : Oreo', de: 'Frappé : Oreo', fr: 'Frappé : Oreo', ru: 'Фраппе : Орео' },
+  { id: 'fr_hazelnut', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : بندق', en: 'Frappe : Hazelnut', de: 'Frappé : Haselnuss', fr: 'Frappé : Noisette', ru: 'Фраппе : Фундук' },
+  { id: 'fr_lotus', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : لوتس', en: 'Frappe : Lotus', de: 'Frappé : Lotus', fr: 'Frappé : Lotus', ru: 'Фраппе : Лотус' },
+  { id: 'fr_classic', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : كلاسيك', en: 'Frappe : Classic', de: 'Frappé : Klassisch', fr: 'Frappé : Classique', ru: 'Фраппе : Классический' },
+  { id: 'fr_caramel', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : كراميل', en: 'Frappe : Caramel', de: 'Frappé : Karamell', fr: 'Frappé : Caramel', ru: 'Фраппе : Карамель' },
+  { id: 'fr_choc_hazelnut', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : شيكولاتة بندق', en: 'Frappe : Chocolate Hazelnut', de: 'Frappé : Schoko-Haselnuss', fr: 'Frappé : Chocolat Noisette', ru: 'Фраппе : Шоколад и фундук' },
+  { id: 'fr_chocolate', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : شيكولاتة', en: 'Frappe : Chocolate', de: 'Frappé : Schokolade', fr: 'Frappé : Chocolat', ru: 'Фраппе : Шоколад' },
+  { id: 'fr_pistachio', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : بستاشيو', en: 'Frappe : Pistachio', de: 'Frappé : Pistazie', fr: 'Frappé : Pistache', ru: 'Фраппе : Фисташка' },
+  { id: 'it_peach', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : خوخ', en: 'Iced Tea : Peach', de: 'Eistee : Pfirsich', fr: 'Thé Glacé : Pêche', ru: 'Айс Ти : Персик' },
+  { id: 'it_passion', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : باشون فروت', en: 'Iced Tea : Passion Fruit', de: 'Eistee : Maracuja', fr: 'Thé Glacé : Fruit de la Passion', ru: 'Айс Ти : Маракуйя' },
+  { id: 'it_orange', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : برتقال', en: 'Iced Tea : Orange', de: 'Eistee : Orange', fr: 'Thé Glacé : Orange', ru: 'Айс Ти : Апельсин' },
+  { id: 'it_strawberry', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : فراولة', en: 'Iced Tea : Strawberry', de: 'Eistee : Erdbeere', fr: 'Thé Glacé : Fraise', ru: 'Айс Ти : Клубника' },
+  { id: 'it_blueberry', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : بلوبيري', en: 'Iced Tea : Blueberry', de: 'Eistee : Blaubeere', fr: 'Thé Glacé : Myrtille', ru: 'Айс Ти : Черника' },
+  { id: 'it_mango', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : مانجو', en: 'Iced Tea : Mango', de: 'Eistee : Mango', fr: 'Thé Glacé : Mangue', ru: 'Айс Ти : Манго' },
+  { id: 'it_classic', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : كلاسيك', en: 'Iced Tea : Classic', de: 'Eistee : Klassisch', fr: 'Thé Glacé : Classique', ru: 'Айс Ти : Классический' },
+  { id: 'it_apple', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : تفاح', en: 'Iced Tea : Apple', de: 'Eistee : Apfel', fr: 'Thé Glacé : Pomme', ru: 'Айс Ти : Яблоко' },
+  { id: 'it_lemon', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : ليمون', en: 'Iced Tea : Lemon', de: 'Eistee : Zitrone', fr: 'Thé Glacé : Citron', ru: 'Айс Ти : Лимон' },
+  { id: 'sm_lemon_mint', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : ليمون نعناع', en: 'Smoothie : Lemon Mint', de: 'Smoothie : Zitrone Minze', fr: 'Smoothie : Citron Menthe', ru: 'Смузи : Лимон и мята' },
+  { id: 'sm_banana', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : موز', en: 'Smoothie : Banana', de: 'Smoothie : Banane', fr: 'Smoothie : Banane', ru: 'Смузи : Банан' },
+  { id: 'sm_mango', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : مانجو', en: 'Smoothie : Mango', de: 'Smoothie : Mango', fr: 'Smoothie : Mangue', ru: 'Смузи : Манго' },
+  { id: 'sm_watermelon', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : بطيخ', en: 'Smoothie : Watermelon', de: 'Smoothie : Wassermelone', fr: 'Smoothie : Pastèque', ru: 'Смузи : Арбуз' },
+  { id: 'sm_cantaloupe', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : كانتلوب', en: 'Smoothie : Cantaloupe', de: 'Smoothie : Honigmelone', fr: 'Smoothie : Melon', ru: 'Смузи : Дыня' },
+  { id: 'sm_passion', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : باشون فروت', en: 'Smoothie : Passion Fruit', de: 'Smoothie : Maracuja', fr: 'Smoothie : Fruit de la Passion', ru: 'Смузи : Маракуйя' },
+  { id: 'sm_strawberry', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : فراولة', en: 'Smoothie : Strawberry', de: 'Smoothie : Erdbeere', fr: 'Smoothie : Fraise', ru: 'Смузи : Клубника' },
+  { id: 'sm_blueberry', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : بلوبيري', en: 'Smoothie : Blueberry', de: 'Smoothie : Blaubeere', fr: 'Smoothie : Myrtille', ru: 'Смузи : Черника' },
+  { id: 'sm_peach', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : خوخ', en: 'Smoothie : Peach', de: 'Smoothie : Pfirsich', fr: 'Smoothie : Pêche', ru: 'Смузи : Персик' },
+  { id: 'sm_pineapple', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : أناناس', en: 'Smoothie : Pineapple', de: 'Smoothie : Ananas', fr: 'Smoothie : Ananas', ru: 'Смузи : Ананас' },
+  { id: 'sm_kiwi_lemon_mint', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : كيوي ليمون نعناع', en: 'Smoothie : Kiwi Lemon Mint', de: 'Smoothie : Kiwi Zitrone Minze', fr: 'Smoothie : Kiwi Citron Menthe', ru: 'Смузи : Киви, лимон и мята' },
+  { id: 'sm_peach_orange', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : خوخ برتقال', en: 'Smoothie : Peach Orange', de: 'Smoothie : Pfirsich Orange', fr: 'Smoothie : Pêche Orange', ru: 'Смузи : Персик и апельсин' },
+  { id: 'sm_mixberry', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : ميكس بيري', en: 'Smoothie : Mixberry', de: 'Smoothie : Beerenmix', fr: 'Smoothie : Fruits Rouges', ru: 'Смузи : Ягодный микс' },
+  { id: 'sm_taste_of_love', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : تيست اوف لوف', en: 'Smoothie : Taste Of Love', de: 'Smoothie : Geschmack der Liebe', fr: "Smoothie : Saveur d'Amour", ru: 'Смузи : Вкус любви' },
+  { id: 'mj_classic', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : كلاسيك', en: 'Mojito : Classic', de: 'Mojito : Klassisch', fr: 'Mojito : Classique', ru: 'Мохито : Классический' },
+  { id: 'mj_orange', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : برتقال', en: 'Mojito : Orange', de: 'Mojito : Orange', fr: 'Mojito : Orange', ru: 'Мохито : Апельсин' },
+  { id: 'mj_mango', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : مانجو', en: 'Mojito : Mango', de: 'Mojito : Mango', fr: 'Mojito : Mangue', ru: 'Мохито : Манго' },
+  { id: 'mj_strawberry', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : فراولة', en: 'Mojito : Strawberry', de: 'Mojito : Erdbeere', fr: 'Mojito : Fraise', ru: 'Мохито : Клубника' },
+  { id: 'mj_peach', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : خوخ', en: 'Mojito : Peach', de: 'Mojito : Pfirsich', fr: 'Mojito : Pêche', ru: 'Мохито : Персик' },
+  { id: 'mj_blueberry', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : بلوبيري', en: 'Mojito : Blueberry', de: 'Mojito : Blaubeere', fr: 'Mojito : Myrtille', ru: 'Мохито : Черника' },
+  { id: 'mj_pineapple', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : أناناس', en: 'Mojito : Pineapple', de: 'Mojito : Ananas', fr: 'Mojito : Ananas', ru: 'Мохито : Ананас' },
+  { id: 'mj_kiwi', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : كيوي', en: 'Mojito : Kiwi', de: 'Mojito : Kiwi', fr: 'Mojito : Kiwi', ru: 'Мохито : Киви' },
+  { id: 'mj_blue_ocean', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : بلو اوشن', en: 'Mojito : Blue Ocean', de: 'Mojito : Blauer Ozean', fr: 'Mojito : Océan Bleu', ru: 'Мохито : Голубой океан' },
+  { id: 'mj_red_bull', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : ريد بول', en: 'Mojito : Red Bull', de: 'Mojito : Red Bull', fr: 'Mojito : Red Bull', ru: 'Мохито : Ред Булл' },
+  { id: 'mj_red_sea', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : ريد سي', en: 'Mojito : Red Sea Mojito', de: 'Mojito : Rotes-Meer-Mojito', fr: 'Mojito : Mojito Mer Rouge', ru: 'Мохито : Мохито Красное море' },
+  { id: 'mj_winter_light', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : وينتر لايت', en: 'Mojito : Winter light Mojito', de: 'Mojito : Winter-Light-Mojito', fr: 'Mojito : Mojito Hiver Léger', ru: 'Мохито : Зимний лёгкий мохито' },
+  { id: 'hd_turkish', categoryId: 'hot_drinks', priceEGP: 200, ar: 'مشروبات ساخنة : قهوة تركي', en: 'Hot Drinks : Turkish Coffee', de: 'Heißgetränke : Türkischer Kaffee', fr: 'Boissons Chaudes : Café Turc', ru: 'Горячие напитки : Турецкий кофе' },
+  { id: 'hd_french', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : قهوة فرنساوي', en: 'Hot Drinks : French Coffee', de: 'Heißgetränke : Französischer Kaffee', fr: 'Boissons Chaudes : Café Français', ru: 'Горячие напитки : Французский кофе' },
+  { id: 'hd_spanish_latte', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : سبانيش لاتيه', en: 'Hot Drinks : Spanish Latte', de: 'Heißgetränke : Spanischer Latte', fr: 'Boissons Chaudes : Latte Espagnol', ru: 'Горячие напитки : Испанский латте' },
+  { id: 'hd_pistachio_latte', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : بستاشيو لاتيه', en: 'Hot Drinks : Pistachio Latte', de: 'Heißgetränke : Pistazien-Latte', fr: 'Boissons Chaudes : Latte Pistache', ru: 'Горячие напитки : Фисташковый латте' },
+  { id: 'hd_double_macchiato', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : دبل ميكاتو', en: 'Hot Drinks : Double Macchiato', de: 'Heißgetränke : Doppelter Macchiato', fr: 'Boissons Chaudes : Double Macchiato', ru: 'Горячие напитки : Двойной макиато' },
+  { id: 'hd_latte', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : لاتيه', en: 'Hot Drinks : Caffè Latte', de: 'Heißgetränke : Caffè Latte', fr: 'Boissons Chaudes : Café Latte', ru: 'Горячие напитки : Кафе Латте' },
+  { id: 'hd_cappuccino', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : كابتشينو', en: 'Hot Drinks : Cappuccino', de: 'Heißgetränke : Cappuccino', fr: 'Boissons Chaudes : Cappuccino', ru: 'Горячие напитки : Капучино' },
+  { id: 'hd_american', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : امريكان كوفي', en: 'Hot Drinks : American Coffee', de: 'Heißgetränke : Amerikanischer Kaffee', fr: 'Boissons Chaudes : Café Américain', ru: 'Горячие напитки : Американо' },
+  { id: 'hd_caramel_latte', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : لاتيه كراميل', en: 'Hot Drinks : Caramel Latte', de: 'Heißgetränke : Karamell-Latte', fr: 'Boissons Chaudes : Latte Caramel', ru: 'Горячие напитки : Карамельный латте' },
+  { id: 'hd_hot_matcha', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : هوت ماتشا', en: 'Hot Drinks : Hot Matcha', de: 'Heißgetränke : Heißer Matcha', fr: 'Boissons Chaudes : Matcha Chaud', ru: 'Горячие напитки : Горячий матча' },
+  { id: 'hd_hot_chocolate', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : شوكولاتة ساخنة', en: 'Hot Drinks : Hot Chocolate', de: 'Heißgetränke : Heiße Schokolade', fr: 'Boissons Chaudes : Chocolat Chaud', ru: 'Горячие напитки : Горячий шоколад' },
+  { id: 'sd_nescafe_can', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : كانز نسكافيه', en: 'Soft Drinks : Nescafe Can', de: 'Softdrinks : Nescafé Dose', fr: 'Boissons Fraîches : Canette Nescafé', ru: 'Напитки : Нескафе банка' },
+  { id: 'sd_lipton_can', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : كانز ليبتون آيس تي', en: 'Soft Drinks : Lipton Iced Tea Can', de: 'Softdrinks : Lipton Eistee Dose', fr: 'Boissons Fraîches : Canette Thé Glacé Lipton', ru: 'Напитки : Липтон Айс Ти банка' },
+  { id: 'sd_redbull_can', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : كانز ريد بول', en: 'Soft Drinks : Red Bull Can', de: 'Softdrinks : Red Bull Dose', fr: 'Boissons Fraîches : Canette Red Bull', ru: 'Напитки : Ред Булл банка' },
+  { id: 'sd_coke_triple', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : كوكاكولا تريبل زيرو', en: 'Soft Drinks : Coca-Cola Triple Zero', de: 'Softdrinks : Coca-Cola Triple Zero', fr: 'Boissons Fraîches : Coca-Cola Triple Zéro', ru: 'Напитки : Кока-Кола Трипл Зиро' },
+  { id: 'sd_coke_coffee', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : كوكاكولا كوفي', en: 'Soft Drinks : Coca-Cola Coffee', de: 'Softdrinks : Coca-Cola Kaffee', fr: 'Boissons Fraîches : Coca-Cola Café', ru: 'Напитки : Кока-Кола Кофе' },
+  { id: 'sd_pepsi_zero', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : بيبسي زيرو', en: 'Soft Drinks : Pepsi Zero', de: 'Softdrinks : Pepsi Zero', fr: 'Boissons Fraîches : Pepsi Zéro', ru: 'Напитки : Пепси Зиро' },
+  { id: 'sd_pringles', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : برنجلز', en: 'Soft Drinks : Pringles', de: 'Softdrinks : Pringles', fr: 'Boissons Fraîches : Pringles', ru: 'Напитки : Принглс' },
+  { id: 'ad_brown_sugar', categoryId: 'asian_drinks', priceEGP: 300, ar: 'مشروبات آسيوية : براون شوجر', en: 'Asian Drinks : Brown Sugar Milk Tea', de: 'Asiatische Getränke : Brauner Zucker Milch-Tee', fr: 'Boissons Asiatiques : Thé au Lait Sucre Brun', ru: 'Азиатские напитки : Чай с молоком и коричневым сахаром' },
+  { id: 'ad_milk_tea', categoryId: 'asian_drinks', priceEGP: 300, ar: 'مشروبات آسيوية : ميلك تي', en: 'Asian Drinks : Milk Tea', de: 'Asiatische Getränke : Milch-Tee', fr: 'Boissons Asiatiques : Thé au Lait', ru: 'Азиатские напитки : Чай с молоком' },
+  { id: 'ad_tiger_milk_tea', categoryId: 'asian_drinks', priceEGP: 300, ar: 'مشروبات آسيوية : تايجر ميلك تي', en: 'Asian Drinks : Tiger Milk Tea', de: 'Asiatische Getränke : Tiger Milch-Tee', fr: 'Boissons Asiatiques : Thé au Lait Tigre', ru: 'Азиатские напитки : Тигровый чай с молоком' },
+  { id: 'ad_taro_milk_tea', categoryId: 'asian_drinks', priceEGP: 300, ar: 'مشروبات آسيوية : تارو ميلك تي', en: 'Asian Drinks : Taro Milk Tea', de: 'Asiatische Getränke : Taro Milch-Tee', fr: 'Boissons Asiatiques : Thé au Lait Taro', ru: 'Азиатские напитки : Таро чай с молоком' },
+  { id: 'en_mix_mango', categoryId: 'energy_refresh', priceEGP: 300, ar: 'الطاقة والانتعاش : انرجي ميكس مانجو', en: 'Energy & Refreshment : Energy Mix Mango', de: 'Energie & Erfrischung : Energie-Mix Mango', fr: 'Énergie & Fraîcheur : Mix Énergie Mangue', ru: 'Энергия и свежесть : Энерджи микс Манго' },
+  { id: 'en_mix_hazelnut', categoryId: 'energy_refresh', priceEGP: 300, ar: 'الطاقة والانتعاش : انرجي ميكس بندق', en: 'Energy & Refreshment : Energy Mix Hazelnut', de: 'Energie & Erfrischung : Energie-Mix Haselnuss', fr: 'Énergie & Fraîcheur : Mix Énergie Noisette', ru: 'Энергия и свежесть : Энерджи микс Фундук' },
+  { id: 'en_mix_classic', categoryId: 'energy_refresh', priceEGP: 300, ar: 'الطاقة والانتعاش : انرجي ميكس كلاسيك', en: 'Energy & Refreshment : Energy Mix Classic', de: 'Energie & Erfrischung : Energie-Mix Klassisch', fr: 'Énergie & Fraîcheur : Mix Énergie Classique', ru: 'Энергия и свежесть : Энерджи микс Классический' },
+];
+
+    const POS_I18N = {
+      en: {
+        search: 'Search for product...',
+        currentOrder: 'Current Order',
+        discount: '🏷 Discount',
+        tax: '% Tax',
+        total: 'Total',
+        home: 'Home',
+        orders: 'Orders',
+        reports: 'Reports',
+        settings: 'Settings',
+        printBill: 'Print Bill',
+        cash: 'Cash',
+        visa: 'Pay by Visa',
+        complete: 'Complete Order',
+        todayOffers: "Today's Offers",
+      },
+      ar: {
+        search: 'ابحث عن صنف...',
+        currentOrder: 'الطلب الحالي',
+        discount: '🏷 خصم',
+        tax: '% ضريبة',
+        total: 'الإجمالي',
+        home: 'الرئيسية',
+        orders: 'الطلبات',
+        reports: 'التقارير',
+        settings: 'الإعدادات',
+        printBill: 'طباعة الفاتورة',
+        cash: 'نقدي',
+        visa: 'دفع بالفيزا',
+        complete: 'إتمام الطلب',
+        todayOffers: 'عروض اليوم',
+      },
+      de: {
+        search: 'Produkt suchen...',
+        currentOrder: 'Aktuelle Bestellung',
+        discount: '🏷 Rabatt',
+        tax: '% Steuer',
+        total: 'Gesamt',
+        home: 'Start',
+        orders: 'Bestellungen',
+        reports: 'Berichte',
+        settings: 'Einstellungen',
+        printBill: 'Rechnung',
+        cash: 'Bar',
+        visa: 'Karte',
+        complete: 'Abschließen',
+        todayOffers: 'Tagesangebote',
+      },
+      fr: {
+        search: 'Rechercher un produit...',
+        currentOrder: 'Commande en cours',
+        discount: '🏷 Remise',
+        tax: '% Taxe',
+        total: 'Total',
+        home: 'Accueil',
+        orders: 'Commandes',
+        reports: 'Rapports',
+        settings: 'Paramètres',
+        printBill: 'Imprimer',
+        cash: 'Espèces',
+        visa: 'Carte',
+        complete: 'Valider',
+        todayOffers: 'Offres du Jour',
+      },
+      ru: {
+        search: 'Поиск товара...',
+        currentOrder: 'Текущий заказ',
+        discount: '🏷 Скидка',
+        tax: '% Налог',
+        total: 'Итого',
+        home: 'Главная',
+        orders: 'Заказы',
+        reports: 'Отчёты',
+        settings: 'Настройки',
+        printBill: 'Печать счёта',
+        cash: 'Наличные',
+        visa: 'Карта',
+        complete: 'Завершить',
+        todayOffers: 'Предложения дня',
+      },
+    };
+
+    let posState = {
+      lang: 'en',
+      categoryId: 'ALL',
+      search: '',
+      listMode: false,
+      cart: [],
+      completedOrders: JSON.parse(localStorage.getItem('freshly_pos_completed_orders_v1') || '[]'),
+      pendingOrders: [],
+    };
+
+    function getItemLabel(item) {
+      return (item.names && item.names[posState.lang]) || item[posState.lang] || item.en || item.ar || item.id;
+    }
+
+    function getCatLabel(cat) {
+      return (cat.names && cat.names[posState.lang]) || cat[posState.lang] || cat.en || cat.ar || cat.id;
+    }
+
+    function applyPosLang() {
+      const isRtl = posState.lang === 'ar';
+      document.documentElement.lang = posState.lang;
+      document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+      document.body.dir = isRtl ? 'rtl' : 'ltr';
+
+      const t = POS_I18N[posState.lang] || POS_I18N.en;
+      document.getElementById('posSearchInput').placeholder = t.search;
+      document.getElementById('currentOrderLabel').textContent = t.currentOrder;
+      document.getElementById('discountLabel').textContent = t.discount;
+      document.getElementById('taxLabel').textContent = t.tax;
+      document.getElementById('totalLabel').textContent = t.total;
+      document.getElementById('dockHomeTxt').textContent = t.home;
+      document.getElementById('dockOrdersTxt').textContent = t.orders;
+      document.getElementById('dockReportsTxt').textContent = t.reports;
+      document.getElementById('dockSettingsTxt').textContent = t.settings;
+      document.getElementById('dockPrintTxt').textContent = t.printBill;
+      document.getElementById('dockCashTxt').textContent = t.cash;
+      document.getElementById('dockVisaTxt').textContent = t.visa;
+      document.getElementById('dockCompleteTxt').textContent = t.complete;
+
+      document.querySelectorAll('.lang-pill').forEach((b) => {
+        b.classList.toggle('active', b.dataset.lang === posState.lang);
+      });
+    }
+
+    function renderSidebar() {
+      const sb = document.getElementById('categorySidebar');
+      const t = POS_I18N[posState.lang] || POS_I18N.en;
+      const offersHtml = `
+        <button type="button" class="offers-cat-btn" id="todayOffersBtn">
+          <span>★</span>
+          <span>${t.todayOffers}</span>
+        </button>
+      `;
+      const catsHtml = CATEGORIES_DATA.map((c) => {
+        const imgBase = FRESHLY_CATEGORY_IMAGES[c.id] || 'freshly_logo';
+        const src = freshlyResolveImageUrl(imgBase, 'webp');
+        const active = posState.categoryId === c.id ? 'active' : '';
+        return `
+          <button type="button" class="cat-btn ${active}" data-cat="${c.id}">
+            <img src="${src}" data-img-base="${imgBase}" onerror="freshlyHandleImageError(this, '${imgBase}')" alt="${getCatLabel(c)}" class="cat-thumb" />
+            <span>${getCatLabel(c)}</span>
+          </button>
+        `;
+      }).join('');
+
+      sb.innerHTML = offersHtml + catsHtml;
+
+      document.getElementById('todayOffersBtn').onclick = () => {
+        posState.categoryId = 'OFFERS';
+        renderSidebar();
+        renderProducts();
+      };
+
+      sb.querySelectorAll('.cat-btn').forEach((btn) => {
+        btn.onclick = () => {
+          posState.categoryId = posState.categoryId === btn.dataset.cat ? 'ALL' : btn.dataset.cat;
+          renderSidebar();
+          renderProducts();
+        };
+      });
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      grid.classList.toggle('list-mode', posState.listMode);
+
+      const q = (posState.search || '').trim().toLowerCase();
+      const offerIds = ['fj_orange', 'sm_mango', 'ms_strawberry', 'fj_pineapple', 'sm_kiwi_lemon_mint', 'ms_banana', 'ms_chocolate', 'fp_medium', 'ic_caramel', 'ic_mocha', 'hd_cappuccino', 'hd_latte'];
+
+      const list = RAW_ITEMS_DATA.filter((it) => {
+        if (posState.categoryId === 'OFFERS') {
+          if (!offerIds.includes(it.id)) return false;
+        } else if (posState.categoryId && posState.categoryId !== 'ALL') {
+          if (it.categoryId !== posState.categoryId) return false;
+        }
+        if (!q) return true;
+        return (
+          (it.en || '').toLowerCase().includes(q) ||
+          (it.ar || '').toLowerCase().includes(q) ||
+          (it.id || '').toLowerCase().includes(q)
+        );
+      });
+
+      grid.innerHTML = list.map((it) => {
+        const src = freshlyResolveImageUrl(it.id, 'webp');
+        const price = Number(it.priceEGP || 0);
+        return `
+          <div class="prod-card" data-id="${it.id}">
+            <img src="${src}" data-img-base="${it.id}" onerror="freshlyHandleImageError(this, '${it.id}')" alt="${getItemLabel(it)}" class="prod-img" loading="lazy" />
+            <div>
+              <div class="prod-title">${getItemLabel(it)}</div>
+              <div class="prod-price">${price} EGP</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.prod-card').forEach((card) => {
+        card.onclick = () => addToCart(card.dataset.id);
+      });
+    }
+
+    function addToCart(itemId) {
+      const item = RAW_ITEMS_DATA.find((x) => x.id === itemId);
+      if (!item) return;
+      const existing = posState.cart.find((c) => c.id === item.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        posState.cart.push({
+          id: item.id,
+          name: getItemLabel(item),
+          priceEGP: Number(item.priceEGP || 0),
+          qty: 1,
+        });
+      }
+      renderOrderPanel();
+    }
+
+    function renderOrderPanel() {
+      const listEl = document.getElementById('orderLinesList');
+      if (!posState.cart.length) {
+        listEl.innerHTML = `<div style="text-align:center;padding:24px 8px;color:#d6f1fa;font-size:12px;font-weight:700;">Tap any drink to start an order</div>`;
+      } else {
+        listEl.innerHTML = posState.cart.map((line, idx) => {
+          const src = freshlyResolveImageUrl(line.id, 'webp');
+          return `
+            <div class="order-line">
+              <img src="${src}" data-img-base="${line.id}" onerror="freshlyHandleImageError(this, '${line.id}')" alt="${line.name}" class="line-thumb" />
+              <div class="line-meta">
+                <div class="line-name">${line.name}</div>
+                <div class="qty-stepper">
+                  <button type="button" class="qty-btn" onclick="stepLine(${idx}, -1)">-</button>
+                  <span style="font-weight:900;font-size:12px;padding:0 4px;">${line.qty}</span>
+                  <button type="button" class="qty-btn" onclick="stepLine(${idx}, 1)">+</button>
+                </div>
+              </div>
+              <div class="line-price">${line.priceEGP * line.qty} EGP</div>
+              <button type="button" class="del-btn" onclick="removeLine(${idx})">🗑</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const sub = posState.cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
+      const disc = Number(document.getElementById('discountInput').value || 0);
+      const tax = Number(document.getElementById('taxInput').value || 0);
+      const total = Math.max(0, sub - disc + tax);
+      document.getElementById('grandTotalVal').textContent = `${total.toLocaleString('en-US')} EGP`;
+    }
+
+    window.stepLine = function (idx, delta) {
+      if (!posState.cart[idx]) return;
+      posState.cart[idx].qty += delta;
+      if (posState.cart[idx].qty <= 0) posState.cart.splice(idx, 1);
+      renderOrderPanel();
+    };
+
+    window.removeLine = function (idx) {
+      posState.cart.splice(idx, 1);
+      renderOrderPanel();
+    };
+
+    async function completeOrder(paymentMethod = 'Cash') {
+      if (!posState.cart.length) return;
+      const sub = posState.cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
+      const disc = Number(document.getElementById('discountInput').value || 0);
+      const tax = Number(document.getElementById('taxInput').value || 0);
+      const total = Math.max(0, sub - disc + tax);
+      const now = new Date();
+      const orderRecord = {
+        id: 'POS-' + now.getTime().toString().slice(-6),
+        paymentMethod,
+        createdAt: now.toISOString(),
+        subtotal: sub,
+        discount: disc,
+        tax,
+        total,
+        items: posState.cart.slice(),
+      };
+
+      posState.completedOrders.unshift(orderRecord);
+      localStorage.setItem('freshly_pos_completed_orders_v1', JSON.stringify(posState.completedOrders.slice(0, 200)));
+
+      try {
+        await fetch(`${DB_URL}/orders/${orderRecord.id}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderRecord),
+        });
+      } catch {}
+
+      posState.cart = [];
+      document.getElementById('discountInput').value = '0';
+      document.getElementById('taxInput').value = '0';
+      renderOrderPanel();
+      openModal('Receipt', `<p><b>Order ${orderRecord.id}</b> (${paymentMethod})</p><p>Total: <b>${total} EGP</b></p>`);
+    }
+
+    function openModal(title, htmlBody) {
+      document.getElementById('posModalTitle').textContent = title;
+      document.getElementById('posModalBody').innerHTML = htmlBody;
+      document.getElementById('posModal').classList.add('open');
+    }
+
+    async function pollPendingOrders() {
+      try {
+        const res = await fetch(`${DB_URL}/pendingOrders.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const arr = data ? Object.values(data) : [];
+        posState.pendingOrders = arr;
+        document.getElementById('pendingOrdersCount').textContent = String(arr.length);
+      } catch {}
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('liveClockBox').innerHTML = `${dateStr}<br />${timeStr}`;
+    }
+
+    document.getElementById('posLangBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.lang-pill');
+      if (!btn) return;
+      posState.lang = btn.dataset.lang;
+      applyPosLang();
+      renderSidebar();
+      renderProducts();
+    });
+
+    document.getElementById('posSearchInput').addEventListener('input', (e) => {
+      posState.search = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById('viewModeBtn').onclick = () => {
+      posState.listMode = !posState.listMode;
+      renderProducts();
+    };
+
+    document.getElementById('discountInput').addEventListener('input', renderOrderPanel);
+    document.getElementById('taxInput').addEventListener('input', renderOrderPanel);
+    document.getElementById('posModalClose').onclick = () => document.getElementById('posModal').classList.remove('open');
+
+    document.getElementById('dockHomeBtn').onclick = () => {
+      posState.categoryId = 'ALL';
+      posState.search = '';
+      document.getElementById('posSearchInput').value = '';
+      renderSidebar();
+      renderProducts();
+    };
+
+    document.getElementById('dockOrdersBtn').onclick = () => {
+      const rows = posState.pendingOrders.length
+        ? posState.pendingOrders.map((o) => `<div style="padding:6px;border-bottom:1px solid #d5e8f0;font-size:12px;"><b>${o.id || 'QR'}</b> — ${o.customer || 'Guest'} — ${o.totalEGP || 0} EGP</div>`).join('')
+        : '<p>No pending QR orders.</p>';
+      openModal('Pending QR Orders', rows);
+    };
+
+    document.getElementById('dockReportsBtn').onclick = () => {
+      const sum = posState.completedOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      openModal('Shift Report', `<p>Completed Orders: <b>${posState.completedOrders.length}</b></p><p>Total Sales: <b>${sum} EGP</b></p>`);
+    };
+
+    document.getElementById('dockSettingsBtn').onclick = () => {
+      openModal('FRESHLY POS Settings', `<p>Brand: <b>FRESHLY · PREMIER BEVERIDGE CO.</b></p><p>Database: <code>freshly-pos-default-rtdb</code></p>`);
+    };
+
+    document.getElementById('dockPrintBtn').onclick = () => window.print();
+    document.getElementById('dockCashBtn').onclick = () => completeOrder('Cash');
+    document.getElementById('dockVisaBtn').onclick = () => completeOrder('Visa');
+    document.getElementById('dockCompleteBtn').onclick = () => completeOrder('Cash');
+
+    updateClock();
+    setInterval(updateClock, 30000);
+    applyPosLang();
+    renderSidebar();
+    renderProducts();
+    renderOrderPanel();
+    pollPendingOrders();
+    setInterval(pollPendingOrders, 10000);
+  </script>
+</body>
 </html>
