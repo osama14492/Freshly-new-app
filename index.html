@@ -17,7 +17,7 @@
       --teal-top: #0c7b9d;
       --teal-mid: #065370;
       --teal-deep: #032d40;
-      --card-glass: rgba(255, 255, 255, 0.93);
+      --card-glass: rgba(255, 255, 255, 0.94);
       --ink: #053247;
       --muted: #4a6e80;
     }
@@ -29,7 +29,7 @@
 
     body {
       margin: 0;
-      padding: 0 0 78px 0;
+      padding: 0 0 82px 0;
       font-family: 'Montserrat', 'Cairo', sans-serif;
       color: var(--ink);
       background:
@@ -158,14 +158,50 @@
       justify-content: center;
     }
 
+    /* Full Pages Switcher Bar */
+    .pages-nav-bar {
+      display: flex;
+      gap: 6px;
+      padding: 7px 12px;
+      background: rgba(2, 37, 53, 0.88);
+      border-bottom: 1.5px solid rgba(242, 190, 41, 0.45);
+      overflow-x: auto;
+    }
+
+    .page-nav-btn {
+      border: 1.5px solid rgba(242, 190, 41, 0.55);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #e6f6fc;
+      background: linear-gradient(180deg, #096887 0%, #043d54 100%);
+      white-space: nowrap;
+    }
+
+    .page-nav-btn.active {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid) 60%, var(--gold-lo));
+      color: #241300;
+      border-color: #fff;
+    }
+
+    .full-page-view {
+      display: none;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 12px;
+    }
+
+    .full-page-view.active {
+      display: block;
+    }
+
     /* Main 3-Column POS Workspace */
     .pos-main {
       display: grid;
       grid-template-columns: 185px 1fr 330px;
       gap: 10px;
-      padding: 10px 12px;
-      max-width: 1440px;
-      margin: 0 auto;
     }
 
     @media (max-width: 980px) {
@@ -624,6 +660,23 @@
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
 
+    /* Full Page Cards & Panels */
+    .page-card {
+      background: rgba(244, 251, 254, 0.96);
+      border: 2px solid rgba(242, 190, 41, 0.85);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 16px rgba(1, 28, 41, 0.28);
+    }
+
+    .page-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
     /* Bottom Action Dock */
     .pos-dock {
       position: fixed;
@@ -698,7 +751,7 @@
     }
 
     .modal-box {
-      width: min(680px, 100%);
+      width: min(720px, 100%);
       max-height: 86vh;
       overflow-y: auto;
       background: #f4fbfe;
@@ -808,6 +861,85 @@
       padding: 7px 12px;
       cursor: pointer;
     }
+
+    .form-row-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .form-inp {
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid #9cc7da;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      width: 100%;
+    }
+  
+    /* Landscape Zebra-Striped Print & PDF Report Styling */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+      }
+      .pos-topbar, .pages-nav-bar, .pos-dock, .modal-backdrop, .no-print {
+        display: none !important;
+      }
+      .full-page-view {
+        display: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      body.printing-reports-landscape #page-reports {
+        display: block !important;
+      }
+      body:not(.printing-reports-landscape) #page-pos {
+        display: block !important;
+      }
+      .page-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        page-break-inside: avoid;
+      }
+      .mini-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      .mini-table th {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .mini-table tbody tr:nth-child(even) {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .mini-table tbody tr:nth-child(odd) {
+        background-color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    .mini-table tbody tr:nth-child(even) {
+      background-color: #f0f7fa;
+    }
+    .mini-table tbody tr:nth-child(odd) {
+      background-color: #ffffff;
+    }
+
   </style>
 </head>
 <body>
@@ -835,77 +967,267 @@
     </div>
   </header>
 
-  <main class="pos-main">
-    <aside class="cat-sidebar" id="categorySidebar"></aside>
+  <!-- Full Pages Navigation -->
+  <nav class="pages-nav-bar" id="pagesNavBar">
+    <button type="button" class="page-nav-btn active" data-page="pos" id="navPagePos">🛒 POS Cashier</button>
+    <button type="button" class="page-nav-btn" data-page="home" id="navPageHome">🏠 Home & Room Search</button>
+    <button type="button" class="page-nav-btn" data-page="menu" id="navPageMenu">📋 Menu & Categories</button>
+    <button type="button" class="page-nav-btn" data-page="orders" id="navPageOrders">🧾 Orders & Expenses</button>
+    <button type="button" class="page-nav-btn" data-page="reports" id="navPageReports">📊 Shift & Reports</button>
+    <button type="button" class="page-nav-btn" data-page="settings" id="navPageSettings">⚙ Settings & Backup</button>
+  </nav>
 
-    <section class="catalog-panel">
-      <div class="search-strip">
-        <input type="search" id="posSearchInput" class="pos-search" placeholder="Search for product..." />
-        <button type="button" class="view-toggle-btn" id="viewModeBtn" title="Toggle Grid/List">☰</button>
-      </div>
+  <!-- PAGE 1: MAIN POS WORKSPACE -->
+  <section class="full-page-view active" id="page-pos">
+    <div class="pos-main">
+      <aside class="cat-sidebar" id="categorySidebar"></aside>
 
-      <div class="quick-options-box" id="quickOptionsBox">
-        <div class="quick-opt-line">
-          <span class="quick-opt-lbl" id="lblQuickSize">Size/Platter:</span>
-          <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Small">Small</button>
-          <button type="button" class="opt-pill active" data-opt-type="size" data-opt-val="Medium">Medium</button>
-          <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Large">Large</button>
-          <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Platter S">Platter S</button>
-          <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Platter M">Platter M</button>
-          <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Platter L">Platter L</button>
-        </div>
-        <div class="quick-opt-line">
-          <span class="quick-opt-lbl" id="lblQuickTaste">Sugar/Ice:</span>
-          <button type="button" class="opt-pill active" data-opt-type="taste" data-opt-val="Normal Sugar · Normal Ice">Normal · Normal Ice</button>
-          <button type="button" class="opt-pill" data-opt-type="taste" data-opt-val="No Sugar · Normal Ice">No Sugar · Ice</button>
-          <button type="button" class="opt-pill" data-opt-type="taste" data-opt-val="Less Sugar · Extra Ice">Less Sugar · +Ice</button>
-          <button type="button" class="opt-pill" data-opt-type="taste" data-opt-val="No Ice">No Ice</button>
-        </div>
-      </div>
-
-      <div class="products-grid" id="productsGrid"></div>
-    </section>
-
-    <aside class="order-panel">
-      <div>
-        <div class="order-head">
-          <h2>🛒 <span id="currentOrderLabel">Current Order</span></h2>
-          <span id="firebaseSyncBadge" style="font-size:11px;font-weight:800;color:#fff7b8;">● Live</span>
+      <section class="catalog-panel">
+        <div class="search-strip">
+          <input type="search" id="posSearchInput" class="pos-search" placeholder="Search for product..." />
+          <button type="button" class="view-toggle-btn" id="viewModeBtn" title="Toggle Grid/List">☰</button>
         </div>
 
-        <div class="target-bar">
-          <input type="text" id="targetInput" class="target-input" value="Table 01" placeholder="Room / Table / Boat" />
-          <button type="button" class="hold-mini-btn" id="holdOrderBtn">Hold</button>
-        </div>
-        <div class="target-chips" id="targetChipsRow"></div>
-
-        <div class="order-lines" id="orderLinesList"></div>
-      </div>
-
-      <div>
-        <div class="summary-row">
-          <span id="discountLabel">🏷 Discount</span>
-          <div class="summary-input-wrap">
-            <input type="number" id="discountInput" class="summary-input" value="0" min="0" />
-            <span>EGP</span>
+        <div class="quick-options-box" id="quickOptionsBox">
+          <div class="quick-opt-line">
+            <span class="quick-opt-lbl" id="lblQuickSize">Size/Platter:</span>
+            <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Small">Small</button>
+            <button type="button" class="opt-pill active" data-opt-type="size" data-opt-val="Medium">Medium</button>
+            <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Large">Large</button>
+            <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Platter S">Platter S</button>
+            <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Platter M">Platter M</button>
+            <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Platter L">Platter L</button>
+          </div>
+          <div class="quick-opt-line">
+            <span class="quick-opt-lbl" id="lblQuickTaste">Sugar/Ice:</span>
+            <button type="button" class="opt-pill active" data-opt-type="taste" data-opt-val="Normal Sugar · Normal Ice">Normal · Normal Ice</button>
+            <button type="button" class="opt-pill" data-opt-type="taste" data-opt-val="No Sugar · Normal Ice">No Sugar · Ice</button>
+            <button type="button" class="opt-pill" data-opt-type="taste" data-opt-val="Less Sugar · Extra Ice">Less Sugar · +Ice</button>
+            <button type="button" class="opt-pill" data-opt-type="taste" data-opt-val="No Ice">No Ice</button>
           </div>
         </div>
 
-        <div class="summary-row">
-          <span id="taxLabel">% Tax</span>
-          <div class="summary-input-wrap">
-            <input type="number" id="taxInput" class="summary-input" value="0" min="0" />
-            <span>EGP</span>
+        <div class="products-grid" id="productsGrid"></div>
+      </section>
+
+      <aside class="order-panel">
+        <div>
+          <div class="order-head">
+            <h2>🛒 <span id="currentOrderLabel">Current Order</span></h2>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <select id="orderCurrencySelect" class="form-inp" style="width:auto;padding:3px 7px;font-size:11px;">
+                <option value="EGP">EGP</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+              <span id="firebaseSyncBadge" style="font-size:11px;font-weight:800;color:#fff7b8;">● Live</span>
+            </div>
           </div>
+
+          <div class="target-bar">
+            <input type="text" id="targetInput" class="target-input" value="" placeholder="Room / Table / Boat (Required)" />
+            <button type="button" class="hold-mini-btn" id="holdOrderBtn">Hold</button>
+          </div>
+          <div class="target-chips" id="targetChipsRow"></div>
+
+          <div class="order-lines" id="orderLinesList"></div>
         </div>
 
-        <div class="total-box">
-          <div class="total-label" id="totalLabel">Total</div>
-          <div class="total-val" id="grandTotalVal">0 EGP</div>
+        <div>
+          <div class="summary-row">
+            <span id="discountLabel">🏷 Discount</span>
+            <div class="summary-input-wrap">
+              <input type="number" id="discountInput" class="summary-input" value="0" min="0" />
+              <span>EGP</span>
+            </div>
+          </div>
+
+          <div class="summary-row">
+            <span id="taxLabel">% Tax</span>
+            <div class="summary-input-wrap">
+              <input type="number" id="taxInput" class="summary-input" value="0" min="0" />
+              <span>EGP</span>
+            </div>
+          </div>
+
+          <div style="margin-top:8px;padding:7px 8px;border-radius:10px;background:rgba(3,44,63,0.72);border:1px solid rgba(242,190,41,0.45);">
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#fff7b8;cursor:pointer;">
+              <input type="checkbox" id="multiCurrencyToggle" />
+              <span id="multiCurrencyLabel">Multi-Currency Invoice (Split EGP / USD / EUR)</span>
+            </label>
+            <div id="multiCurrencyPanel" style="display:none;margin-top:6px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+                <div>
+                  <small style="display:block;font-size:10px;color:#d6f1fa;">EGP</small>
+                  <input type="number" id="splitEgpInput" class="form-inp" style="padding:4px 6px;font-size:11px;" min="0" step="0.01" value="0" />
+                </div>
+                <div>
+                  <small style="display:block;font-size:10px;color:#d6f1fa;">USD ($)</small>
+                  <input type="number" id="splitUsdInput" class="form-inp" style="padding:4px 6px;font-size:11px;" min="0" step="0.01" value="0" />
+                </div>
+                <div>
+                  <small style="display:block;font-size:10px;color:#d6f1fa;">EUR (€)</small>
+                  <input type="number" id="splitEurInput" class="form-inp" style="padding:4px 6px;font-size:11px;" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+              <div id="multiCurrencyStatus" style="margin-top:5px;font-size:11px;font-weight:800;color:#fff;">Paid: 0 EGP · Remaining: 0 EGP</div>
+            </div>
+          </div>
+
+          <div class="total-box">
+            <div class="total-label" id="totalLabel">Total</div>
+            <div class="total-val" id="grandTotalVal">0 EGP</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PAGE 2: HOME, ROOM/TABLE/BOAT SEARCH & TODAY'S CHOICES -->
+  <section class="full-page-view" id="page-home">
+    <div class="page-card">
+      <h3>📊 Today Overview & Quick Search (Room / Table / Boat)</h3>
+      <div class="stat-grid" id="homeStatsGrid"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="text" id="roomSearchInput" class="form-inp" style="max-width:260px;" placeholder="Search room / table / boat / order ID..." />
+        <button type="button" class="action-pill-btn" id="roomSearchBtn">Search</button>
+        <button type="button" class="action-pill-btn" style="background:#475569;" id="roomSearchClearBtn">Clear</button>
+      </div>
+      <div id="roomSearchResultBox" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="page-card">
+      <h3>⭐ Today's Specials & Daily Choices</h3>
+      <div class="products-grid" id="homeDailyGrid"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: FULL MENU BROWSER -->
+  <section class="full-page-view" id="page-menu">
+    <div class="page-card">
+      <h3>📋 Menu & Categories Browser</h3>
+      <div class="subpage-tabs" id="menuPageCatTabs"></div>
+      <div class="products-grid" id="menuPageItemsGrid"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: FULL ORDERS, PAST SALES, HELD, QR PENDING & EXPENSES PAGE -->
+  <section class="full-page-view" id="page-orders">
+    <div class="page-card">
+      <h3>🕒 Add Past Sale (Room / Table / Boat)</h3>
+      <div class="form-row-grid">
+        <input type="text" id="pastSaleTarget" class="form-inp" placeholder="Room / Table / Boat (e.g. Room 104)" />
+        <select id="pastSaleItemSelect" class="form-inp"></select>
+        <input type="number" id="pastSaleQty" class="form-inp" min="1" value="1" placeholder="Qty" />
+        <input type="number" id="pastSalePrice" class="form-inp" min="0" step="0.01" placeholder="Unit Price" />
+        <select id="pastSaleCurrency" class="form-inp">
+          <option value="EGP">EGP</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+        </select>
+        <select id="pastSalePayment" class="form-inp">
+          <option value="Cash">Cash</option>
+          <option value="Visa">Visa</option>
+        </select>
+        <input type="datetime-local" id="pastSaleDate" class="form-inp" />
+        <button type="button" class="action-pill-btn" id="addPastSaleBtn">+ Add Past Sale</button>
+      </div>
+    </div>
+
+    <div class="page-card">
+      <h3>⏳ Pending QR & Held Orders</h3>
+      <div id="ordersPagePendingBox"></div>
+    </div>
+
+    <div class="page-card">
+      <h3>💸 Expenses & Past Expenses (Editable / Deletable)</h3>
+      <div class="form-row-grid">
+        <input type="text" id="pageExpType" class="form-inp" placeholder="Expense Type (Materials / Petty / Personal)" />
+        <input type="number" id="pageExpAmt" class="form-inp" step="0.01" placeholder="Amount" />
+        <select id="pageExpCurrency" class="form-inp">
+          <option value="EGP">EGP</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+        </select>
+        <input type="datetime-local" id="pageExpDate" class="form-inp" />
+        <input type="text" id="pageExpNote" class="form-inp" placeholder="Note" />
+        <button type="button" class="action-pill-btn" id="pageAddExpBtn">+ Add Expense</button>
+      </div>
+      <div id="ordersPageExpensesBox"></div>
+    </div>
+
+    <div class="page-card">
+      <h3>📜 Completed & Past Orders Log (Editable / Deletable)</h3>
+      <div id="ordersPageHistoryBox"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 5: FULL SHIFT CLOSING, REPORTS & TOP SELLING ITEMS PAGE -->
+  <section class="full-page-view" id="page-reports">
+    <div class="page-card">
+      <h3>📊 Shift Closing, Currency Mode & Landscape PDF Report</h3>
+      <div class="form-row-grid no-print" style="margin-bottom:10px;">
+        <div>
+          <label style="font-size:11px;font-weight:800;">Report Currency Mode</label>
+          <select id="reportCurrencyMode" class="form-inp">
+            <option value="CONVERT_EGP">Convert All to EGP</option>
+            <option value="BREAKDOWN_CURRENCIES">Detailed by Currency (EGP / USD / EUR)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="action-pill-btn" style="background:#b45309;" id="reportsCloseShiftBtn">Close Shift</button>
+          <button type="button" class="action-pill-btn" id="reportsPrintLandscapeBtn">🖨 Print Landscape</button>
+          <button type="button" class="action-pill-btn" style="background:#0f766e;" id="reportsSavePdfBtn">📄 Save / Print PDF</button>
         </div>
       </div>
-    </aside>
-  </main>
+      <div class="stat-grid" id="reportsShiftStats"></div>
+    </div>
+
+    <div class="page-card">
+      <h3>🏆 Top Selling Items</h3>
+      <div id="reportsTopItemsBox"></div>
+    </div>
+
+    <div class="page-card">
+      <h3>📅 Daily Sales & Expenses Breakdown</h3>
+      <div id="reportsDailyBreakdownBox"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: FULL SETTINGS, EXCHANGE RATES, BACKUP & AUDIT LOG PAGE -->
+  <section class="full-page-view" id="page-settings">
+    <div class="page-card">
+      <h3>💱 Exchange Rates & Brand Info</h3>
+      <div class="form-row-grid">
+        <div>
+          <label style="font-size:11px;font-weight:800;">1 USD = EGP</label>
+          <input type="number" id="usdRateInput" class="form-inp" step="0.01" value="50" />
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:800;">1 EUR = EGP</label>
+          <input type="number" id="eurRateInput" class="form-inp" step="0.01" value="54" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button type="button" class="action-pill-btn" id="saveRatesBtn">Save Rates</button>
+        </div>
+      </div>
+      <p style="font-size:12px;margin:6px 0 0 0;">Brand: <b>FRESHLY · PREMIER BEVERIDGE CO.</b> — RTDB: <code>freshly-pos-default-rtdb</code></p>
+    </div>
+
+    <div class="page-card">
+      <h3>💾 Backup & JSON Export / Import</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <button type="button" class="action-pill-btn" id="exportJsonBtn">Export JSON Backup</button>
+        <button type="button" class="action-pill-btn" style="background:#0f766e;" id="importJsonBtn">Import JSON</button>
+      </div>
+      <textarea id="backupJsonArea" rows="4" class="form-inp" placeholder="JSON backup data..."></textarea>
+    </div>
+
+    <div class="page-card">
+      <h3>📝 Audit Log</h3>
+      <div id="settingsAuditLogBox"></div>
+    </div>
+  </section>
 
   <footer class="pos-dock">
     <button type="button" class="dock-btn" id="dockHomeBtn"><span class="ico">🏠</span><span id="dockHomeTxt">Home</span></button>
@@ -937,7 +1259,9 @@
       holds: 'freshly_pos_held_targets_v1',
       expenses: 'freshly_pos_shift_expenses_v1',
       shifts: 'freshly_pos_closed_shifts_v1',
-      queue: 'freshly_pos_sync_queue_v1'
+      queue: 'freshly_pos_sync_queue_v1',
+      rates: 'freshly_pos_rates_v1',
+      audit: 'freshly_pos_audit_v1'
     };
 
     const QUICK_TARGETS = [
@@ -1095,6 +1419,8 @@
         todayOffers: "Today's Offers",
         quickSize: 'Size/Platter:',
         quickTaste: 'Sugar/Ice:',
+        roomPrompt: 'Please enter Room / Table / Boat number before completing the order:',
+        multiCurrency: 'Multi-Currency Invoice (Split EGP / USD / EUR)',
       },
       ar: {
         search: 'ابحث عن صنف...',
@@ -1113,6 +1439,8 @@
         todayOffers: 'عروض اليوم',
         quickSize: 'الحجم/البلاتر:',
         quickTaste: 'السكر/الثلج:',
+        roomPrompt: 'أدخل رقم الغرفة / الطاولة / المركب قبل إتمام الطلب:',
+        multiCurrency: 'فاتورة متعددة العملات (توزيع جنيه / دولار / يورو)',
       },
       de: {
         search: 'Produkt suchen...',
@@ -1131,6 +1459,7 @@
         todayOffers: 'Tagesangebote',
         quickSize: 'Größe/Teller:',
         quickTaste: 'Zucker/Eis:',
+        roomPrompt: 'Bitte Raum- / Tisch- / Bootsnummer vor dem Abschließen eingeben:',
       },
       fr: {
         search: 'Rechercher un produit...',
@@ -1149,6 +1478,7 @@
         todayOffers: 'Offres du Jour',
         quickSize: 'Taille/Plateau:',
         quickTaste: 'Sucre/Glace:',
+        roomPrompt: 'Veuillez saisir le numéro de chambre / table / bateau :',
       },
       ru: {
         search: 'Поиск товара...',
@@ -1167,6 +1497,7 @@
         todayOffers: 'Предложения дня',
         quickSize: 'Размер/Тарелка:',
         quickTaste: 'Сахар/Лёд:',
+        roomPrompt: 'Введите номер комнаты / стола / лодки перед завершением заказа:',
       },
     };
 
@@ -1186,28 +1517,75 @@
     }
 
     let posState = {
+      activePage: 'pos',
+      menuPageCat: 'ALL',
       lang: 'en',
+      currency: 'EGP',
       categoryId: 'ALL',
       search: '',
       listMode: false,
       selectedSize: 'Medium',
       selectedTaste: 'Normal Sugar · Normal Ice',
-      target: 'Table 01',
+      target: '',
       heldOrders: safeLoadJson(STORAGE_KEYS.holds, {}),
       cart: [],
       completedOrders: safeLoadJson(STORAGE_KEYS.orders, []),
       expenses: safeLoadJson(STORAGE_KEYS.expenses, []),
       closedShifts: safeLoadJson(STORAGE_KEYS.shifts, []),
       syncQueue: safeLoadJson(STORAGE_KEYS.queue, []),
+      rates: safeLoadJson(STORAGE_KEYS.rates, { usd: 50, eur: 54 }),
+      auditLog: safeLoadJson(STORAGE_KEYS.audit, []),
       pendingOrders: [],
     };
 
+    function convertEgpToCurrency(amountEgp, curr) {
+      const n = Number(amountEgp || 0);
+      if (curr === 'USD') return +(n / Number(posState.rates.usd || 50)).toFixed(2);
+      if (curr === 'EUR') return +(n / Number(posState.rates.eur || 54)).toFixed(2);
+      return Math.round(n * 100) / 100;
+    }
+
+    function convertCurrencyToEgp(amount, curr) {
+      const n = Number(amount || 0);
+      if (curr === 'USD') return Math.round(n * Number(posState.rates.usd || 50) * 100) / 100;
+      if (curr === 'EUR') return Math.round(n * Number(posState.rates.eur || 54) * 100) / 100;
+      return Math.round(n * 100) / 100;
+    }
+
+    function formatMoney(amount, curr = 'EGP') {
+      const sym = curr === 'USD' ? '$' : curr === 'EUR' ? '€' : 'EGP';
+      return `${Number(amount || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${sym}`;
+    }
+
+    function recordAudit(action) {
+      posState.auditLog.unshift({ at: new Date().toLocaleString(), action });
+      posState.auditLog = posState.auditLog.slice(0, 120);
+      safeSaveJson(STORAGE_KEYS.audit, posState.auditLog);
+    }
+
     function persistAllLocal() {
-      safeSaveJson(STORAGE_KEYS.orders, posState.completedOrders.slice(0, 300));
+      safeSaveJson(STORAGE_KEYS.orders, posState.completedOrders.slice(0, 400));
       safeSaveJson(STORAGE_KEYS.holds, posState.heldOrders);
       safeSaveJson(STORAGE_KEYS.expenses, posState.expenses);
       safeSaveJson(STORAGE_KEYS.shifts, posState.closedShifts);
       safeSaveJson(STORAGE_KEYS.queue, posState.syncQueue);
+      safeSaveJson(STORAGE_KEYS.rates, posState.rates);
+      safeSaveJson(STORAGE_KEYS.audit, posState.auditLog);
+    }
+
+    function switchFullPage(pageName) {
+      posState.activePage = pageName;
+      document.querySelectorAll('.full-page-view').forEach((sec) => {
+        sec.classList.toggle('active', sec.id === `page-${pageName}`);
+      });
+      document.querySelectorAll('.page-nav-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.page === pageName);
+      });
+      if (pageName === 'home') renderHomePage();
+      if (pageName === 'menu') renderMenuPage();
+      if (pageName === 'orders') renderOrdersPage();
+      if (pageName === 'reports') renderReportsPage();
+      if (pageName === 'settings') renderSettingsPage();
     }
 
     function getItemLabel(item) {
@@ -1240,6 +1618,7 @@
       document.getElementById('dockCompleteTxt').textContent = t.complete;
       document.getElementById('lblQuickSize').textContent = t.quickSize;
       document.getElementById('lblQuickTaste').textContent = t.quickTaste;
+      if (t.multiCurrency) document.getElementById('multiCurrencyLabel').textContent = t.multiCurrency;
 
       document.querySelectorAll('.lang-pill').forEach((b) => {
         b.classList.toggle('active', b.dataset.lang === posState.lang);
@@ -1307,13 +1686,13 @@
 
       grid.innerHTML = list.map((it) => {
         const src = typeof freshlyResolveImageUrl === 'function' ? freshlyResolveImageUrl(it.id, 'webp') : './images/freshly_logo.png';
-        const price = Number(it.priceEGP || 0);
+        const priceConv = convertEgpToCurrency(it.priceEGP || 0, posState.currency);
         return `
           <div class="prod-card" data-id="${it.id}">
             <img src="${src}" data-img-base="${it.id}" onerror="freshlyHandleImageError(this, '${it.id}')" alt="${getItemLabel(it)}" class="prod-img" loading="lazy" />
             <div>
               <div class="prod-title">${getItemLabel(it)}</div>
-              <div class="prod-price">${price} EGP</div>
+              <div class="prod-price">${formatMoney(priceConv, posState.currency)}</div>
             </div>
           </div>
         `;
@@ -1374,12 +1753,29 @@
       renderOrderPanel();
     }
 
+    function ensureOrderTargetOrPrompt() {
+      let tName = (document.getElementById('targetInput').value || posState.target || '').trim();
+      if (!tName) {
+        const t = POS_I18N[posState.lang] || POS_I18N.en;
+        const entered = window.prompt(t.roomPrompt, 'Room 101');
+        if (entered && entered.trim()) {
+          tName = entered.trim();
+          posState.target = tName;
+          document.getElementById('targetInput').value = tName;
+          renderTargetChips();
+        }
+      }
+      return tName;
+    }
+
     function holdCurrentTargetOrder() {
       if (!posState.cart.length) return;
-      const tName = (document.getElementById('targetInput').value || posState.target || 'Table 01').trim();
+      const tName = ensureOrderTargetOrPrompt();
+      if (!tName) return;
       posState.target = tName;
       posState.heldOrders[tName] = [...(posState.heldOrders[tName] || []), ...posState.cart.map((c) => ({ ...c }))];
       posState.cart = [];
+      recordAudit(`Held order for ${tName}`);
       persistAllLocal();
       renderTargetChips();
       renderOrderPanel();
@@ -1392,6 +1788,7 @@
       } else {
         listEl.innerHTML = posState.cart.map((line, idx) => {
           const src = typeof freshlyResolveImageUrl === 'function' ? freshlyResolveImageUrl(line.id, 'webp') : './images/freshly_logo.png';
+          const linePriceConv = convertEgpToCurrency(line.priceEGP * line.qty, posState.currency);
           return `
             <div class="order-line">
               <img src="${src}" data-img-base="${line.id}" onerror="freshlyHandleImageError(this, '${line.id}')" alt="${line.name}" class="line-thumb" />
@@ -1404,18 +1801,50 @@
                   <button type="button" class="qty-btn" onclick="stepLine(${idx}, 1)">+</button>
                 </div>
               </div>
-              <div class="line-price">${line.priceEGP * line.qty} EGP</div>
+              <div class="line-price">${formatMoney(linePriceConv, posState.currency)}</div>
               <button type="button" class="del-btn" onclick="removeLine(${idx})">🗑</button>
             </div>
           `;
         }).join('');
       }
 
-      const sub = posState.cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
-      const disc = Number(document.getElementById('discountInput').value || 0);
-      const tax = Number(document.getElementById('taxInput').value || 0);
-      const total = Math.max(0, sub - disc + tax);
-      document.getElementById('grandTotalVal').textContent = `${total.toLocaleString('en-US')} EGP`;
+      const subEgp = posState.cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
+      const discEgp = Number(document.getElementById('discountInput').value || 0);
+      const taxEgp = Number(document.getElementById('taxInput').value || 0);
+      const totalEgp = Math.max(0, subEgp - discEgp + taxEgp);
+      const totalDisp = convertEgpToCurrency(totalEgp, posState.currency);
+      document.getElementById('grandTotalVal').textContent = formatMoney(totalDisp, posState.currency);
+      updateMultiCurrencyStatus(totalEgp);
+    }
+
+    function getMultiCurrencyBreakdown(totalEgp) {
+      const enabled = document.getElementById('multiCurrencyToggle')?.checked;
+      if (!enabled) return null;
+      const egp = Math.max(0, Number(document.getElementById('splitEgpInput')?.value || 0));
+      const usd = Math.max(0, Number(document.getElementById('splitUsdInput')?.value || 0));
+      const eur = Math.max(0, Number(document.getElementById('splitEurInput')?.value || 0));
+      const paidEgp = Math.round((egp + convertCurrencyToEgp(usd, 'USD') + convertCurrencyToEgp(eur, 'EUR')) * 100) / 100;
+      const diffEgp = Math.round((totalEgp - paidEgp) * 100) / 100;
+      return { enabled, egp, usd, eur, paidEgp, diffEgp };
+    }
+
+    function updateMultiCurrencyStatus(totalEgp) {
+      const statusEl = document.getElementById('multiCurrencyStatus');
+      if (!statusEl) return;
+      const mc = getMultiCurrencyBreakdown(totalEgp);
+      if (!mc) return;
+      if (mc.diffEgp > 0.01) {
+        const remUsd = convertEgpToCurrency(mc.diffEgp, 'USD');
+        const remEur = convertEgpToCurrency(mc.diffEgp, 'EUR');
+        statusEl.style.color = '#fde047';
+        statusEl.textContent = `Paid: ${formatMoney(mc.paidEgp, 'EGP')} · Remaining: ${formatMoney(mc.diffEgp, 'EGP')} ($${remUsd} / €${remEur})`;
+      } else if (mc.diffEgp < -0.01) {
+        statusEl.style.color = '#86efac';
+        statusEl.textContent = `Paid: ${formatMoney(mc.paidEgp, 'EGP')} · Change: ${formatMoney(Math.abs(mc.diffEgp), 'EGP')}`;
+      } else {
+        statusEl.style.color = '#86efac';
+        statusEl.textContent = `Exact Match: ${formatMoney(mc.paidEgp, 'EGP')}`;
+      }
     }
 
     window.stepLine = function (idx, delta) {
@@ -1468,21 +1897,44 @@
 
     async function completeOrder(paymentMethod = 'Cash') {
       if (!posState.cart.length) return;
-      const targetName = (document.getElementById('targetInput').value || posState.target || 'Table 01').trim();
-      const sub = posState.cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
-      const disc = Number(document.getElementById('discountInput').value || 0);
-      const tax = Number(document.getElementById('taxInput').value || 0);
-      const total = Math.max(0, sub - disc + tax);
+      const targetName = ensureOrderTargetOrPrompt();
+      if (!targetName) return;
+
+      const subEgp = posState.cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
+      const discEgp = Number(document.getElementById('discountInput').value || 0);
+      const taxEgp = Number(document.getElementById('taxInput').value || 0);
+      const totalEgp = Math.max(0, subEgp - discEgp + taxEgp);
+      const mc = getMultiCurrencyBreakdown(totalEgp);
+
+      if (mc && mc.diffEgp > 0.01) {
+        window.alert(`Multi-currency paid amount (${formatMoney(mc.paidEgp, 'EGP')}) is less than total (${formatMoney(totalEgp, 'EGP')}). Remaining: ${formatMoney(mc.diffEgp, 'EGP')}`);
+        return;
+      }
+
+      const isMulti = Boolean(mc);
+      const currencyTag = isMulti ? 'MULTI' : posState.currency;
+      const totalCurr = isMulti ? totalEgp : convertEgpToCurrency(totalEgp, posState.currency);
+      const currencyBreakdown = isMulti
+        ? { EGP: mc.egp, USD: mc.usd, EUR: mc.eur }
+        : {
+            EGP: posState.currency === 'EGP' ? totalCurr : 0,
+            USD: posState.currency === 'USD' ? totalCurr : 0,
+            EUR: posState.currency === 'EUR' ? totalCurr : 0
+          };
+
       const now = new Date();
       const orderRecord = {
         id: 'POS-' + now.getTime().toString().slice(-6),
         target: targetName,
         paymentMethod,
+        currency: currencyTag,
+        amountInCurrency: totalCurr,
+        currencyBreakdown,
         createdAt: now.toISOString(),
-        subtotal: sub,
-        discount: disc,
-        tax,
-        total,
+        subtotal: subEgp,
+        discount: discEgp,
+        tax: taxEgp,
+        total: totalEgp,
         synced: false,
         items: posState.cart.map((c) => ({ ...c })),
       };
@@ -1496,30 +1948,60 @@
       }
 
       posState.completedOrders.unshift(orderRecord);
+      const summaryDisp = isMulti
+        ? [
+            mc.egp > 0 ? formatMoney(mc.egp, 'EGP') : '',
+            mc.usd > 0 ? formatMoney(mc.usd, 'USD') : '',
+            mc.eur > 0 ? formatMoney(mc.eur, 'EUR') : ''
+          ].filter(Boolean).join(' + ')
+        : formatMoney(totalCurr, posState.currency);
+
+      recordAudit(`Completed ${orderRecord.id} (${targetName}) - ${summaryDisp} [${paymentMethod}]`);
       persistAllLocal();
 
       posState.cart = [];
       document.getElementById('discountInput').value = '0';
       document.getElementById('taxInput').value = '0';
+      if (document.getElementById('multiCurrencyToggle')) {
+        document.getElementById('multiCurrencyToggle').checked = false;
+        document.getElementById('multiCurrencyPanel').style.display = 'none';
+        document.getElementById('splitEgpInput').value = '0';
+        document.getElementById('splitUsdInput').value = '0';
+        document.getElementById('splitEurInput').value = '0';
+      }
       renderTargetChips();
       renderOrderPanel();
       flushSyncQueue();
       openModal('Receipt', `
         <p><b>Order ${orderRecord.id}</b> — <b>${orderRecord.target}</b> (${paymentMethod})</p>
-        <p>Total: <b>${total} EGP</b> · Sync: <b>${orderRecord.synced ? 'Firebase Synced' : 'Queued for Retry'}</b></p>
+        <p>Paid: <b>${summaryDisp}</b> (Total: ${formatMoney(totalEgp, 'EGP')}) · Sync: <b>${orderRecord.synced ? 'Firebase Synced' : 'Queued for Retry'}</b></p>
       `);
     }
 
     function getShiftSummaryData() {
-      const cashTotal = posState.completedOrders
+      const cashEgp = posState.completedOrders
         .filter((o) => (o.paymentMethod || '').toLowerCase() === 'cash')
         .reduce((s, o) => s + Number(o.total || 0), 0);
-      const visaTotal = posState.completedOrders
+      const visaEgp = posState.completedOrders
         .filter((o) => (o.paymentMethod || '').toLowerCase() !== 'cash')
         .reduce((s, o) => s + Number(o.total || 0), 0);
-      const expensesTotal = posState.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const netDrawer = cashTotal - expensesTotal;
-      return { cashTotal, visaTotal, expensesTotal, netDrawer };
+      const expensesEgp = posState.expenses.reduce((s, e) => s + Number(e.amountEGP != null ? e.amountEGP : e.amount || 0), 0);
+      const netDrawerEgp = cashEgp - expensesEgp;
+
+      const byCurr = { EGP: 0, USD: 0, EUR: 0 };
+      posState.completedOrders.forEach((o) => {
+        if (o.currencyBreakdown) {
+          byCurr.EGP += Number(o.currencyBreakdown.EGP || 0);
+          byCurr.USD += Number(o.currencyBreakdown.USD || 0);
+          byCurr.EUR += Number(o.currencyBreakdown.EUR || 0);
+        } else {
+          const c = o.currency || 'EGP';
+          const amt = o.amountInCurrency != null ? Number(o.amountInCurrency) : convertEgpToCurrency(o.total || 0, c);
+          byCurr[c] = (byCurr[c] || 0) + amt;
+        }
+      });
+
+      return { cashTotal: cashEgp, visaTotal: visaEgp, expensesTotal: expensesEgp, netDrawer: netDrawerEgp, byCurr };
     }
 
     function getTopItemsData() {
@@ -1527,13 +2009,331 @@
       posState.completedOrders.forEach((ord) => {
         (ord.items || []).forEach((it) => {
           if (!map[it.name]) {
-            map[it.name] = { name: it.name, qty: 0, revenue: 0 };
+            map[it.name] = { name: it.name, qty: 0, revenueEgp: 0 };
           }
           map[it.name].qty += Number(it.qty || 1);
-          map[it.name].revenue += Number(it.priceEGP || 0) * Number(it.qty || 1);
+          map[it.name].revenueEgp += Number(it.priceEGP || 0) * Number(it.qty || 1);
         });
       });
       return Object.values(map).sort((a, b) => b.qty - a.qty);
+    }
+
+    function renderHomePage() {
+      const shift = getShiftSummaryData();
+      const heldCount = Object.values(posState.heldOrders || {}).filter((arr) => arr && arr.length).length;
+      document.getElementById('homeStatsGrid').innerHTML = `
+        <div class="stat-card"><small>Completed Orders</small><strong>${posState.completedOrders.length}</strong></div>
+        <div class="stat-card"><small>Cash Sales (EGP)</small><strong>${formatMoney(shift.cashTotal, 'EGP')}</strong></div>
+        <div class="stat-card"><small>Visa Sales (EGP)</small><strong>${formatMoney(shift.visaTotal, 'EGP')}</strong></div>
+        <div class="stat-card"><small>Held / QR Pending</small><strong>${heldCount} / ${posState.pendingOrders.length}</strong></div>
+      `;
+
+      const offerIds = ['fj_orange', 'sm_mango', 'ms_strawberry', 'fj_pineapple', 'fp_medium', 'ic_caramel'];
+      const specials = RAW_ITEMS_DATA.filter((it) => offerIds.includes(it.id));
+      document.getElementById('homeDailyGrid').innerHTML = specials.map((it) => {
+        const src = typeof freshlyResolveImageUrl === 'function' ? freshlyResolveImageUrl(it.id, 'webp') : './images/freshly_logo.png';
+        return `
+          <div class="prod-card" onclick="addToCart('${it.id}');switchFullPage('pos');">
+            <img src="${src}" data-img-base="${it.id}" onerror="freshlyHandleImageError(this, '${it.id}')" alt="${getItemLabel(it)}" class="prod-img" />
+            <div class="prod-title">${getItemLabel(it)}</div>
+            <div class="prod-price">${it.priceEGP} EGP</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRoomSearch() {
+      const q = (document.getElementById('roomSearchInput').value || '').trim().toLowerCase();
+      const box = document.getElementById('roomSearchResultBox');
+      if (!q) {
+        box.innerHTML = '';
+        return;
+      }
+      const matches = posState.completedOrders.filter((o) =>
+        (o.target || '').toLowerCase().includes(q) ||
+        (o.id || '').toLowerCase().includes(q) ||
+        (o.items || []).some((i) => (i.name || '').toLowerCase().includes(q))
+      );
+      if (!matches.length) {
+        box.innerHTML = `<p style="font-size:12px;color:var(--muted);">No matching orders found for "${q}".</p>`;
+        return;
+      }
+      box.innerHTML = `<table class="mini-table"><thead><tr><th>Order</th><th>Room / Target</th><th>Payment</th><th>Total</th></tr></thead><tbody>` +
+        matches.map((m) => `<tr><td><b>${m.id}</b></td><td>${m.target || '-'}</td><td>${m.paymentMethod}</td><td>${formatMoney(m.total, 'EGP')}</td></tr>`).join('') +
+        `</tbody></table>`;
+    }
+
+    function renderMenuPage() {
+      const tabsEl = document.getElementById('menuPageCatTabs');
+      const allBtn = `<button type="button" class="subpage-tab ${posState.menuPageCat === 'ALL' ? 'active' : ''}" data-mcat="ALL">ALL (${RAW_ITEMS_DATA.length})</button>`;
+      const catBtns = CATEGORIES_DATA.map((c) => {
+        const cnt = RAW_ITEMS_DATA.filter((i) => i.categoryId === c.id).length;
+        return `<button type="button" class="subpage-tab ${posState.menuPageCat === c.id ? 'active' : ''}" data-mcat="${c.id}">${getCatLabel(c)} (${cnt})</button>`;
+      }).join('');
+      tabsEl.innerHTML = allBtn + catBtns;
+
+      tabsEl.querySelectorAll('.subpage-tab').forEach((b) => {
+        b.onclick = () => {
+          posState.menuPageCat = b.dataset.mcat;
+          renderMenuPage();
+        };
+      });
+
+      const items = posState.menuPageCat === 'ALL'
+        ? RAW_ITEMS_DATA
+        : RAW_ITEMS_DATA.filter((i) => i.categoryId === posState.menuPageCat);
+
+      document.getElementById('menuPageItemsGrid').innerHTML = items.map((it) => {
+        const src = typeof freshlyResolveImageUrl === 'function' ? freshlyResolveImageUrl(it.id, 'webp') : './images/freshly_logo.png';
+        return `
+          <div class="prod-card" onclick="addToCart('${it.id}');switchFullPage('pos');">
+            <img src="${src}" data-img-base="${it.id}" onerror="freshlyHandleImageError(this, '${it.id}')" alt="${getItemLabel(it)}" class="prod-img" loading="lazy" />
+            <div class="prod-title">${getItemLabel(it)}</div>
+            <div class="prod-price">${it.priceEGP} EGP</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function populatePastSaleSelect() {
+      const sel = document.getElementById('pastSaleItemSelect');
+      if (!sel) return;
+      sel.innerHTML = RAW_ITEMS_DATA.map((it) => `<option value="${it.id}">${getItemLabel(it)} (${it.priceEGP} EGP)</option>`).join('');
+      const priceInp = document.getElementById('pastSalePrice');
+      if (priceInp && RAW_ITEMS_DATA[0] && !priceInp.value) {
+        priceInp.value = RAW_ITEMS_DATA[0].priceEGP;
+      }
+      sel.onchange = () => {
+        const found = RAW_ITEMS_DATA.find((x) => x.id === sel.value);
+        if (found && priceInp) priceInp.value = found.priceEGP;
+      };
+    }
+
+    function renderOrdersPage() {
+      populatePastSaleSelect();
+
+      const heldEntries = Object.entries(posState.heldOrders || {}).filter(([, arr]) => arr && arr.length);
+      const heldHtml = heldEntries.length
+        ? `<table class="mini-table"><thead><tr><th>Room / Target</th><th>Items</th><th>Action</th></tr></thead><tbody>` +
+          heldEntries.map(([tName, arr]) => `
+            <tr>
+              <td><b>${tName}</b></td>
+              <td>${arr.map((x) => `${x.name} (x${x.qty})`).join(', ')}</td>
+              <td><button type="button" class="action-pill-btn" onclick="loadHeldToCart('${tName.replace(/'/g, "\'")}')">Load to POS</button></td>
+            </tr>
+          `).join('') + `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No held room/table/boat orders.</p>`;
+
+      const qrHtml = posState.pendingOrders.length
+        ? `<h4 style="margin:10px 0 6px 0;">Incoming QR Orders</h4>` + posState.pendingOrders.map((o) =>
+            `<div style="padding:6px;border-bottom:1px solid #d5e8f0;font-size:12px;"><b>${o.id || 'QR'}</b> — ${o.target || o.room || o.customer || 'Guest'} — ${o.totalEGP || 0} EGP</div>`
+          ).join('')
+        : '';
+
+      document.getElementById('ordersPagePendingBox').innerHTML = heldHtml + qrHtml;
+
+      document.getElementById('ordersPageExpensesBox').innerHTML = posState.expenses.length
+        ? `<table class="mini-table"><thead><tr><th>Type</th><th>Amount</th><th>EGP Equiv.</th><th>Date</th><th>Note</th><th>Actions</th></tr></thead><tbody>` +
+          posState.expenses.map((e, idx) => {
+            const curr = e.currency || 'EGP';
+            const amtOrig = e.amountOrig != null ? e.amountOrig : e.amount;
+            const amtEgp = e.amountEGP != null ? e.amountEGP : e.amount;
+            const dtStr = (e.at || '').slice(0, 16).replace('T', ' ') || '-';
+            return `
+              <tr>
+                <td><b>${e.type}</b></td>
+                <td>${formatMoney(amtOrig, curr)}</td>
+                <td>${formatMoney(amtEgp, 'EGP')}</td>
+                <td>${dtStr}</td>
+                <td>${e.note || '-'}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="action-pill-btn" style="padding:4px 8px;font-size:11px;" onclick="editExpenseEntry(${idx})">Edit</button>
+                  <button type="button" class="action-pill-btn" style="background:#b91c1c;padding:4px 8px;font-size:11px;" onclick="deleteExpenseEntry(${idx})">Delete</button>
+                </td>
+              </tr>
+            `;
+          }).join('') +
+          `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No expenses recorded.</p>`;
+
+      document.getElementById('ordersPageHistoryBox').innerHTML = posState.completedOrders.length
+        ? `<table class="mini-table"><thead><tr><th>Order ID</th><th>Room / Target</th><th>Method</th><th>Currency</th><th>Total (EGP)</th><th>Date</th><th>Actions</th></tr></thead><tbody>` +
+          posState.completedOrders.slice(0, 80).map((o, idx) => {
+            const c = o.currency || 'EGP';
+            const cAmt = o.amountInCurrency != null ? o.amountInCurrency : convertEgpToCurrency(o.total || 0, c);
+            const currDisp = o.currencyBreakdown
+              ? [
+                  o.currencyBreakdown.EGP > 0 ? formatMoney(o.currencyBreakdown.EGP, 'EGP') : '',
+                  o.currencyBreakdown.USD > 0 ? formatMoney(o.currencyBreakdown.USD, 'USD') : '',
+                  o.currencyBreakdown.EUR > 0 ? formatMoney(o.currencyBreakdown.EUR, 'EUR') : ''
+                ].filter(Boolean).join(' + ') || formatMoney(o.total, 'EGP')
+              : formatMoney(cAmt, c);
+            const dtStr = (o.createdAt || '').slice(0, 16).replace('T', ' ') || '-';
+            return `
+              <tr>
+                <td><b>${o.id}</b></td>
+                <td>${o.target || '-'}</td>
+                <td>${o.paymentMethod}</td>
+                <td>${currDisp}</td>
+                <td><b>${formatMoney(o.total, 'EGP')}</b></td>
+                <td>${dtStr}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="action-pill-btn" style="padding:4px 8px;font-size:11px;" onclick="editCompletedOrder(${idx})">Edit</button>
+                  <button type="button" class="action-pill-btn" style="background:#b91c1c;padding:4px 8px;font-size:11px;" onclick="deleteCompletedOrder(${idx})">Delete</button>
+                </td>
+              </tr>
+            `;
+          }).join('') + `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No completed orders yet.</p>`;
+    }
+
+    window.editCompletedOrder = function (idx) {
+      const ord = posState.completedOrders[idx];
+      if (!ord) return;
+      const newTarget = window.prompt('Edit Room / Table / Boat:', ord.target || '');
+      if (newTarget === null) return;
+      const newTotalEgp = Number(window.prompt('Edit Total (EGP):', String(ord.total || 0)));
+      if (Number.isNaN(newTotalEgp) || newTotalEgp < 0) return;
+      const newMethod = window.prompt('Edit Payment Method (Cash / Visa):', ord.paymentMethod || 'Cash') || ord.paymentMethod;
+      const c = ord.currency || 'EGP';
+      ord.target = newTarget.trim() || ord.target;
+      ord.total = newTotalEgp;
+      ord.amountInCurrency = convertEgpToCurrency(newTotalEgp, c);
+      ord.paymentMethod = newMethod.trim() || ord.paymentMethod;
+      recordAudit(`Edited order ${ord.id} -> ${ord.target}, ${newTotalEgp} EGP [${ord.paymentMethod}]`);
+      persistAllLocal();
+      renderOrdersPage();
+    };
+
+    window.deleteCompletedOrder = function (idx) {
+      const ord = posState.completedOrders[idx];
+      if (!ord) return;
+      if (!window.confirm(`Delete order ${ord.id}?`)) return;
+      posState.completedOrders.splice(idx, 1);
+      recordAudit(`Deleted order ${ord.id}`);
+      persistAllLocal();
+      renderOrdersPage();
+    };
+
+    window.editExpenseEntry = function (idx) {
+      const exp = posState.expenses[idx];
+      if (!exp) return;
+      const newType = window.prompt('Edit Expense Type:', exp.type || 'Materials');
+      if (newType === null) return;
+      const curr = exp.currency || 'EGP';
+      const curOrig = exp.amountOrig != null ? exp.amountOrig : exp.amount;
+      const newOrig = Number(window.prompt(`Edit Amount (${curr}):`, String(curOrig || 0)));
+      if (Number.isNaN(newOrig) || newOrig <= 0) return;
+      const newNote = window.prompt('Edit Note:', exp.note || '') ?? exp.note;
+      exp.type = newType.trim() || exp.type;
+      exp.currency = curr;
+      exp.amountOrig = newOrig;
+      exp.amountEgp = convertCurrencyToEgp(newOrig, curr);
+      exp.amount = exp.amountEgp;
+      exp.note = newNote.trim();
+      recordAudit(`Edited expense: ${exp.type} (${formatMoney(newOrig, curr)})`);
+      persistAllLocal();
+      renderOrdersPage();
+    };
+
+    window.deleteExpenseEntry = function (idx) {
+      const exp = posState.expenses[idx];
+      if (!exp) return;
+      if (!window.confirm(`Delete expense "${exp.type}"?`)) return;
+      posState.expenses.splice(idx, 1);
+      recordAudit(`Deleted expense: ${exp.type}`);
+      persistAllLocal();
+      renderOrdersPage();
+    };
+
+    window.loadHeldToCart = function (tName) {
+      const arr = posState.heldOrders[tName] || [];
+      arr.forEach((hLine) => {
+        const ex = posState.cart.find((c) => c.key === hLine.key);
+        if (ex) ex.qty += hLine.qty;
+        else posState.cart.push({ ...hLine });
+      });
+      delete posState.heldOrders[tName];
+      posState.target = tName;
+      document.getElementById('targetInput').value = tName;
+      persistAllLocal();
+      renderTargetChips();
+      renderOrderPanel();
+      switchFullPage('pos');
+    };
+
+    function renderReportsPage() {
+      const shift = getShiftSummaryData();
+      const mode = document.getElementById('reportCurrencyMode')?.value || 'CONVERT_EGP';
+
+      if (mode === 'BREAKDOWN_CURRENCIES') {
+        document.getElementById('reportsShiftStats').innerHTML = `
+          <div class="stat-card"><small>EGP Orders Total</small><strong>${formatMoney(shift.byCurr.EGP || 0, 'EGP')}</strong></div>
+          <div class="stat-card"><small>USD Orders Total</small><strong>${formatMoney(shift.byCurr.USD || 0, 'USD')}</strong></div>
+          <div class="stat-card"><small>EUR Orders Total</small><strong>${formatMoney(shift.byCurr.EUR || 0, 'EUR')}</strong></div>
+          <div class="stat-card"><small>Net Drawer (EGP)</small><strong>${formatMoney(shift.netDrawer, 'EGP')}</strong></div>
+        `;
+      } else {
+        document.getElementById('reportsShiftStats').innerHTML = `
+          <div class="stat-card"><small>Cash Collected (EGP)</small><strong>${formatMoney(shift.cashTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Visa / Card (EGP)</small><strong>${formatMoney(shift.visaTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Expenses (EGP)</small><strong>${formatMoney(shift.expensesTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Expected Net Drawer (EGP)</small><strong>${formatMoney(shift.netDrawer, 'EGP')}</strong></div>
+        `;
+      }
+
+      const topItems = getTopItemsData();
+      document.getElementById('reportsTopItemsBox').innerHTML = topItems.length
+        ? `<table class="mini-table"><thead><tr><th>#</th><th>Item</th><th>Units Sold</th><th>Sales (EGP)</th></tr></thead><tbody>` +
+          topItems.map((r, idx) => `<tr><td>${idx + 1}</td><td><b>${r.name}</b></td><td>${r.qty}</td><td>${formatMoney(r.revenueEgp, 'EGP')}</td></tr>`).join('') +
+          `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No completed items yet.</p>`;
+
+      const dayMap = {};
+      posState.completedOrders.forEach((o) => {
+        const dKey = (o.createdAt || '').slice(0, 10) || 'Today';
+        if (!dayMap[dKey]) dayMap[dKey] = { day: dKey, count: 0, totalEgp: 0, egp: 0, usd: 0, eur: 0 };
+        dayMap[dKey].count += 1;
+        dayMap[dKey].totalEgp += Number(o.total || 0);
+        if (o.currencyBreakdown) {
+          dayMap[dKey].egp += Number(o.currencyBreakdown.EGP || 0);
+          dayMap[dKey].usd += Number(o.currencyBreakdown.USD || 0);
+          dayMap[dKey].eur += Number(o.currencyBreakdown.EUR || 0);
+        } else {
+          const c = o.currency || 'EGP';
+          const amt = o.amountInCurrency != null ? Number(o.amountInCurrency) : convertEgpToCurrency(o.total || 0, c);
+          dayMap[dKey][c.toLowerCase()] = (dayMap[dKey][c.toLowerCase()] || 0) + amt;
+        }
+      });
+      const days = Object.values(dayMap);
+      document.getElementById('reportsDailyBreakdownBox').innerHTML = days.length
+        ? `<table class="mini-table"><thead><tr><th>Date</th><th>Orders</th><th>${mode === 'BREAKDOWN_CURRENCIES' ? 'By Currency (EGP / USD / EUR)' : 'Total (EGP)'}</th></tr></thead><tbody>` +
+          days.map((d) => {
+            const valCell = mode === 'BREAKDOWN_CURRENCIES'
+              ? `${formatMoney(d.egp || 0, 'EGP')} · ${formatMoney(d.usd || 0, 'USD')} · ${formatMoney(d.eur || 0, 'EUR')}`
+              : `<b>${formatMoney(d.totalEgp, 'EGP')}</b>`;
+            return `<tr><td><b>${d.day}</b></td><td>${d.count}</td><td>${valCell}</td></tr>`;
+          }).join('') +
+          `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No daily sales data yet.</p>`;
+    }
+
+    function triggerLandscapeReportPrint() {
+      switchFullPage('reports');
+      renderReportsPage();
+      document.body.classList.add('printing-reports-landscape');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-reports-landscape'), 400);
+    }
+
+    function renderSettingsPage() {
+      document.getElementById('usdRateInput').value = posState.rates.usd || 50;
+      document.getElementById('eurRateInput').value = posState.rates.eur || 54;
+      document.getElementById('settingsAuditLogBox').innerHTML = posState.auditLog.length
+        ? `<table class="mini-table"><thead><tr><th>Time</th><th>Activity</th></tr></thead><tbody>` +
+          posState.auditLog.slice(0, 30).map((a) => `<tr><td>${a.at}</td><td>${a.action}</td></tr>`).join('') +
+          `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No audit entries yet.</p>`;
     }
 
     function renderReportsAndShiftModal(activeTab = 'shift') {
@@ -1542,10 +2342,10 @@
 
       const shiftHtml = `
         <div class="stat-grid">
-          <div class="stat-card"><small>Cash Collected</small><strong>${shift.cashTotal} EGP</strong></div>
-          <div class="stat-card"><small>Visa / Card</small><strong>${shift.visaTotal} EGP</strong></div>
-          <div class="stat-card"><small>Expenses</small><strong>${shift.expensesTotal} EGP</strong></div>
-          <div class="stat-card"><small>Expected Net Drawer</small><strong>${shift.netDrawer} EGP</strong></div>
+          <div class="stat-card"><small>Cash Collected</small><strong>${formatMoney(shift.cashTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Visa / Card</small><strong>${formatMoney(shift.visaTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Expenses</small><strong>${formatMoney(shift.expensesTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Expected Net Drawer</small><strong>${formatMoney(shift.netDrawer, 'EGP')}</strong></div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
           <input type="text" id="expTypeInput" placeholder="Type (Materials / Petty / Personal)" style="flex:1;min-width:140px;padding:6px;border-radius:8px;border:1px solid #9bc7da;" />
@@ -1553,7 +2353,7 @@
           <button type="button" class="action-pill-btn" id="addShiftExpBtn">+ Add Expense</button>
           <button type="button" class="action-pill-btn" style="background:#b45309;" id="closeShiftBtn">Close Shift</button>
         </div>
-        <p style="font-size:12px;color:var(--muted);">Closed shifts in session/storage: <b>${posState.closedShifts.length}</b></p>
+        <p style="font-size:12px;color:var(--muted);">Closed shifts in storage: <b>${posState.closedShifts.length}</b></p>
       `;
 
       const topHtml = `
@@ -1561,7 +2361,7 @@
           <thead><tr><th>#</th><th>Item</th><th>Units Sold</th><th>Sales (EGP)</th></tr></thead>
           <tbody>
             ${topItems.length ? topItems.map((row, idx) => `
-              <tr><td>${idx + 1}</td><td><b>${row.name}</b></td><td>${row.qty}</td><td>${row.revenue} EGP</td></tr>
+              <tr><td>${idx + 1}</td><td><b>${row.name}</b></td><td>${row.qty}</td><td>${formatMoney(row.revenueEgp, 'EGP')}</td></tr>
             `).join('') : '<tr><td colspan="4">No completed sales recorded yet.</td></tr>'}
           </tbody>
         </table>
@@ -1571,6 +2371,7 @@
         <div class="subpage-tabs">
           <button type="button" class="subpage-tab ${activeTab === 'shift' ? 'active' : ''}" id="tabShiftBtn">Shift Closing & Cash</button>
           <button type="button" class="subpage-tab ${activeTab === 'top' ? 'active' : ''}" id="tabTopBtn">Top Selling Items</button>
+          <button type="button" class="subpage-tab" id="openFullReportsPageBtn">Open Full Reports Page</button>
         </div>
         <div>${activeTab === 'top' ? topHtml : shiftHtml}</div>
       `;
@@ -1579,6 +2380,10 @@
 
       document.getElementById('tabShiftBtn').onclick = () => renderReportsAndShiftModal('shift');
       document.getElementById('tabTopBtn').onclick = () => renderReportsAndShiftModal('top');
+      document.getElementById('openFullReportsPageBtn').onclick = () => {
+        document.getElementById('posModal').classList.remove('open');
+        switchFullPage('reports');
+      };
 
       const addExpBtn = document.getElementById('addShiftExpBtn');
       if (addExpBtn) {
@@ -1586,7 +2391,8 @@
           const tVal = (document.getElementById('expTypeInput').value || 'Materials').trim();
           const aVal = Number(document.getElementById('expAmtInput').value || 0);
           if (aVal <= 0) return;
-          posState.expenses.push({ id: Date.now(), type: tVal, amount: aVal, at: new Date().toISOString() });
+          posState.expenses.push({ id: Date.now(), type: tVal, amountOrig: aVal, amountEgp: aVal, amount: aVal, currency: 'EGP', at: new Date().toISOString() });
+          recordAudit(`Added expense: ${tVal} (${formatMoney(aVal, 'EGP')})`);
           persistAllLocal();
           renderReportsAndShiftModal('shift');
         };
@@ -1602,6 +2408,7 @@
             ordersCount: posState.completedOrders.length
           });
           posState.expenses = [];
+          recordAudit(`Closed shift — Net Drawer: ${formatMoney(snap.netDrawer, 'EGP')}`);
           persistAllLocal();
           renderReportsAndShiftModal('shift');
         };
@@ -1632,6 +2439,22 @@
       document.getElementById('liveClockBox').innerHTML = `${dateStr}<br />${timeStr}`;
     }
 
+    document.getElementById('orderCurrencySelect').addEventListener('change', (e) => {
+      posState.currency = e.target.value || 'EGP';
+      renderProducts();
+      renderOrderPanel();
+    });
+
+    document.getElementById('reportCurrencyMode').addEventListener('change', () => {
+      renderReportsPage();
+    });
+
+    document.getElementById('pagesNavBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.page-nav-btn');
+      if (!btn) return;
+      switchFullPage(btn.dataset.page);
+    });
+
     document.getElementById('quickOptionsBox').addEventListener('click', (e) => {
       const btn = e.target.closest('.opt-pill');
       if (!btn) return;
@@ -1653,8 +2476,144 @@
       flushSyncQueue();
       pollPendingOrders();
     };
-    document.getElementById('topSettingsBtn').onclick = () => {
-      openModal('FRESHLY POS Settings', `<p>Brand: <b>FRESHLY · PREMIER BEVERIDGE CO.</b></p><p>Database: <code>freshly-pos-default-rtdb</code></p>`);
+    document.getElementById('topSettingsBtn').onclick = () => switchFullPage('settings');
+
+    document.getElementById('roomSearchBtn').onclick = renderRoomSearch;
+    document.getElementById('roomSearchClearBtn').onclick = () => {
+      document.getElementById('roomSearchInput').value = '';
+      document.getElementById('roomSearchResultBox').innerHTML = '';
+    };
+
+    document.getElementById('addPastSaleBtn').onclick = () => {
+      const tVal = (document.getElementById('pastSaleTarget').value || '').trim();
+      if (!tVal) {
+        const t = POS_I18N[posState.lang] || POS_I18N.en;
+        window.alert(t.roomPrompt);
+        return;
+      }
+      const itemId = document.getElementById('pastSaleItemSelect').value;
+      const itemObj = RAW_ITEMS_DATA.find((x) => x.id === itemId) || RAW_ITEMS_DATA[0];
+      const qty = Math.max(1, Number(document.getElementById('pastSaleQty').value || 1));
+      const curr = document.getElementById('pastSaleCurrency').value || 'EGP';
+      const unitCurr = Number(document.getElementById('pastSalePrice').value || itemObj.priceEGP || 300);
+      const paymentMethod = document.getElementById('pastSalePayment').value || 'Cash';
+      const dtRaw = document.getElementById('pastSaleDate').value;
+      const createdAt = dtRaw ? new Date(dtRaw).toISOString() : new Date().toISOString();
+
+      const totalCurr = Math.round(unitCurr * qty * 100) / 100;
+      const totalEgp = convertCurrencyToEgp(totalCurr, curr);
+      const unitEgp = convertCurrencyToEgp(unitCurr, curr);
+
+      const rec = {
+        id: 'PAST-' + Date.now().toString().slice(-6),
+        target: tVal,
+        paymentMethod,
+        currency: curr,
+        amountInCurrency: totalCurr,
+        createdAt,
+        subtotal: totalEgp,
+        discount: 0,
+        tax: 0,
+        total: totalEgp,
+        isPastSale: true,
+        synced: true,
+        items: [{
+          id: itemObj.id,
+          name: getItemLabel(itemObj),
+          optionNote: 'Past Sale',
+          priceEGP: unitEgp,
+          qty
+        }]
+      };
+
+      posState.completedOrders.unshift(rec);
+      recordAudit(`Added past sale ${rec.id} (${tVal}) - ${formatMoney(totalCurr, curr)} [${paymentMethod}]`);
+      persistAllLocal();
+      document.getElementById('pastSaleTarget').value = '';
+      renderOrdersPage();
+    };
+
+    document.getElementById('pageAddExpBtn').onclick = () => {
+      const tVal = (document.getElementById('pageExpType').value || 'Materials').trim();
+      const aOrig = Number(document.getElementById('pageExpAmt').value || 0);
+      if (aOrig <= 0) return;
+      const curr = document.getElementById('pageExpCurrency').value || 'EGP';
+      const nVal = (document.getElementById('pageExpNote').value || '').trim();
+      const dtRaw = document.getElementById('pageExpDate').value;
+      const atIso = dtRaw ? new Date(dtRaw).toISOString() : new Date().toISOString();
+      const aEgp = convertCurrencyToEgp(aOrig, curr);
+
+      posState.expenses.unshift({
+        id: Date.now(),
+        type: tVal,
+        currency: curr,
+        amountOrig: aOrig,
+        amountEgp: aEgp,
+        amount: aEgp,
+        note: nVal,
+        at: atIso
+      });
+      document.getElementById('pageExpAmt').value = '';
+      document.getElementById('pageExpNote').value = '';
+      recordAudit(`Added expense: ${tVal} (${formatMoney(aOrig, curr)})`);
+      persistAllLocal();
+      renderOrdersPage();
+    };
+
+    document.getElementById('reportsCloseShiftBtn').onclick = () => {
+      const snap = getShiftSummaryData();
+      posState.closedShifts.unshift({
+        closedAt: new Date().toLocaleString(),
+        ...snap,
+        ordersCount: posState.completedOrders.length
+      });
+      posState.expenses = [];
+      recordAudit(`Closed shift — Net Drawer: ${formatMoney(snap.netDrawer, 'EGP')}`);
+      persistAllLocal();
+      renderReportsPage();
+    };
+
+    document.getElementById('reportsPrintLandscapeBtn').onclick = triggerLandscapeReportPrint;
+    document.getElementById('reportsSavePdfBtn').onclick = triggerLandscapeReportPrint;
+
+    document.getElementById('saveRatesBtn').onclick = () => {
+      posState.rates.usd = Number(document.getElementById('usdRateInput').value || 50);
+      posState.rates.eur = Number(document.getElementById('eurRateInput').value || 54);
+      recordAudit(`Updated exchange rates USD=${posState.rates.usd}, EUR=${posState.rates.eur}`);
+      persistAllLocal();
+      renderProducts();
+      renderOrderPanel();
+      renderSettingsPage();
+    };
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const dump = JSON.stringify({
+        orders: posState.completedOrders,
+        holds: posState.heldOrders,
+        expenses: posState.expenses,
+        shifts: posState.closedShifts,
+        rates: posState.rates,
+        auditLog: posState.auditLog
+      }, null, 2);
+      document.getElementById('backupJsonArea').value = dump;
+      recordAudit('Exported JSON backup');
+      persistAllLocal();
+    };
+
+    document.getElementById('importJsonBtn').onclick = () => {
+      try {
+        const raw = document.getElementById('backupJsonArea').value;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.orders)) posState.completedOrders = parsed.orders;
+        if (parsed.holds && typeof parsed.holds === 'object') posState.heldOrders = parsed.holds;
+        if (Array.isArray(parsed.expenses)) posState.expenses = parsed.expenses;
+        if (Array.isArray(parsed.shifts)) posState.closedShifts = parsed.shifts;
+        if (parsed.rates && typeof parsed.rates === 'object') posState.rates = parsed.rates;
+        recordAudit('Imported JSON backup');
+        persistAllLocal();
+        renderSettingsPage();
+        renderTargetChips();
+      } catch {}
     };
 
     document.getElementById('posLangBar').addEventListener('click', (e) => {
@@ -1664,6 +2623,7 @@
       applyPosLang();
       renderSidebar();
       renderProducts();
+      populatePastSaleSelect();
     });
 
     document.getElementById('posSearchInput').addEventListener('input', (e) => {
@@ -1678,33 +2638,27 @@
 
     document.getElementById('discountInput').addEventListener('input', renderOrderPanel);
     document.getElementById('taxInput').addEventListener('input', renderOrderPanel);
+    document.getElementById('multiCurrencyToggle').addEventListener('change', (e) => {
+      document.getElementById('multiCurrencyPanel').style.display = e.target.checked ? 'block' : 'none';
+      renderOrderPanel();
+    });
+    ['splitEgpInput', 'splitUsdInput', 'splitEurInput'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderOrderPanel);
+    });
     document.getElementById('posModalClose').onclick = () => document.getElementById('posModal').classList.remove('open');
 
     document.getElementById('dockHomeBtn').onclick = () => {
-      posState.categoryId = 'ALL';
-      posState.search = '';
-      document.getElementById('posSearchInput').value = '';
-      renderSidebar();
-      renderProducts();
+      switchFullPage('home');
     };
 
     document.getElementById('dockOrdersBtn').onclick = () => {
-      const heldEntries = Object.entries(posState.heldOrders || {}).filter(([, arr]) => arr && arr.length);
-      const heldHtml = heldEntries.length
-        ? `<h4 style="margin:6px 0;">Held Rooms / Tables / Boats</h4>` + heldEntries.map(([k, arr]) =>
-            `<div style="padding:6px;border-bottom:1px solid #d5e8f0;font-size:12px;"><b>${k}</b> — ${arr.length} line(s)</div>`
-          ).join('')
-        : '';
-      const rows = posState.pendingOrders.length
-        ? posState.pendingOrders.map((o) => `<div style="padding:6px;border-bottom:1px solid #d5e8f0;font-size:12px;"><b>${o.id || 'QR'}</b> — ${o.customer || 'Guest'} — ${o.totalEGP || 0} EGP</div>`).join('')
-        : '<p>No pending QR orders.</p>';
-      openModal('Pending & Held Orders', heldHtml + rows);
+      switchFullPage('orders');
     };
 
     document.getElementById('dockReportsBtn').onclick = () => renderReportsAndShiftModal('shift');
 
     document.getElementById('dockSettingsBtn').onclick = () => {
-      openModal('FRESHLY POS Settings', `<p>Brand: <b>FRESHLY · PREMIER BEVERIDGE CO.</b></p><p>Database: <code>freshly-pos-default-rtdb</code></p>`);
+      switchFullPage('settings');
     };
 
     document.getElementById('dockPrintBtn').onclick = () => window.print();
@@ -1719,6 +2673,7 @@
     renderProducts();
     renderTargetChips();
     renderOrderPanel();
+    populatePastSaleSelect();
     pollPendingOrders();
     flushSyncQueue();
     setInterval(pollPendingOrders, 10000);
