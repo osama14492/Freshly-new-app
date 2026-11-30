@@ -68,6 +68,40 @@ class MainActivity : AppCompatActivity() {
         webView.addJavascriptInterface(FreshlyPrintBridge(), "FreshlyPrint")
 
         webView.webViewClient = object : WebViewClient() {
+
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: android.webkit.WebResourceRequest?
+            ): android.webkit.WebResourceResponse? {
+                val url = request?.url?.toString() ?: return super.shouldInterceptRequest(view, request)
+                if (url.contains("/images/")) {
+                    val fileName = url.substringAfterLast("/images/").substringBefore("?")
+                    val baseName = fileName.substringBeforeLast(".", fileName)
+                    val candidates = listOf(
+                        "images/$fileName",
+                        "images/$baseName.webp",
+                        "images/$baseName.jpg",
+                        "images/$baseName.png",
+                        "images/fallback.svg"
+                    )
+                    for (assetPath in candidates) {
+                        try {
+                            val stream = assets.open(assetPath)
+                            val mime = when {
+                                assetPath.endsWith(".webp") -> "image/webp"
+                                assetPath.endsWith(".jpg") || assetPath.endsWith(".jpeg") -> "image/jpeg"
+                                assetPath.endsWith(".png") -> "image/png"
+                                assetPath.endsWith(".svg") -> "image/svg+xml"
+                                else -> "application/octet-stream"
+                            }
+                            return android.webkit.WebResourceResponse(mime, "UTF-8", stream)
+                        } catch (_: Exception) {
+                        }
+                    }
+                }
+                return super.shouldInterceptRequest(view, request)
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
                 if (url.isNullOrBlank()) return false
                 if (url.startsWith("http://") || url.startsWith("https://")) {
