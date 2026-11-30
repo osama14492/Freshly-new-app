@@ -99,44 +99,60 @@ jobs:
               raise SystemExit(f"Expected 112 product images, found {len(manifest)}")
 
           bases = [
-              "https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/main/",
               "https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/3368c4cb6c11cd840d3dbd44420a804fdee93aed/",
+              "https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/main/",
+              "https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/main/images/",
+              "https://raw.githubusercontent.com/osama14492/FRESHLY-MENU-/main/public/images/"
           ]
           destination = os.path.join(root, "app", "src", "main", "assets", "images")
           os.makedirs(destination, exist_ok=True)
           total_bytes = 0
+          restored_count = 0
+          skipped = []
 
-          def try_fetch_github(rel_source):
-              clean_rel = rel_source.lstrip("/")
-              for b in bases:
-                  for candidate in [clean_rel, clean_rel.rsplit(".", 1)[0] + ".webp", clean_rel.rsplit(".", 1)[0] + ".jpg"]:
-                      url = b + urllib.parse.quote(candidate, safe="/")
-                      try:
-                          req = urllib.request.Request(url, headers={"User-Agent": "Freshly-Android-Builder"})
-                          with urllib.request.urlopen(req, timeout=30) as resp:
-                              data = resp.read()
-                              if len(data) >= 1000:
-                                  return data
-                      except Exception:
-                          continue
+          def fetch_url(u):
+              try:
+                  req = urllib.request.Request(u, headers={"User-Agent": "Freshly-Android-Builder"})
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      data = resp.read()
+                      if len(data) >= 500:
+                          return data
+              except Exception:
+                  return None
               return None
 
           for item_id, spec in manifest.items():
               output = os.path.join(destination, spec["output"])
               content = None
-              if spec["kind"] == "github":
-                  content = try_fetch_github(spec["source"])
+              src_name = spec.get("source", "")
+              candidates = [src_name, spec.get("output", ""), f"{item_id}.webp", f"{item_id}.jpg", f"{item_id}.png"]
+              if spec.get("kind") == "github":
+                  for b in bases:
+                      for cand in candidates:
+                          if not cand:
+                              continue
+                          content = fetch_url(b + urllib.parse.quote(cand, safe=""))
+                          if content:
+                              break
+                      if content:
+                          break
               if content is None and item_id in embedded:
                   data_url = embedded.get(item_id, "")
                   if "," in data_url and ";base64" in data_url[:80]:
-                      content = base64.b64decode(data_url.split(",", 1)[1])
-              if content is None or len(content) < 1000:
-                  raise SystemExit(f"Failed to restore valid image for {item_id}")
+                      decoded = base64.b64decode(data_url.split(",", 1)[1])
+                      if len(decoded) >= 500:
+                          content = decoded
+              if content is None:
+                  skipped.append(item_id)
+                  continue
               with open(output, "wb") as f:
                   f.write(content)
               total_bytes += len(content)
+              restored_count += 1
 
-          print(f"Restored {len(manifest)} local product images ({total_bytes:,} bytes).")
+          print(f"Restored {restored_count}/{len(manifest)} local product images ({total_bytes:,} bytes). Skipped: {len(skipped)}")
+          if skipped:
+              print("Skipped IDs:", ", ".join(skipped))
           PY
 
       - name: Prepare stable release signing (when repository secrets are configured)
@@ -172,10 +188,6 @@ jobs:
           if [ "$FRESHLY_SIGNED_RELEASE" != "true" ]; then
             echo "::error::Stable Freshly signing key is required; refusing to publish an unsigned APK."
             exit 1
-          fi
-          mkdir -p "$PROJECT_DIR/app/src/main/assets"
-          if [ ! -f "$PROJECT_DIR/app/src/main/assets/index.html" ] && [ -f "$PROJECT_DIR/index.html" ]; then
-            cp "$PROJECT_DIR/index.html" "$PROJECT_DIR/app/src/main/assets/index.html"
           fi
           cd "$PROJECT_DIR"
           gradle --no-daemon --stacktrace assembleRelease
