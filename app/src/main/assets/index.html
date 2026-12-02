@@ -1645,6 +1645,7 @@
       document.querySelectorAll('.lang-pill').forEach((b) => {
         b.classList.toggle('active', b.dataset.lang === posState.lang);
       });
+      if (typeof window.FreshlyRefreshCustomerMenuLang === 'function') window.FreshlyRefreshCustomerMenuLang();
     }
 
     function renderSidebar() {
