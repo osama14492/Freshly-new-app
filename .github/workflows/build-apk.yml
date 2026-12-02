@@ -283,7 +283,5 @@ jobs:
           RUN_NUM: ${{ github.run_number }}
         run: |
           set -euo pipefail
-          gh release create "v2.3.$RUN_NUM" "FRESHLY-PREMIER-v2.3.$RUN_NUM.apk" \\
-            --title "FRESHLY PREMIER v2.3.$RUN_NUM" \\
-            --notes "Automatically built signed Android APK. The existing app signing certificate is verified during the build."
+          gh release create "v2.3.$RUN_NUM" "FRESHLY-PREMIER-v2.3.$RUN_NUM.apk" --title "FRESHLY PREMIER v2.3.$RUN_NUM" --notes "Automatically built signed Android APK. The existing app signing certificate is verified during the build."
 
