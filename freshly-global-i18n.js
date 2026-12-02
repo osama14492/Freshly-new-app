@@ -5,8 +5,8 @@ const polish=document.createElement('style');
 polish.id='freshly-final-polish';
 polish.textContent=`
 :root{--fresh-ink:#07384d;--fresh-teal:#087f9c;--fresh-deep:#032d40;--fresh-gold:#efbd36;--fresh-paper:#f4fbfd}
-body{background:radial-gradient(ellipse at 50% 0%,rgba(85,205,224,.38),transparent 44%),linear-gradient(155deg,#d8f4f8 0%,#eaf8fb 44%,#c5e7ef 100%)!important;color:var(--fresh-ink)}
-.pos-topbar{background:linear-gradient(115deg,rgba(3,45,64,.98),rgba(7,112,139,.96))!important;border-bottom:2px solid var(--fresh-gold);padding:10px 14px;gap:12px}
+body{background:radial-gradient(ellipse at 50% 0%,rgba(85,205,224,.25),transparent 44%),linear-gradient(155deg,rgba(216,244,248,.34),rgba(234,248,251,.42) 44%,rgba(197,231,239,.58)),url('./images/hero_freshly_banner_1795980938863.jpg') center top/cover fixed no-repeat!important;color:var(--fresh-ink)}
+.pos-topbar{background:linear-gradient(115deg,rgba(3,45,64,.76),rgba(7,112,139,.62)),url('./images/hero_freshly_banner_1795980938863.jpg') center 35%/cover no-repeat!important;border-bottom:2px solid var(--fresh-gold);padding:10px 14px;gap:12px}
 .brand-name{letter-spacing:1.4px}
 .lang-pills{gap:7px}
 .lang-pill{min-height:34px;padding:6px 12px;border:1px solid rgba(255,244,190,.8);box-shadow:0 2px 7px #001d2b55}
