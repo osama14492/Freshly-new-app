@@ -1106,7 +1106,7 @@
   <!-- PAGE 2: HOME, ROOM/TABLE/BOAT SEARCH & TODAY'S CHOICES -->
   <section class="full-page-view" id="page-home">
     <div class="page-card">
-      <h3>📊 Today Overview & Quick Search (Room / Table / Boat)</h3>
+      <h3>📊 Today Overview & Quick Search (Room number / customer name)</h3>
       <div class="stat-grid" id="homeStatsGrid"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <input type="text" id="roomSearchInput" class="form-inp" style="max-width:260px;" placeholder="Search room / table / boat / order ID..." />
@@ -1134,9 +1134,9 @@
   <!-- PAGE 4: FULL ORDERS, PAST SALES, HELD, QR PENDING & EXPENSES PAGE -->
   <section class="full-page-view" id="page-orders">
     <div class="page-card">
-      <h3>🕒 Add Past Sale (Room / Table / Boat)</h3>
+      <h3>🕒 Add Past Sale (Room number / customer name)</h3>
       <div class="form-row-grid">
-        <input type="text" id="pastSaleTarget" class="form-inp" placeholder="Room / Table / Boat (e.g. Room 104)" />
+        <input type="text" id="pastSaleTarget" class="form-inp" placeholder="Room number / customer name (e.g. Room 104)" />
         <select id="pastSaleItemSelect" class="form-inp"></select>
         <input type="number" id="pastSaleQty" class="form-inp" min="1" value="1" placeholder="Qty" />
         <input type="number" id="pastSalePrice" class="form-inp" min="0" step="0.01" placeholder="Unit Price" />
@@ -1439,7 +1439,7 @@
         todayOffers: "Today's Offers",
         quickSize: 'Size/Platter:',
         quickTaste: 'Sugar/Ice:',
-        roomPrompt: 'Please enter Room / Table / Boat number before completing the order:',
+        roomPrompt: 'Room number or customer name (optional):',
         multiCurrency: 'Multi-Currency Invoice (Split EGP / USD / EUR)',
       },
       ar: {
@@ -1459,7 +1459,7 @@
         todayOffers: 'عروض اليوم',
         quickSize: 'الحجم/البلاتر:',
         quickTaste: 'السكر/الثلج:',
-        roomPrompt: 'أدخل رقم الغرفة / الطاولة / المركب قبل إتمام الطلب:',
+        roomPrompt: 'رقم الغرفة أو اسم العميل (اختياري):',
         multiCurrency: 'فاتورة متعددة العملات (توزيع جنيه / دولار / يورو)',
       },
       de: {
@@ -1479,7 +1479,7 @@
         todayOffers: 'Tagesangebote',
         quickSize: 'Größe/Teller:',
         quickTaste: 'Zucker/Eis:',
-        roomPrompt: 'Bitte Raum- / Tisch- / Bootsnummer vor dem Abschließen eingeben:',
+        roomPrompt: 'Zimmernummer oder Kundenname (optional):',
       },
       fr: {
         search: 'Rechercher un produit...',
@@ -1498,7 +1498,7 @@
         todayOffers: 'Offres du Jour',
         quickSize: 'Taille/Plateau:',
         quickTaste: 'Sucre/Glace:',
-        roomPrompt: 'Veuillez saisir le numéro de chambre / table / bateau :',
+        roomPrompt: 'Numéro de chambre ou nom du client (facultatif) :',
       },
       ru: {
         search: 'Поиск товара...',
@@ -1517,7 +1517,7 @@
         todayOffers: 'Предложения дня',
         quickSize: 'Размер/Тарелка:',
         quickTaste: 'Сахар/Лёд:',
-        roomPrompt: 'Введите номер комнаты / стола / лодки перед завершением заказа:',
+        roomPrompt: 'Номер комнаты или имя клиента (необязательно):',
       },
     };
 
@@ -1624,6 +1624,8 @@
 
       const t = POS_I18N[posState.lang] || POS_I18N.en;
       document.getElementById('posSearchInput').placeholder = t.search;
+      const targetHints = { ar: 'رقم الغرفة أو اسم العميل (اختياري)', en: 'Room number or customer name (optional)', de: 'Zimmernummer oder Kundenname (optional)', fr: 'Numéro de chambre ou nom du client (facultatif)', ru: 'Номер комнаты или имя клиента (необязательно)' };
+      document.getElementById('targetInput').placeholder = targetHints[posState.lang] || targetHints.en;
       document.getElementById('currentOrderLabel').textContent = t.currentOrder;
       document.getElementById('discountLabel').textContent = t.discount;
       document.getElementById('taxLabel').textContent = t.tax;
@@ -1729,8 +1731,9 @@
       const heldNames = Object.keys(posState.heldOrders || {}).filter((name) =>
         Array.isArray(posState.heldOrders[name]) && posState.heldOrders[name].length
       );
+      const resumeLabel = ({ ar: 'استكمال', en: 'Resume', de: 'Fortsetzen', fr: 'Reprendre', ru: 'Продолжить' })[posState.lang] || 'Resume';
       row.innerHTML = heldNames.map((tName) =>
-        `<button type="button" class="t-chip has-hold" data-t="${String(tName).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}">استكمال: ${String(tName).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</button>`
+        `<button type="button" class="t-chip has-hold" data-t="${String(tName).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}">${resumeLabel}: ${String(tName).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</button>`
       ).join('');
       row.querySelectorAll('.t-chip').forEach((ch) => {
         ch.onclick = () => {
@@ -2199,7 +2202,7 @@
     window.editCompletedOrder = function (idx) {
       const ord = posState.completedOrders[idx];
       if (!ord) return;
-      const newTarget = window.prompt('Edit Room / Table / Boat:', ord.target || '');
+      const newTarget = window.prompt('Edit room number or customer name:', ord.target || '');
       if (newTarget === null) return;
       const newTotalEgp = Number(window.prompt('Edit Total (EGP):', String(ord.total || 0)));
       if (Number.isNaN(newTotalEgp) || newTotalEgp < 0) return;
