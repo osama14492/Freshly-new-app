@@ -1,6 +1,50 @@
 (function(){
 'use strict';
 if(window.__freshlyGlobalI18nV1)return;window.__freshlyGlobalI18nV1=true;
+const polish=document.createElement('style');
+polish.id='freshly-final-polish';
+polish.textContent=`
+:root{--fresh-ink:#07384d;--fresh-teal:#087f9c;--fresh-deep:#032d40;--fresh-gold:#efbd36;--fresh-paper:#f4fbfd}
+body{background:radial-gradient(ellipse at 50% 0%,rgba(85,205,224,.38),transparent 44%),linear-gradient(155deg,#d8f4f8 0%,#eaf8fb 44%,#c5e7ef 100%)!important;color:var(--fresh-ink)}
+.pos-topbar{background:linear-gradient(115deg,rgba(3,45,64,.98),rgba(7,112,139,.96))!important;border-bottom:2px solid var(--fresh-gold);padding:10px 14px;gap:12px}
+.brand-name{letter-spacing:1.4px}
+.lang-pills{gap:7px}
+.lang-pill{min-height:34px;padding:6px 12px;border:1px solid rgba(255,244,190,.8);box-shadow:0 2px 7px #001d2b55}
+.pages-nav-bar{background:#032f43!important;padding:8px 10px;gap:7px;scrollbar-width:thin}
+.page-nav-btn{border-radius:11px;padding:9px 13px;min-height:38px}
+.full-page-view{padding:14px;max-width:1480px}
+.page-card,.catalog-panel{border-radius:18px;box-shadow:0 8px 22px rgba(3,45,64,.10)}
+.page-card{border:1px solid #c5e0e8;background:rgba(255,255,255,.97)}
+.prod-card{border:1px solid #d5b65b;border-radius:16px;box-shadow:0 5px 14px rgba(3,45,64,.12);overflow:hidden}
+.prod-card:active{transform:scale(.985)}
+.prod-img{border-radius:11px}
+.order-panel{border:1px solid #d5b65b;box-shadow:0 9px 24px rgba(3,45,64,.20)}
+.pos-dock{background:linear-gradient(180deg,#064c66,#022737)!important;border-top:2px solid var(--fresh-gold);padding:7px 9px calc(7px + env(safe-area-inset-bottom,0px))}
+.dock-btn{min-height:48px;border-radius:12px}
+.modal-box{border-radius:20px;box-shadow:0 18px 55px #001c2b66}
+.freshly-catalog-sheet{border-radius:20px;box-shadow:0 20px 60px #001c2b70}
+.freshly-catalog-head{padding:15px 18px}
+.freshly-catalog-body{gap:12px;padding:12px}
+.fc-menu{border-radius:0}
+button,input,select,textarea{font-family:inherit}
+button{touch-action:manipulation}
+@media(max-width:700px){
+ .pos-topbar{display:grid;grid-template-columns:1fr auto;align-items:center;padding:8px 10px;gap:8px}
+ .brand-name{font-size:22px}
+ .brand-cup{width:36px;height:42px}
+ .lang-pills{grid-column:1/-1;justify-content:center;flex-wrap:nowrap;overflow-x:auto;padding:2px 0}
+ .lang-pill{flex:0 0 auto;padding:6px 10px;font-size:11px}
+ .right-meta{position:absolute;top:9px;inset-inline-end:10px}
+ .pages-nav-bar{padding:7px;gap:6px}
+ .page-nav-btn{padding:8px 10px;font-size:11px}
+ .full-page-view{padding:9px}
+ .pos-dock{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .dock-btn{font-size:10px;padding:5px 3px;min-height:46px}
+ .freshly-catalog-sheet{border-radius:0}
+}
+@media(max-width:390px){.brand-name{font-size:19px}.lang-pill{padding:5px 8px}.page-nav-btn{font-size:10px;padding:7px 9px}}
+`;
+document.head.appendChild(polish);
 const L={
 'POS Cashier':['كاشير نقاط البيع','POS-Kasse','Caisse POS','Касса POS'],
 'Home & Room Search':['الرئيسية والبحث عن الغرف','Startseite & Zimmersuche','Accueil et recherche de chambre','Главная и поиск номера'],
