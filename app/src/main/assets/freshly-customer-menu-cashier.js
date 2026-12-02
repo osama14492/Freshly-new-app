@@ -11,7 +11,7 @@ const label=x=>getItemLabel(x),catLabel=x=>getCatLabel(x);
 const price=n=>formatMoney(convertEgpToCurrency(n,curr),curr);
 function mount(){
  const modal=document.getElementById('freshlyCatalogModal'),body=modal&&modal.querySelector('.freshly-catalog-body'),open=document.getElementById('freshlyCatalogOpen');
- if(!modal||!body||!open||!window.RAW_ITEMS_DATA||!window.CATEGORIES_DATA)return false;
+ if(!modal||!body||!open||typeof RAW_ITEMS_DATA==='undefined'||typeof CATEGORIES_DATA==='undefined')return false;
  const title=modal.querySelector('#freshlyCatalogTitle'),hint=modal.querySelector('#freshlyCatalogHint');
  if(title)title.textContent=t().menu;if(hint)hint.textContent=t().sub;
  const openLabel=open.querySelector('#freshlyCatalogOpenLabel');if(openLabel)openLabel.textContent=lang()==='ar'?'🍹 منيو العملاء':'🍹 Customer Menu';
