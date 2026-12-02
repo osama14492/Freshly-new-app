@@ -1,0 +1,56 @@
+name: Unzip Uploaded Archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Unpack ZIP archives and flatten nested folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f "settings.gradle" ] && [ -d "app" ]; then
+            echo "The maintained Android project is already present; refusing to overwrite it from an archive."
+            exit 0
+          fi
+          shopt -s nullglob
+          for z in *.zip; do
+            echo "Extracting $z ..."
+            unzip -o "$z" -d _extracted_tmp
+            rm -f "$z"
+          done
+
+          if [ -d "_extracted_tmp" ]; then
+            top_count=$(find _extracted_tmp -mindepth 1 -maxdepth 1 | wc -l)
+            top_dir=$(find _extracted_tmp -mindepth 1 -maxdepth 1 -type d -print -quit)
+            if [ "$top_count" -eq 1 ] && [ -n "$top_dir" ]; then
+              # The archive's workflow is a nested copy; never overwrite the
+              # repository's active workflows or require workflow-write permission.
+              rm -rf "$top_dir/.github"
+              cp -r "$top_dir"/. .
+            else
+              rm -rf _extracted_tmp/.github
+              cp -r _extracted_tmp/. .
+            fi
+            rm -rf _extracted_tmp
+          fi
+
+      - name: Commit extracted project files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No new files to commit"
+          else
+            git commit -m "Unpack ZIP archive automatically"
+            git push
+          fi
