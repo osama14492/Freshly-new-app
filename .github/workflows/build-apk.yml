@@ -6,6 +6,8 @@ on:
     paths:
       - "FRESHLY_PREMIER_ANDROID_APK_PROJECT (1).zip"
       - "Freshly-new-app-main/**"
+      - "index.html"
+      - "freshly-*.js"
       - "app/**"
       - "tools/image-assets/**"
       - ".github/workflows/build-apk.yml"
@@ -79,6 +81,21 @@ jobs:
           ICON
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Android project directory: $PROJECT_DIR"
+
+      - name: Overlay maintained Freshly web assets into Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_ASSETS="app/src/main/assets"
+          TARGET_ASSETS="$PROJECT_DIR/app/src/main/assets"
+          if [ ! -s "$SOURCE_ASSETS/index.html" ]; then
+            echo "::error::Maintained Android index.html is missing from repository assets."
+            exit 1
+          fi
+          mkdir -p "$TARGET_ASSETS"
+          cp -a "$SOURCE_ASSETS/." "$TARGET_ASSETS/"
+          echo "Applied maintained Freshly web UI and scripts to Android assets."
+          cmp "$SOURCE_ASSETS/index.html" "$TARGET_ASSETS/index.html"
 
       - name: Restore original product photos
         shell: bash
