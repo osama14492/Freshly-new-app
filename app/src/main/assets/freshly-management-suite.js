@@ -72,7 +72,7 @@ f=document.getElementById('fmPurchaseForm');if(f)f.onsubmit=function(e){e.preven
 document.querySelectorAll('#fmContent [data-del]').forEach(function(b){b.onclick=function(){if(!confirm(tr('deleteConfirm')))return;var k=b.dataset.del;data[k]=data[k].filter(function(x){return x.id!==b.dataset.id;});save();render();};});
 document.querySelectorAll('#fmContent [data-kitchen]').forEach(function(b){b.onclick=function(){data.kitchen[b.dataset.kitchen]=b.dataset.status;save();render();};});
 }
-launch.onclick=function(){overlay.classList.add('open');render();};
+launch.onclick=function(){var pinKey='freshly_management_manager_pin_v1',saved=localStorage.getItem(pinKey),entered;if(!saved){entered=prompt(lang()==='ar'?'أنشئ رقم PIN للمدير (4 أرقام أو أكثر)':'Create a manager PIN (4+ digits)');if(!entered||entered.length<4){alert(lang()==='ar'?'يجب أن يكون الرقم 4 خانات على الأقل':'PIN must be at least 4 characters');return;}localStorage.setItem(pinKey,entered);}else{entered=prompt(lang()==='ar'?'أدخل PIN المدير لفتح الإدارة':'Enter manager PIN to open management');if(entered!==saved){alert(lang()==='ar'?'رقم PIN غير صحيح':'Incorrect PIN');return;}}overlay.classList.add('open');render();};
 overlay.onclick=function(e){if(e.target===overlay)overlay.classList.remove('open');};
 document.getElementById('fmClose').onclick=function(){overlay.classList.remove('open');};
 var oldSet=Storage.prototype.setItem; if(!Storage.prototype.__fmWrap){Storage.prototype.setItem=function(k,v){oldSet.call(this,k,v);if(k===ORDERS&&this===localStorage){try{orders=JSON.parse(v);processSales(orders);if(overlay.classList.contains('open'))render();}catch(e){}}};Storage.prototype.__fmWrap=true;}
