@@ -1,1494 +1,2685 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#044b6e">
-  <title>FRESHLY · PREMIER BEVERIDGE CO</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Cinzel:wght@700;800;900&family=Great+Vibes&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#054863" />
+  <title>FRESHLY · PREMIER BEVERIDGE CO — POS Cashier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Cinzel:wght@700;800;900&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --teal-1: #0c789c;
-      --teal-2: #064e6c;
-      --teal-3: #032d40;
-      --gold-1: #fff6b3;
-      --gold-2: #f4c236;
-      --gold-3: #c18210;
-      --ink: #043247;
-      --ok: #15803d;
-      --bad: #dc2626;
+      --gold-hi: #fff7b8;
+      --gold-mid: #f2be29;
+      --gold-lo: #b87910;
+      --gold-edge: #7c4d03;
+      --teal-top: #0c7b9d;
+      --teal-mid: #065370;
+      --teal-deep: #032d40;
+      --card-glass: rgba(255, 255, 255, 0.94);
+      --ink: #053247;
+      --muted: #4a6e80;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
+      padding: 0 0 82px 0;
       font-family: 'Montserrat', 'Cairo', sans-serif;
       color: var(--ink);
-      min-height: 100vh;
-      padding-bottom: 86px;
       background:
-        radial-gradient(ellipse at 50% 18%, rgba(162, 232, 255, 0.55) 0%, transparent 55%),
-        linear-gradient(180deg, #1ea7dc 0%, #58ccf5 26%, #9ce4fc 44%, #118ab8 68%, #044a6b 100%) fixed;
+        linear-gradient(180deg, rgba(6, 118, 156, 0.32) 0%, rgba(7, 134, 173, 0.52) 48%, rgba(3, 62, 87, 0.88) 100%),
+        url('./images/hero_freshly_banner_1795980938863.jpg') center top / cover fixed no-repeat,
+        linear-gradient(180deg, #38bdf8 0%, #0284c7 45%, #034e6e 100%);
+      min-height: 100vh;
       overflow-x: hidden;
     }
-    body[dir="rtl"] { font-family: 'Cairo', 'Montserrat', sans-serif; }
 
-    .hero-header {
-      position: relative;
-      background: linear-gradient(180deg, rgba(14, 134, 186, 0.42) 0%, rgba(6, 86, 124, 0.65) 75%, rgba(4, 62, 92, 0.88) 100%);
-      border-bottom: 2.5px solid var(--gold-2);
-      box-shadow: 0 8px 24px rgba(2, 34, 52, 0.42);
-      overflow: hidden;
+    body[dir="rtl"] {
+      font-family: 'Cairo', 'Montserrat', sans-serif;
     }
-    .hero-scene-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-      opacity: 0.92;
-    }
-    .hero-inner {
-      position: relative;
-      z-index: 2;
-      max-width: 1360px;
-      margin: auto;
-      padding: 10px 14px 12px;
-    }
-    .hero-top-bar {
+
+    /* Top Marine & Yacht Header */
+    .pos-topbar {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background:
+        linear-gradient(180deg, rgba(4, 62, 88, 0.62) 0%, rgba(6, 112, 145, 0.42) 55%, rgba(3, 53, 75, 0.82) 100%),
+        url('./images/hero_freshly_banner_1795980938863.jpg') center 35% / cover no-repeat;
+      border-bottom: 2.5px solid var(--gold-mid);
+      box-shadow: 0 6px 18px rgba(1, 29, 43, 0.45);
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
       align-items: center;
       gap: 10px;
     }
-    .brand-emblem {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
+
+    .brand-cup {
+      width: 44px;
+      height: 52px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
     }
-    .brand-cup-svg {
-      width: 38px;
-      height: 38px;
-      margin-bottom: -5px;
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+
+    .brand-titles {
+      line-height: 1.05;
     }
-    .brand-title {
-      font-family: 'Cinzel', serif;
-      font-size: clamp(28px, 4.6vw, 46px);
+
+    .brand-name {
+      margin: 0;
+      font-family: 'Cinzel', 'Montserrat', sans-serif;
+      font-size: clamp(24px, 3.2vw, 34px);
       font-weight: 900;
-      letter-spacing: 2px;
-      line-height: 1;
-      background: linear-gradient(180deg, #fff9c4 0%, #f7c83b 48%, #b9770e 100%);
+      letter-spacing: 1px;
+      background: linear-gradient(180deg, #fff9c9 0%, #f5c633 50%, #c48212 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 2px 0 #4f3103) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.55));
-    }
-    .brand-subtitle {
-      font-size: clamp(10px, 1.5vw, 13px);
-      font-weight: 900;
-      letter-spacing: 1.6px;
-      color: #ffe999;
-      text-shadow: 0 2px 4px rgba(0, 24, 42, 0.9);
-      margin-top: 2px;
-    }
-    .lang-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .lang-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      background: linear-gradient(180deg, #0b7399 0%, #04435e 100%);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 12.5px;
-      cursor: pointer;
-      box-shadow: 0 3px 8px rgba(0, 22, 38, 0.45);
-    }
-    .lang-btn.active {
-      background: linear-gradient(180deg, #fff5b8 0%, #f3bf33 55%, #be8012 100%);
-      color: #04293a;
-      border-color: #fffbe0;
-    }
-    .flag-dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      background: rgba(255,255,255,0.18);
-    }
-    .hero-right-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .mode-switch-wrap {
-      display: inline-flex;
-      background: rgba(3, 38, 56, 0.82);
-      border: 1.5px solid var(--gold-2);
-      border-radius: 999px;
-      padding: 2px;
-    }
-    .mode-tab {
-      border: 0;
-      background: transparent;
-      color: #e0f5ff;
-      font-weight: 800;
-      font-size: 11.5px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .mode-tab.active {
-      background: linear-gradient(180deg, #fff5b8, #f3bf33 60%, #be8012);
-      color: #03293a;
-    }
-    .clock-box {
-      background: linear-gradient(180deg, rgba(6, 68, 96, 0.9), rgba(3, 39, 58, 0.95));
-      border: 1.5px solid rgba(168, 228, 255, 0.75);
-      border-radius: 12px;
-      padding: 4px 11px;
-      color: #ffffff;
-      text-align: center;
-      line-height: 1.15;
-    }
-    .clock-date { font-size: 10.5px; font-weight: 700; color: #bfeaff; }
-    .clock-time { font-size: 13px; font-weight: 900; color: #ffffff; }
-    .icon-sq-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
-      background: linear-gradient(180deg, #0a6d91, #043e57);
-      color: #fff;
-      font-size: 16px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .hero-sub-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .curr-pills { display: inline-flex; gap: 6px; }
-    .curr-btn {
-      min-width: 58px;
-      padding: 5px 14px;
-      border-radius: 10px;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(218,238,247,0.92));
-      color: #04344a;
-      font-weight: 900;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-    .curr-btn.active {
-      background: linear-gradient(180deg, #fff5b8 0%, #f2be2e 55%, #bf8012 100%);
-      border-color: #fff8d6;
-      color: #032636;
-    }
-    .mood-ribbon {
-      background: linear-gradient(135deg, #fff3b0 0%, #efc03b 55%, #c58814 100%);
-      color: #04293a;
-      font-weight: 900;
-      font-style: italic;
-      font-size: 13px;
-      padding: 5px 18px;
-      border-radius: 12px 4px 12px 4px;
-      border: 1.5px solid #fff8d6;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
     }
 
-    .pos-workspace {
-      max-width: 1360px;
-      margin: 10px auto 0;
-      padding: 0 10px;
-      display: grid;
-      grid-template-columns: 190px 1fr 330px;
-      gap: 10px;
-      align-items: start;
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff6bd;
+      letter-spacing: 0.7px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      margin-top: 2px;
     }
-    @media (max-width: 1024px) {
-      .pos-workspace { grid-template-columns: 165px 1fr; }
-      .pos-order-sidebar { grid-column: 1 / -1; }
-    }
-    @media (max-width: 680px) {
-      .pos-workspace { grid-template-columns: 1fr; }
-      .pos-cat-sidebar { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
-      .pos-cat-item { flex-shrink: 0; min-width: 132px; }
-    }
-    .pos-cat-sidebar { display: flex; flex-direction: column; gap: 6px; }
-    .pos-offers-btn {
+
+    .lang-pills {
       display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lang-pill {
+      border: 2px solid rgba(255, 245, 175, 0.8);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(180deg, #0d82a6 0%, #054c68 100%);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lang-pill.active {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid) 55%, var(--gold-lo));
+      color: #241300;
+      border-color: #fffbe0;
+    }
+
+    .right-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clock-pill {
+      background: rgba(3, 44, 63, 0.85);
+      border: 1.5px solid rgba(242, 190, 41, 0.75);
+      color: #fff;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .icon-sq-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(242, 190, 41, 0.8);
+      background: linear-gradient(180deg, #0b7899 0%, #04445e 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      border: 2px solid #fff7c2;
-      background: linear-gradient(180deg, #fff2a6 0%, #f3be2b 55%, #c28311 100%);
-      color: #052636;
-      font-weight: 900;
-      font-size: 13.5px;
-      cursor: pointer;
     }
-    .pos-cat-item {
+
+    /* Full Pages Switcher Bar */
+    .pages-nav-bar {
+      display: flex;
+      gap: 6px;
+      padding: 7px 12px;
+      background: rgba(2, 37, 53, 0.88);
+      border-bottom: 1.5px solid rgba(242, 190, 41, 0.45);
+      overflow-x: auto;
+    }
+
+    .page-nav-btn {
+      border: 1.5px solid rgba(242, 190, 41, 0.55);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #e6f6fc;
+      background: linear-gradient(180deg, #096887 0%, #043d54 100%);
+      white-space: nowrap;
+    }
+
+    .page-nav-btn.active {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid) 60%, var(--gold-lo));
+      color: #241300;
+      border-color: #fff;
+    }
+
+    .full-page-view {
+      display: none;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 12px;
+    }
+
+    .full-page-view.active {
+      display: block;
+    }
+
+    /* Main 3-Column POS Workspace */
+    .pos-main {
+      display: grid;
+      grid-template-columns: 185px 1fr 330px;
+      gap: 10px;
+    }
+
+    @media (max-width: 980px) {
+      .pos-main {
+        grid-template-columns: 155px 1fr;
+      }
+      .order-panel {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .pos-main {
+        grid-template-columns: 1fr;
+      }
+      .cat-sidebar {
+        display: flex;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 6px;
+      }
+      .cat-btn, .offers-cat-btn {
+        min-width: 132px;
+        flex-shrink: 0;
+      }
+    }
+
+    /* Left Sidebar: Today's Offers + 13 Categories */
+    .cat-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .offers-cat-btn {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 8px;
+      padding: 9px 10px;
       border-radius: 12px;
-      border: 1.5px solid rgba(196, 236, 255, 0.85);
-      background: linear-gradient(180deg, #0b6d91 0%, #043e57 100%);
-      color: #ffffff;
+      border: 2px solid #fff8c4;
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid) 55%, var(--gold-lo));
+      color: #241300;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      text-align: start;
+    }
+
+    .cat-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(242, 190, 41, 0.72);
+      background: linear-gradient(180deg, rgba(11, 118, 153, 0.92) 0%, rgba(4, 62, 87, 0.96) 100%);
+      color: #fff;
       font-weight: 800;
       font-size: 12px;
-      text-align: start;
       cursor: pointer;
+      box-shadow: 0 3px 8px rgba(1, 28, 41, 0.35);
+      text-align: start;
     }
-    .pos-cat-item.active {
-      background: linear-gradient(180deg, #138fb8 0%, #07597a 100%);
-      border-color: var(--gold-2);
+
+    .cat-btn.active {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid) 55%, var(--gold-lo));
+      color: #241300;
+      border-color: #fff;
     }
-    .pos-cat-thumb {
-      width: 34px;
-      height: 30px;
+
+    .cat-thumb {
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
       object-fit: cover;
-      border: 1px solid rgba(255,255,255,0.7);
-      background: #e6f6fd;
+      border: 1px solid rgba(255, 248, 196, 0.7);
+      background: #04394e;
       flex-shrink: 0;
     }
 
-    .pos-center-panel {
-      background: rgba(212, 242, 255, 0.58);
-      backdrop-filter: blur(8px);
-      border: 2px solid rgba(255, 255, 255, 0.88);
-      border-radius: 18px;
+    /* Center Catalog Panel */
+    .catalog-panel {
+      background: rgba(6, 98, 132, 0.45);
+      border: 1.5px solid rgba(242, 190, 41, 0.55);
+      border-radius: 16px;
       padding: 10px;
+      backdrop-filter: blur(4px);
     }
-    .search-toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
-    .search-input-wrap { position: relative; flex: 1; }
-    .search-input-wrap span {
-      position: absolute;
-      top: 50%;
-      inset-inline-start: 12px;
-      transform: translateY(-50%);
-      font-size: 15px;
-      color: #065a7d;
+
+    .search-strip {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
     }
-    .search-input-wrap input {
-      width: 100%;
-      padding: 10px 14px 10px 36px;
-      border-radius: 12px;
-      border: 1.5px solid #9ad9f5;
-      background: #ffffff;
-      color: #043247;
-      font-family: inherit;
+
+    .pos-search {
+      flex: 1;
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--ink);
       font-size: 13px;
       font-weight: 700;
-      margin: 0;
+      outline: none;
     }
-    body[dir="rtl"] .search-input-wrap input { padding: 10px 36px 10px 14px; }
+
     .view-toggle-btn {
-      width: 42px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(255,255,255,0.85);
-      background: linear-gradient(180deg, #0b7399, #04435e);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(242, 190, 41, 0.85);
+      background: linear-gradient(180deg, #0d7c9e 0%, #04455f 100%);
       color: #fff;
-      font-size: 17px;
+      font-size: 16px;
+      font-weight: 900;
       cursor: pointer;
     }
-    .pos-products-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 9px;
+
+    /* Quick Option Pills Bar inside Catalog */
+    .quick-options-box {
+      background: rgba(3, 52, 73, 0.78);
+      border: 1px solid rgba(242, 190, 41, 0.45);
+      border-radius: 12px;
+      padding: 7px 9px;
+      margin-bottom: 10px;
+      color: #fff;
     }
-    .pos-products-grid.list-view { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    @media (max-width: 1180px) { .pos-products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (max-width: 520px) { .pos-products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; } }
-    .pos-prod-card {
-      position: relative;
+
+    .quick-opt-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+
+    .quick-opt-line:last-child {
+      margin-bottom: 0;
+    }
+
+    .quick-opt-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff7b8;
+      min-width: 72px;
+    }
+
+    .opt-pill {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(10, 116, 150, 0.65);
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .opt-pill.active {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid));
+      color: #241300;
+      border-color: #fff;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 10px;
+    }
+
+    .products-grid.list-mode {
+      grid-template-columns: 1fr;
+    }
+
+    .prod-card {
+      background: var(--card-glass);
+      border: 2px solid rgba(242, 190, 41, 0.85);
       border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid #ffffff;
-      background: #043e57;
+      padding: 7px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-    }
-    .pos-prod-card img { width: 100%; aspect-ratio: 1.12; object-fit: cover; display: block; background: #dff5ff; }
-    .pos-prod-footer {
-      background: linear-gradient(180deg, #086385 0%, #03354b 100%);
-      padding: 6px 6px 7px;
-      text-align: center;
-      border-top: 1px solid rgba(255, 255, 255, 0.35);
-    }
-    .pos-prod-name {
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 11.5px;
-      line-height: 1.2;
-      min-height: 28px;
-      display: flex;
       align-items: center;
-      justify-content: center;
+      text-align: center;
+      transition: transform 0.12s ease;
+      box-shadow: 0 5px 12px rgba(2, 34, 49, 0.28);
     }
-    .pos-prod-price { color: #ffd859; font-weight: 900; font-size: 12.5px; margin-top: 2px; }
 
-    .pos-order-sidebar {
-      background: rgba(235, 249, 255, 0.94);
-      border: 2px solid #ffffff;
-      border-radius: 18px;
-      overflow: hidden;
+    .products-grid.list-mode .prod-card {
+      flex-direction: row;
+      text-align: start;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .order-header-bar {
-      background: linear-gradient(180deg, #0b7399 0%, #04415c 100%);
-      color: #ffffff;
-      padding: 10px 14px;
+
+    .prod-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-hi);
+    }
+
+    .prod-img {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #e3f3fa;
+    }
+
+    .products-grid.list-mode .prod-img {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+
+    .prod-title {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .prod-price {
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #095b7a;
+    }
+
+    /* Right Panel: Current Order + Quick Room/Table/Boat Targets */
+    .order-panel {
+      background: linear-gradient(180deg, rgba(10, 114, 148, 0.90) 0%, rgba(4, 62, 88, 0.95) 100%);
+      border: 2px solid rgba(242, 190, 41, 0.8);
+      border-radius: 16px;
+      padding: 12px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 20px rgba(1, 28, 41, 0.42);
+    }
+
+    .order-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-weight: 900;
-      font-size: 16px;
-      border-bottom: 2px solid var(--gold-2);
+      border-bottom: 1.5px solid rgba(242, 190, 41, 0.55);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
     }
-    .order-cols-strip {
-      background: linear-gradient(180deg, #fff3b0 0%, #efc03b 65%, #c98a14 100%);
-      color: #04293a;
-      display: grid;
-      grid-template-columns: 1fr 92px 76px;
-      padding: 5px 12px;
-      font-weight: 900;
-      font-size: 12px;
-    }
-    .order-customer-inputs { padding: 8px 10px 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .order-customer-inputs input {
-      width: 100%;
-      padding: 7px 9px;
-      border-radius: 9px;
-      border: 1.5px solid #9ad9f5;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 700;
+
+    .order-head h2 {
       margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
     }
-    .order-lines-scroll { max-height: 270px; overflow-y: auto; padding: 6px 10px; }
-    .order-line-row {
-      display: grid;
-      grid-template-columns: 36px 1fr 84px 66px 24px;
-      align-items: center;
+
+    .target-bar {
+      display: flex;
       gap: 6px;
-      padding: 7px 0;
-      border-bottom: 1px solid #cce9f7;
-      font-size: 11.5px;
+      align-items: center;
+      margin-bottom: 7px;
     }
-    .order-line-thumb { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; border: 1px solid #9ad9f5; }
+
+    .target-input {
+      flex: 1;
+      border-radius: 8px;
+      border: 1px solid rgba(242, 190, 41, 0.7);
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 8px;
+    }
+
+    .hold-mini-btn {
+      border-radius: 8px;
+      border: 1px solid #fff7b8;
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid));
+      color: #241300;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 6px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .target-chips {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .t-chip {
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(3, 46, 66, 0.85);
+      color: #e6f6fc;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 6px;
+      cursor: pointer;
+    }
+
+    .t-chip.active {
+      background: var(--gold-mid);
+      color: #241300;
+      border-color: #fff;
+    }
+
+    .t-chip.has-hold {
+      border-color: #fbbf24;
+      box-shadow: inset 0 0 0 1px #fbbf24;
+    }
+
+    .order-lines {
+      max-height: 250px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .order-line {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: 1px solid rgba(242, 190, 41, 0.7);
+    }
+
+    .line-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .line-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .line-name {
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .line-sub {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .qty-stepper {
       display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      background: #ffffff;
-      border: 1.5px solid #a8dcf5;
-      border-radius: 999px;
-      padding: 2px 6px;
-      font-weight: 900;
+      gap: 4px;
+      margin-top: 3px;
     }
-    .qty-stepper button { border: 0; background: transparent; color: #054d6e; font-weight: 900; font-size: 14px; cursor: pointer; padding: 0 4px; }
-    .del-line-btn { border: 0; background: transparent; color: #dc2626; font-size: 15px; cursor: pointer; padding: 0; }
-    .order-calc-box { padding: 8px 12px; background: rgba(214, 242, 255, 0.7); border-top: 1.5px solid #b4e2f8; }
-    .calc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-weight: 800; font-size: 12.5px; }
-    .calc-row input { width: 82px; padding: 5px 8px; border-radius: 8px; border: 1.5px solid #9ad9f5; text-align: center; font-weight: 900; margin: 0; }
-    .order-total-banner {
-      background: linear-gradient(180deg, #0b7399 0%, #033952 100%);
-      color: #ffffff;
-      padding: 10px 14px;
+
+    .qty-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid #8eb8ca;
+      background: #e6f4fa;
+      color: var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .line-price {
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: #b91c1c;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .summary-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .summary-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 3px 8px;
+      width: 112px;
+      justify-content: space-between;
+    }
+
+    .summary-input {
+      width: 64px;
+      border: none;
+      outline: none;
       font-weight: 900;
+      font-size: 13px;
+      color: var(--ink);
+      text-align: end;
     }
-    .order-total-banner .tot-amount { color: #ffd859; font-size: 21px; }
 
-    .menu-workspace { display: none; max-width: 1180px; margin: 0 auto; padding: 10px 12px 24px; }
-    .menu-workspace.active { display: block; }
-    .pos-workspace.hidden { display: none; }
-    .menu-banner-wrap { text-align: center; margin: 6px 0 14px; }
-    .menu-arch-banner {
-      display: inline-block;
-      background: linear-gradient(180deg, #0b779e 0%, #04415c 100%);
-      border: 2.5px solid var(--gold-2);
-      border-radius: 26px;
-      padding: 8px 38px 10px;
-      color: #ffffff;
+    .total-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px solid rgba(242, 190, 41, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
-    .menu-arch-banner h2 { margin: 0; font-family: 'Great Vibes', 'Cinzel', cursive; font-size: clamp(28px, 5vw, 40px); font-weight: 400; color: #ffffff; }
-    .menu-arch-banner small { display: block; font-size: 11.5px; font-weight: 700; color: #d6f3ff; }
-    .menu-cat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
-    @media (max-width: 900px) { .menu-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (max-width: 520px) { .menu-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
-    .menu-cat-card { border: 2px solid #ffffff; border-radius: 14px; overflow: hidden; background: #04415c; cursor: pointer; padding: 0; text-align: center; }
-    .menu-cat-card img { width: 100%; aspect-ratio: 1.38; object-fit: cover; display: block; }
-    .menu-cat-label { background: linear-gradient(180deg, #0a6d91 0%, #03374d 100%); color: #ffffff; font-weight: 800; font-size: 12.5px; padding: 6px 6px 7px; }
-    .gold-ribbon-header { text-align: center; margin: 14px 0 12px; }
-    .gold-ribbon-pill { display: inline-block; background: linear-gradient(180deg, #fff4b3 0%, #f2be2e 55%, #c18210 100%); color: #052636; border: 2px solid #fffbe0; border-radius: 16px; padding: 7px 34px; }
-    .gold-ribbon-pill h3 { margin: 0; font-size: clamp(18px, 3.6vw, 24px); font-weight: 900; font-style: italic; }
-    .gold-ribbon-pill small { display: block; font-size: 11px; font-weight: 800; color: #08394f; }
-    .menu-offers-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 820px) { .menu-offers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
-    .menu-offer-card { position: relative; background: #ffffff; border: 2px solid #ffffff; border-radius: 14px; overflow: hidden; cursor: pointer; text-align: center; }
-    .special-offer-tag { position: absolute; top: 7px; inset-inline-start: 7px; background: linear-gradient(145deg, #ef233c, #b91c1c); color: #ffffff; border: 1.5px solid #ffffff; border-radius: 10px; padding: 3px 8px; font-size: 10px; font-weight: 900; line-height: 1.1; }
-    .menu-offer-card img { width: 100%; aspect-ratio: 1.18; object-fit: cover; display: block; }
-    .menu-offer-title { font-weight: 800; font-size: 12.5px; color: #04293a; padding: 6px 6px 4px; }
-    .menu-offer-price { background: linear-gradient(180deg, #0b7399 0%, #033952 100%); color: #ffd859; font-weight: 900; font-size: 14px; padding: 5px; }
 
-    .bottom-dock {
+    .total-label {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .total-val {
+      font-size: 23px;
+      font-weight: 900;
+      color: var(--gold-hi);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Full Page Cards & Panels */
+    .page-card {
+      background: rgba(244, 251, 254, 0.96);
+      border: 2px solid rgba(242, 190, 41, 0.85);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 16px rgba(1, 28, 41, 0.28);
+    }
+
+    .page-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    /* Bottom Action Dock */
+    .pos-dock {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 50;
-      background: linear-gradient(180deg, #09688a 0%, #033348 100%);
-      border-top: 2px solid var(--gold-2);
-      padding: 6px 10px;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr) 1.35fr;
+      gap: 5px;
+      padding: 6px 8px;
+      background: linear-gradient(180deg, #054d69 0%, #022738 100%);
+      border-top: 2px solid var(--gold-mid);
     }
-    .pos-dock-grid { max-width: 1360px; margin: auto; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
-    @media (max-width: 820px) { .pos-dock-grid { display: flex; overflow-x: auto; gap: 6px; } .dock-tile { min-width: 84px; flex-shrink: 0; } }
-    .dock-tile {
+
+    @media (max-width: 820px) {
+      .pos-dock {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .dock-btn {
+      border: 1.5px solid rgba(242, 190, 41, 0.65);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #0a7496 0%, #043e56 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 6px 4px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 6px 6px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(164, 226, 255, 0.8);
-      background: linear-gradient(180deg, #0b7399 0%, #033d57 100%);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 11.5px;
-      cursor: pointer;
     }
-    .dock-tile .ico { font-size: 17px; color: #ffd859; line-height: 1; }
-    .dock-tile.visa-tile { background: linear-gradient(180deg, #1d56b8 0%, #0f2f73 100%); border-color: #93c5fd; }
-    .dock-tile.complete-tile {
-      flex-direction: row;
-      gap: 6px;
-      background: linear-gradient(180deg, #fff4b3 0%, #f2be2e 55%, #c18210 100%);
-      border-color: #fffbe0;
-      color: #042636;
+
+    .dock-btn .ico {
+      font-size: 15px;
+      color: var(--gold-mid);
+    }
+
+    .dock-btn.visa-btn {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 55%, #1e3a8a 100%);
+      border-color: #93c5fd;
+    }
+
+    .dock-btn.complete-btn {
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold-mid) 55%, var(--gold-lo));
+      color: #241300;
       font-weight: 900;
       font-size: 13px;
+      flex-direction: row;
+      gap: 6px;
+      border-color: #fff8c4;
     }
-    .dock-tile.complete-tile .ico { color: #042636; font-size: 18px; }
-    .menu-dock-grid { max-width: 1180px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .menu-dock-item { flex: 1; background: transparent; border: 0; border-inline-end: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 800; font-size: 12px; cursor: pointer; padding: 4px; }
-    .menu-dock-item .ico { font-size: 18px; color: #ffd859; }
-    .menu-cart-pill-btn { background: linear-gradient(180deg, #fff4b3 0%, #f2be2e 55%, #c18210 100%); color: #042636; border: 2px solid #fffbe0; border-radius: 14px; padding: 9px 18px; font-weight: 900; font-size: 13px; cursor: pointer; white-space: nowrap; }
 
-    .modal-bg { position: fixed; inset: 0; z-index: 90; background: rgba(2, 24, 38, 0.76); display: none; align-items: center; justify-content: center; padding: 12px; }
-    .modal-bg.open { display: flex; }
-    .modal-card { width: min(760px, 100%); max-height: 88vh; overflow-y: auto; background: #f5fcff; color: #04293a; border: 2.5px solid var(--gold-2); border-radius: 18px; padding: 14px; }
-    .btn { border: 0; border-radius: 10px; padding: 7px 12px; font-weight: 800; font-size: 12px; cursor: pointer; background: linear-gradient(180deg, #0b7ec0, #065382); color: #fff; }
-    .btn.ok { background: var(--ok); }
-    .btn.bad { background: var(--bad); }
-    .btn.ghost { background: #e3f4fd; color: #04293a; border: 1px solid #b5e2fa; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
-    th, td { border: 1px solid #cde9f7; padding: 6px 8px; text-align: start; }
-    th { background: #e6f5fc; }
+    /* Modal & Sub-Pages */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(1, 22, 34, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
 
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(720px, 100%);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #f4fbfe;
+      color: var(--ink);
+      border-radius: 16px;
+      border: 2px solid var(--gold-mid);
+      padding: 16px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #cce3ee;
+      padding-bottom: 8px;
+    }
+
+    .modal-close {
+      border: 1px solid #96c5d8;
+      background: #e1f3fa;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .subpage-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .subpage-tab {
+      border: 1px solid #7fb3c9;
+      background: #e3f3fa;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .subpage-tab.active {
+      background: #065370;
+      color: #fff;
+      border-color: #065370;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid #c5dfea;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .stat-card small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .stat-card strong {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 12px;
+    }
+
+    .mini-table th, .mini-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e2eff5;
+      text-align: start;
+    }
+
+    .mini-table th {
+      background: #e5f3f9;
+      font-weight: 900;
+    }
+
+    .action-pill-btn {
+      border: none;
+      border-radius: 8px;
+      background: #065370;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    .form-row-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .form-inp {
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid #9cc7da;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      width: 100%;
+    }
+  
+    /* Landscape Zebra-Striped Print & PDF Report Styling */
     @media print {
-      .bottom-dock, .hero-header, .pos-workspace, .menu-workspace, .modal-bg:not(.print-ready) { display: none !important; }
-      body { background: #fff; padding: 0; }
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+      }
+      .pos-topbar, .pages-nav-bar, .pos-dock, .modal-backdrop, .no-print {
+        display: none !important;
+      }
+      .full-page-view {
+        display: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      body.printing-reports-landscape #page-reports {
+        display: block !important;
+      }
+      body:not(.printing-reports-landscape) #page-pos {
+        display: block !important;
+      }
+      .page-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        page-break-inside: avoid;
+      }
+      .mini-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      .mini-table th {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .mini-table tbody tr:nth-child(even) {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .mini-table tbody tr:nth-child(odd) {
+        background-color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
     }
+
+    .mini-table tbody tr:nth-child(even) {
+      background-color: #f0f7fa;
+    }
+    .mini-table tbody tr:nth-child(odd) {
+      background-color: #ffffff;
+    }
+
   </style>
 </head>
 <body>
-  <header class="hero-header">
-    <svg class="hero-scene-svg" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b8ec9"/><stop offset="65%" stop-color="#6fd3f7"/><stop offset="100%" stop-color="#b8ecff"/></linearGradient>
-        <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0794c4"/><stop offset="100%" stop-color="#034969"/></linearGradient>
-      </defs>
-      <rect width="1440" height="155" fill="url(#skyGrad)"/>
-      <rect y="150" width="1440" height="70" fill="url(#seaGrad)"/>
-      <path d="M0 162 Q 360 154 720 162 T 1440 162" stroke="#9be8ff" stroke-width="2" fill="none" opacity="0.6"/>
-      <g transform="translate(460, 48) scale(0.95)" opacity="0.92">
-        <path d="M20 96 L270 96 L295 74 L95 74 L55 86 Z" fill="#ffffff"/>
-        <path d="M75 74 L245 74 L225 54 L105 54 Z" fill="#f0f9ff"/>
-        <path d="M120 54 L205 54 L190 38 L135 38 Z" fill="#ffffff"/>
-        <rect x="115" y="60" width="95" height="7" rx="3" fill="#0c4a6e"/>
-        <rect x="35" y="96" width="232" height="6" fill="#0369a1"/>
-      </g>
-      <g fill="#15803d" opacity="0.72">
-        <path d="M-10 10 Q65 5 125 45 Q65 30 -10 38 Z"/>
-        <path d="M-10 35 Q75 40 130 85 Q65 62 -10 62 Z"/>
-        <path d="M-10 0 Q50 -10 105 18 Q50 12 -10 20 Z"/>
-      </g>
-    </svg>
-
-    <div class="hero-inner">
-      <div class="hero-top-bar">
-        <div class="brand-emblem">
-          <svg class="brand-cup-svg" viewBox="0 0 64 64" fill="none">
-            <path d="M16 20H48L43 54C42.7 56.2 40.8 58 38.5 58H25.5C23.2 58 21.3 56.2 21 54L16 20Z" fill="#f7cf62" stroke="#5e3b05" stroke-width="2.5"/>
-            <path d="M13 16H51L49 21H15L13 16Z" fill="#ffe99e" stroke="#5e3b05" stroke-width="2.2"/>
-            <path d="M36 16L43 5" stroke="#ffe99e" stroke-width="3.5" stroke-linecap="round"/>
-          </svg>
-          <div class="brand-title">FRESHLY</div>
-          <div class="brand-subtitle">PREMIER BEVERIDGE CO</div>
-        </div>
-
-        <div class="lang-pills" id="langBar">
-          <button class="lang-btn" data-lang="ar" onclick="setLang('ar')"><span>العربية</span><span class="flag-dot">🇦🇪</span></button>
-          <button class="lang-btn active" data-lang="en" onclick="setLang('en')"><span>EN</span><span class="flag-dot">🇬🇧</span></button>
-          <button class="lang-btn" data-lang="de" onclick="setLang('de')"><span>DE</span><span class="flag-dot">🇩🇪</span></button>
-          <button class="lang-btn" data-lang="fr" onclick="setLang('fr')"><span>FR</span><span class="flag-dot">🇫🇷</span></button>
-          <button class="lang-btn" data-lang="ru" onclick="setLang('ru')"><span>RU</span><span class="flag-dot">🇷🇺</span></button>
-        </div>
-
-        <div class="hero-right-controls">
-          <div class="mode-switch-wrap">
-            <button class="mode-tab active" id="tabPosBtn" onclick="setAppMode('pos')">POS</button>
-            <button class="mode-tab" id="tabMenuBtn" onclick="setAppMode('menu')">Menu</button>
-          </div>
-          <div class="clock-box">
-            <div class="clock-date" id="liveDateTxt">Tue, Dec 1, 2026</div>
-            <div class="clock-time" id="liveTimeTxt">10:25 AM</div>
-          </div>
-          <button class="icon-sq-btn" id="soundToggleBtn" title="Sound Alert" onclick="toggleSound()">🔔</button>
-          <button class="icon-sq-btn" title="Settings & FX" onclick="openSettingsModal()">⚙️</button>
-        </div>
+  <header class="pos-topbar">
+    <div class="brand-lockup">
+      <img src="./images/freshly_logo.png" data-img-base="freshly_logo" onerror="freshlyHandleImageError(this, 'freshly_logo')" alt="FRESHLY" class="brand-cup" />
+      <div class="brand-titles">
+        <h1 class="brand-name">FRESHLY</h1>
+        <div class="brand-sub">PREMIER BEVERIDGE CO.</div>
       </div>
+    </div>
 
-      <div class="hero-sub-bar">
-        <div class="curr-pills" id="currBar">
-          <button class="curr-btn active" data-curr="EGP" onclick="setCurr('EGP')">EGP</button>
-          <button class="curr-btn" data-curr="USD" onclick="setCurr('USD')">USD</button>
-          <button class="curr-btn" data-curr="EUR" onclick="setCurr('EUR')">EUR</button>
-        </div>
-        <div class="mood-ribbon">Good Drinks... Good Mood</div>
-      </div>
+    <div class="lang-pills" id="posLangBar">
+      <button type="button" class="lang-pill" data-lang="ar">العربية</button>
+      <button type="button" class="lang-pill active" data-lang="en">EN</button>
+      <button type="button" class="lang-pill" data-lang="de">DE</button>
+      <button type="button" class="lang-pill" data-lang="fr">FR</button>
+      <button type="button" class="lang-pill" data-lang="ru">RU</button>
+    </div>
+
+    <div class="right-meta">
+      <div class="clock-pill" id="liveClockBox">Tue, Dec 1, 2026<br />12:20 AM</div>
+      <button type="button" class="icon-sq-btn" id="topSettingsBtn" title="Settings">⚙</button>
+      <button type="button" class="icon-sq-btn" id="topSyncBtn" title="Sync">⇄</button>
     </div>
   </header>
 
-  <main class="pos-workspace" id="posWorkspace">
-    <aside class="pos-cat-sidebar" id="posCatSidebar"></aside>
-    <section class="pos-center-panel">
-      <div class="search-toolbar">
-        <div class="search-input-wrap">
-          <span>🔍</span>
-          <input id="posSearchInput" type="search" placeholder="Search for product..." oninput="renderPosProducts()">
+  <!-- Full Pages Navigation -->
+  <nav class="pages-nav-bar" id="pagesNavBar">
+    <button type="button" class="page-nav-btn active" data-page="pos" id="navPagePos">🛒 POS Cashier</button>
+    <button type="button" class="page-nav-btn" data-page="home" id="navPageHome">🏠 Home & Room Search</button>
+    <button type="button" class="page-nav-btn" data-page="menu" id="navPageMenu">📋 Menu & Categories</button>
+    <button type="button" class="page-nav-btn" data-page="orders" id="navPageOrders">🧾 Orders & Expenses</button>
+    <button type="button" class="page-nav-btn" data-page="reports" id="navPageReports">📊 Shift & Reports</button>
+    <button type="button" class="page-nav-btn" data-page="settings" id="navPageSettings">⚙ Settings & Backup</button>
+  </nav>
+
+  <!-- PAGE 1: MAIN POS WORKSPACE -->
+  <section class="full-page-view active" id="page-pos">
+    <div class="pos-main">
+      <aside class="cat-sidebar" id="categorySidebar"></aside>
+
+      <section class="catalog-panel">
+        <div class="search-strip">
+          <input type="search" id="posSearchInput" class="pos-search" placeholder="Search for product..." />
+          <button type="button" class="view-toggle-btn" id="viewModeBtn" title="Toggle Grid/List">☰</button>
         </div>
-        <button class="view-toggle-btn" title="Toggle Grid/List" onclick="toggleGridView()">☰</button>
-      </div>
-      <div class="pos-products-grid" id="posProductsGrid"></div>
-    </section>
-    <aside class="pos-order-sidebar">
-      <div class="order-header-bar">
-        <span>🛒 <span id="lblCurrentOrder">Current Order</span></span>
-        <span style="font-size:11px;color:#fff5b8;">● Sync</span>
-      </div>
-      <div class="order-cols-strip">
-        <span>Item</span>
-        <span style="text-align:center;">Qty</span>
-        <span style="text-align:end;">Price</span>
-      </div>
-      <div class="order-customer-inputs">
-        <input id="posCustomerInput" placeholder="Room / Table">
-        <input id="posNoteInput" placeholder="Notes">
-      </div>
-      <div class="order-lines-scroll" id="posOrderLines"></div>
-      <div class="order-calc-box">
-        <div class="calc-row">
-          <span>🏷️ Discount</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <input id="posDiscountInput" type="number" min="0" value="0" oninput="renderPosOrder()">
-            <span id="discCurrTag">EGP</span>
+
+        <div class="quick-options-box" id="quickOptionsBox">
+          <div class="quick-opt-line">
+            <span class="quick-opt-lbl" id="lblQuickSize">Size/Platter:</span>
+            <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Small">Small</button>
+            <button type="button" class="opt-pill active" data-opt-type="size" data-opt-val="Medium">Medium</button>
+            <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Large">Large</button>
+            <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Platter S">Platter S</button>
+            <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Platter M">Platter M</button>
+            <button type="button" class="opt-pill" data-opt-type="size" data-opt-val="Platter L">Platter L</button>
+          </div>
+          <div class="quick-opt-line">
+            <span class="quick-opt-lbl" id="lblQuickTaste">Sugar/Ice:</span>
+            <button type="button" class="opt-pill active" data-opt-type="taste" data-opt-val="Normal Sugar · Normal Ice">Normal · Normal Ice</button>
+            <button type="button" class="opt-pill" data-opt-type="taste" data-opt-val="No Sugar · Normal Ice">No Sugar · Ice</button>
+            <button type="button" class="opt-pill" data-opt-type="taste" data-opt-val="Less Sugar · Extra Ice">Less Sugar · +Ice</button>
+            <button type="button" class="opt-pill" data-opt-type="taste" data-opt-val="No Ice">No Ice</button>
           </div>
         </div>
-        <div class="calc-row" style="margin-bottom:0;">
-          <span>％ Tax</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <input id="posTaxInput" type="number" min="0" value="0" oninput="renderPosOrder()">
-            <span id="taxCurrTag">EGP</span>
+
+        <div class="products-grid" id="productsGrid"></div>
+      </section>
+
+      <aside class="order-panel">
+        <div>
+          <div class="order-head">
+            <h2>🛒 <span id="currentOrderLabel">Current Order</span></h2>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <select id="orderCurrencySelect" class="form-inp" style="width:auto;padding:3px 7px;font-size:11px;">
+                <option value="EGP">EGP</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+              <span id="firebaseSyncBadge" style="font-size:11px;font-weight:800;color:#fff7b8;">● Live</span>
+            </div>
+          </div>
+
+          <div class="target-bar">
+            <input type="text" id="targetInput" class="target-input" value="" placeholder="Room / Table / Boat (Required)" />
+            <button type="button" class="hold-mini-btn" id="holdOrderBtn">Hold</button>
+          </div>
+          <div class="target-chips" id="targetChipsRow"></div>
+
+          <div class="order-lines" id="orderLinesList"></div>
+        </div>
+
+        <div>
+          <div class="summary-row">
+            <span id="discountLabel">🏷 Discount</span>
+            <div class="summary-input-wrap">
+              <input type="number" id="discountInput" class="summary-input" value="0" min="0" />
+              <span>EGP</span>
+            </div>
+          </div>
+
+          <div class="summary-row">
+            <span id="taxLabel">% Tax</span>
+            <div class="summary-input-wrap">
+              <input type="number" id="taxInput" class="summary-input" value="0" min="0" />
+              <span>EGP</span>
+            </div>
+          </div>
+
+          <div style="margin-top:8px;padding:7px 8px;border-radius:10px;background:rgba(3,44,63,0.72);border:1px solid rgba(242,190,41,0.45);">
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#fff7b8;cursor:pointer;">
+              <input type="checkbox" id="multiCurrencyToggle" />
+              <span id="multiCurrencyLabel">Multi-Currency Invoice (Split EGP / USD / EUR)</span>
+            </label>
+            <div id="multiCurrencyPanel" style="display:none;margin-top:6px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+                <div>
+                  <small style="display:block;font-size:10px;color:#d6f1fa;">EGP</small>
+                  <input type="number" id="splitEgpInput" class="form-inp" style="padding:4px 6px;font-size:11px;" min="0" step="0.01" value="0" />
+                </div>
+                <div>
+                  <small style="display:block;font-size:10px;color:#d6f1fa;">USD ($)</small>
+                  <input type="number" id="splitUsdInput" class="form-inp" style="padding:4px 6px;font-size:11px;" min="0" step="0.01" value="0" />
+                </div>
+                <div>
+                  <small style="display:block;font-size:10px;color:#d6f1fa;">EUR (€)</small>
+                  <input type="number" id="splitEurInput" class="form-inp" style="padding:4px 6px;font-size:11px;" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+              <div id="multiCurrencyStatus" style="margin-top:5px;font-size:11px;font-weight:800;color:#fff;">Paid: 0 EGP · Remaining: 0 EGP</div>
+            </div>
+          </div>
+
+          <div class="total-box">
+            <div class="total-label" id="totalLabel">Total</div>
+            <div class="total-val" id="grandTotalVal">0 EGP</div>
           </div>
         </div>
-      </div>
-      <div class="order-total-banner">
-        <span style="font-size:17px;">🪙 Total</span>
-        <span class="tot-amount" id="posTotalDisplay">0 EGP</span>
-      </div>
-    </aside>
-  </main>
+      </aside>
+    </div>
+  </section>
 
-  <main class="menu-workspace" id="menuWorkspace">
-    <div class="menu-banner-wrap">
-      <div class="menu-arch-banner">
-        <h2>Our Menu</h2>
-        <small>Choose your favorite drink</small>
+  <!-- PAGE 2: HOME, ROOM/TABLE/BOAT SEARCH & TODAY'S CHOICES -->
+  <section class="full-page-view" id="page-home">
+    <div class="page-card">
+      <h3>📊 Today Overview & Quick Search (Room / Table / Boat)</h3>
+      <div class="stat-grid" id="homeStatsGrid"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="text" id="roomSearchInput" class="form-inp" style="max-width:260px;" placeholder="Search room / table / boat / order ID..." />
+        <button type="button" class="action-pill-btn" id="roomSearchBtn">Search</button>
+        <button type="button" class="action-pill-btn" style="background:#475569;" id="roomSearchClearBtn">Clear</button>
+      </div>
+      <div id="roomSearchResultBox" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="page-card">
+      <h3>⭐ Today's Specials & Daily Choices</h3>
+      <div class="products-grid" id="homeDailyGrid"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: FULL MENU BROWSER -->
+  <section class="full-page-view" id="page-menu">
+    <div class="page-card">
+      <h3>📋 Menu & Categories Browser</h3>
+      <div class="subpage-tabs" id="menuPageCatTabs"></div>
+      <div class="products-grid" id="menuPageItemsGrid"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: FULL ORDERS, PAST SALES, HELD, QR PENDING & EXPENSES PAGE -->
+  <section class="full-page-view" id="page-orders">
+    <div class="page-card">
+      <h3>🕒 Add Past Sale (Room / Table / Boat)</h3>
+      <div class="form-row-grid">
+        <input type="text" id="pastSaleTarget" class="form-inp" placeholder="Room / Table / Boat (e.g. Room 104)" />
+        <select id="pastSaleItemSelect" class="form-inp"></select>
+        <input type="number" id="pastSaleQty" class="form-inp" min="1" value="1" placeholder="Qty" />
+        <input type="number" id="pastSalePrice" class="form-inp" min="0" step="0.01" placeholder="Unit Price" />
+        <select id="pastSaleCurrency" class="form-inp">
+          <option value="EGP">EGP</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+        </select>
+        <select id="pastSalePayment" class="form-inp">
+          <option value="Cash">Cash</option>
+          <option value="Visa">Visa</option>
+        </select>
+        <input type="datetime-local" id="pastSaleDate" class="form-inp" />
+        <button type="button" class="action-pill-btn" id="addPastSaleBtn">+ Add Past Sale</button>
       </div>
     </div>
-    <div id="menuCategoryContainer"></div>
-    <section id="menuOffersSection">
-      <div class="gold-ribbon-header">
-        <div class="gold-ribbon-pill">
-          <h3>★ Today's Offers</h3>
-          <small>Special prices for a limited time</small>
+
+    <div class="page-card">
+      <h3>⏳ Pending QR & Held Orders</h3>
+      <div id="ordersPagePendingBox"></div>
+    </div>
+
+    <div class="page-card">
+      <h3>💸 Expenses & Past Expenses (Editable / Deletable)</h3>
+      <div class="form-row-grid">
+        <input type="text" id="pageExpType" class="form-inp" placeholder="Expense Type (Materials / Petty / Personal)" />
+        <input type="number" id="pageExpAmt" class="form-inp" step="0.01" placeholder="Amount" />
+        <select id="pageExpCurrency" class="form-inp">
+          <option value="EGP">EGP</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+        </select>
+        <input type="datetime-local" id="pageExpDate" class="form-inp" />
+        <input type="text" id="pageExpNote" class="form-inp" placeholder="Note" />
+        <button type="button" class="action-pill-btn" id="pageAddExpBtn">+ Add Expense</button>
+      </div>
+      <div id="ordersPageExpensesBox"></div>
+    </div>
+
+    <div class="page-card">
+      <h3>📜 Completed & Past Orders Log (Editable / Deletable)</h3>
+      <div id="ordersPageHistoryBox"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 5: FULL SHIFT CLOSING, REPORTS & TOP SELLING ITEMS PAGE -->
+  <section class="full-page-view" id="page-reports">
+    <div class="page-card">
+      <h3>📊 Shift Closing, Currency Mode & Landscape PDF Report</h3>
+      <div class="form-row-grid no-print" style="margin-bottom:10px;">
+        <div>
+          <label style="font-size:11px;font-weight:800;">Report Currency Mode</label>
+          <select id="reportCurrencyMode" class="form-inp">
+            <option value="CONVERT_EGP">Convert All to EGP</option>
+            <option value="BREAKDOWN_CURRENCIES">Detailed by Currency (EGP / USD / EUR)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="action-pill-btn" style="background:#b45309;" id="reportsCloseShiftBtn">Close Shift</button>
+          <button type="button" class="action-pill-btn" id="reportsPrintLandscapeBtn">🖨 Print Landscape</button>
+          <button type="button" class="action-pill-btn" style="background:#0f766e;" id="reportsSavePdfBtn">📄 Save / Print PDF</button>
         </div>
       </div>
-      <div class="menu-offers-grid" id="menuOffersGrid"></div>
-    </section>
-    <div class="menu-offers-grid" id="menuFilteredGrid" style="margin-top:12px;"></div>
-  </main>
-
-  <footer class="bottom-dock">
-    <div class="pos-dock-grid" id="posBottomDock">
-      <button class="dock-tile" onclick="selectPosCat('ALL')"><span class="ico">🏠</span><span>Home</span></button>
-      <button class="dock-tile" onclick="openOrdersModal()"><span class="ico">📋</span><span>Orders</span></button>
-      <button class="dock-tile" onclick="openReportsModal()"><span class="ico">📊</span><span>Reports</span></button>
-      <button class="dock-tile" onclick="openSettingsModal()"><span class="ico">⚙️</span><span>Settings</span></button>
-      <button class="dock-tile" onclick="openPrintReceiptModal()"><span class="ico">🖨️</span><span>Print Bill</span></button>
-      <button class="dock-tile" onclick="completeCurrentOrder('Cash')"><span class="ico">💵</span><span>Cash</span></button>
-      <button class="dock-tile visa-tile" onclick="completeCurrentOrder('Visa')"><span class="ico" style="color:#fff;font-size:13px;font-weight:900;">VISA</span><span>Pay by Visa</span></button>
-      <button class="dock-tile complete-tile" onclick="completeCurrentOrder('Cash')"><span class="ico">✔</span><span>Complete Order</span></button>
+      <div class="stat-grid" id="reportsShiftStats"></div>
     </div>
 
-    <div class="menu-dock-grid" id="menuBottomDock" style="display:none;">
-      <button class="menu-dock-item" onclick="selectMenuCat('ALL'); window.scrollTo({top:0,behavior:'smooth'});"><span class="ico">🏠</span><span>Home</span></button>
-      <button class="menu-dock-item" onclick="openCustomerCartModal()"><span class="ico">🛒</span><span>My Order</span></button>
-      <button class="menu-dock-item" onclick="openTrackOrderModal()"><span class="ico">🕒</span><span>Track Order</span></button>
-      <button class="menu-dock-item" style="border:0;" onclick="openAboutBrandModal()"><span class="ico">ℹ️</span><span>About</span></button>
-      <button class="menu-cart-pill-btn" onclick="openCustomerCartModal()">🛒 <span id="menuCartBadge">0 · 0 EGP</span></button>
+    <div class="page-card">
+      <h3>🏆 Top Selling Items</h3>
+      <div id="reportsTopItemsBox"></div>
     </div>
+
+    <div class="page-card">
+      <h3>📅 Daily Sales & Expenses Breakdown</h3>
+      <div id="reportsDailyBreakdownBox"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: FULL SETTINGS, EXCHANGE RATES, BACKUP & AUDIT LOG PAGE -->
+  <section class="full-page-view" id="page-settings">
+    <div class="page-card">
+      <h3>💱 Exchange Rates & Brand Info</h3>
+      <div class="form-row-grid">
+        <div>
+          <label style="font-size:11px;font-weight:800;">1 USD = EGP</label>
+          <input type="number" id="usdRateInput" class="form-inp" step="0.01" value="50" />
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:800;">1 EUR = EGP</label>
+          <input type="number" id="eurRateInput" class="form-inp" step="0.01" value="54" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button type="button" class="action-pill-btn" id="saveRatesBtn">Save Rates</button>
+        </div>
+      </div>
+      <p style="font-size:12px;margin:6px 0 0 0;">Brand: <b>FRESHLY · PREMIER BEVERIDGE CO.</b> — RTDB: <code>freshly-pos-default-rtdb</code></p>
+    </div>
+
+    <div class="page-card">
+      <h3>💾 Backup & JSON Export / Import</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <button type="button" class="action-pill-btn" id="exportJsonBtn">Export JSON Backup</button>
+        <button type="button" class="action-pill-btn" style="background:#0f766e;" id="importJsonBtn">Import JSON</button>
+      </div>
+      <textarea id="backupJsonArea" rows="4" class="form-inp" placeholder="JSON backup data..."></textarea>
+    </div>
+
+    <div class="page-card">
+      <h3>📝 Audit Log</h3>
+      <div id="settingsAuditLogBox"></div>
+    </div>
+  </section>
+
+  <footer class="pos-dock">
+    <button type="button" class="dock-btn" id="dockHomeBtn"><span class="ico">🏠</span><span id="dockHomeTxt">Home</span></button>
+    <button type="button" class="dock-btn" id="dockOrdersBtn"><span class="ico">📋</span><span id="dockOrdersTxt">Orders</span> (<span id="pendingOrdersCount">0</span>)</button>
+    <button type="button" class="dock-btn" id="dockReportsBtn"><span class="ico">📊</span><span id="dockReportsTxt">Reports</span></button>
+    <button type="button" class="dock-btn" id="dockSettingsBtn"><span class="ico">⚙</span><span id="dockSettingsTxt">Settings</span></button>
+    <button type="button" class="dock-btn" id="dockPrintBtn"><span class="ico">🖨</span><span id="dockPrintTxt">Print Bill</span></button>
+    <button type="button" class="dock-btn" id="dockCashBtn"><span class="ico">💵</span><span id="dockCashTxt">Cash</span></button>
+    <button type="button" class="dock-btn visa-btn" id="dockVisaBtn"><span class="ico">💳</span><span id="dockVisaTxt">Pay by Visa</span></button>
+    <button type="button" class="dock-btn complete-btn" id="dockCompleteBtn"><span>✓</span><span id="dockCompleteTxt">Complete Order</span></button>
   </footer>
 
-  <div class="modal-bg" id="universalModal">
-    <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1.5px solid #cde9f7;padding-bottom:8px;">
-        <strong id="uModalTitle" style="font-size:16px;">FRESHLY</strong>
-        <button class="btn ghost" onclick="closeUModal()">✕</button>
+  <div class="modal-backdrop" id="posModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <strong id="posModalTitle">POS</strong>
+        <button type="button" class="modal-close" id="posModalClose">✕</button>
       </div>
-      <div id="uModalBody"></div>
+      <div id="posModalBody"></div>
     </div>
   </div>
 
+  <script src="./freshly-image-resolver.js"></script>
+  <script src="./freshly-pos-shift-orders-patch.js"></script>
   <script>
-    const FALLBACK_DRINK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="200" viewBox="0 0 240 200">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f7ff"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient>
-          <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
-        </defs>
-        <rect width="240" height="200" fill="url(#bg)"/>
-        <path d="M84 56 H156 L146 154 C145 161 140 166 133 166 H107 C100 166 95 161 94 154 Z" fill="url(#cup)" stroke="#ffffff" stroke-width="3"/>
-        <path d="M80 50 H160 L157 58 H83 Z" fill="#ffffff"/>
-        <path d="M132 50 L146 22" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
-        <text x="120" y="114" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#ffffff">FRESHLY</text>
-      </svg>`
-    );
-
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBMH6XnDvVzd_bRYdjq3AKWMq0IqP7F8WU",
-      authDomain: "freshly-pos.firebaseapp.com",
-      projectId: "freshly-pos",
-      storageBucket: "freshly-pos.firebasestorage.app",
-      messagingSenderId: "92150322225",
-      appId: "1:92150322225:web:ced60779ef510197863110",
-      databaseURL: "https://freshly-pos-default-rtdb.firebaseio.com"
+    const DB_URL = 'https://freshly-pos-default-rtdb.firebaseio.com';
+    const STORAGE_KEYS = {
+      orders: 'freshly_pos_completed_orders_v1',
+      holds: 'freshly_pos_held_targets_v1',
+      expenses: 'freshly_pos_shift_expenses_v1',
+      shifts: 'freshly_pos_closed_shifts_v1',
+      queue: 'freshly_pos_sync_queue_v1',
+      rates: 'freshly_pos_rates_v1',
+      audit: 'freshly_pos_audit_v1'
     };
 
-    const CATEGORIES = [
-      { id: "milkshake", thumb: "images/ms_mango.webp", names: { ar: "ميلك شيك", en: "Milkshakes", de: "Milchshakes", fr: "Milkshakes", ru: "Милкшейки" } },
-      { id: "iced_coffee", thumb: "images/ic_latte.jpg", names: { ar: "آيس كوفي", en: "Iced Coffee", de: "Eiskaffee", fr: "Café Glacé", ru: "Айс Кофе" } },
-      { id: "fresh_juice", thumb: "images/fj_orange.jpg", names: { ar: "عصائر فريش", en: "Fresh Juices", de: "Frische Säfte", fr: "Jus Frais", ru: "Свежие соки" } },
-      { id: "fruit_platters", thumb: "images/fp_large.webp", names: { ar: "أطباق فاكهة فريش", en: "Fruit Platters", de: "Obstteller", fr: "Assiettes Fruits", ru: "Фруктовые тарелки" } },
-      { id: "matcha", thumb: "images/mc_classic.jpg", names: { ar: "الماتشا", en: "Matcha", de: "Matcha", fr: "Matcha", ru: "Матча" } },
-      { id: "frappe", thumb: "images/fr_caramel.jpg", names: { ar: "فرابيه", en: "Frappe", de: "Frappé", fr: "Frappé", ru: "Фраппе" } },
-      { id: "iced_tea", thumb: "images/it_peach.jpg", names: { ar: "آيس تي", en: "Iced Tea", de: "Eistee", fr: "Thé Glacé", ru: "Айс Ти" } },
-      { id: "smoothie", thumb: "images/sm_mango.jpg", names: { ar: "سموزي", en: "Smoothies", de: "Smoothies", fr: "Smoothies", ru: "Смузи" } },
-      { id: "mojito", thumb: "images/mj_blue_ocean.jpg", names: { ar: "موهيتو", en: "Mojitos", de: "Mojitos", fr: "Mojitos", ru: "Мохито" } },
-      { id: "hot_drinks", thumb: "images/hd_latte.jpg", names: { ar: "مشروبات ساخنة", en: "Hot Drinks", de: "Heißgetränke", fr: "Boissons Chaudes", ru: "Горячие напитки" } },
-      { id: "soft_drinks", thumb: "images/sd_redbull_can.jpg", names: { ar: "سوفت درينكس", en: "Soft Drinks", de: "Softdrinks", fr: "Boissons Fraîches", ru: "Напитки" } },
-      { id: "asian_drinks", thumb: "images/ad_brown_sugar.webp", names: { ar: "مشروبات آسيوية", en: "Asian Drinks", de: "Asiatische Getränke", fr: "Boissons Asiatiques", ru: "Азиатские напитки" } },
-      { id: "energy_refresh", thumb: "images/en_mix_mango.jpg", names: { ar: "الطاقة والانتعاش", en: "Energy & Refreshment", de: "Energie", fr: "Énergie", ru: "Энергия" } }
+    const QUICK_TARGETS = [
+      'Table 01', 'Table 02', 'Table 03', 'Table 04',
+      'Room 101', 'Room 102', 'Room 205',
+      'Boat 01', 'Boat 02'
     ];
 
-    const RAW_ITEMS = [
-      ["ms_mango","milkshake",300,"ميلك شيك : مانجو","Mango Milkshake","images/ms_mango.webp"],
-      ["ms_strawberry","milkshake",300,"ميلك شيك : فراولة","Strawberry Shake","images/ms_strawberry.webp"],
-      ["ms_chocolate","milkshake",300,"ميلك شيك : شيكولاتة","Chocolate Milkshake","images/ms_chocolate.webp"],
-      ["ms_caramel","milkshake",300,"ميلك شيك : كراميل","Caramel Milkshake","images/ms_caramel.webp"],
-      ["ms_oreo","milkshake",300,"ميلك شيك : اوريو","Oreo Milkshake","images/ms_oreo.webp"],
-      ["ms_passion","milkshake",300,"ميلك شيك : باشون فروت","Passion Fruit Shake","images/ms_passion.webp"],
-      ["ms_kiwi","milkshake",300,"ميلك شيك : كيوي","Kiwi Milkshake","images/ms_kiwi.jpg"],
-      ["ms_pina","milkshake",300,"ميلك شيك : بينا كولادا","Pina Colada Shake","images/ms_pina.jpg"],
-      ["ms_pineapple","milkshake",300,"ميلك شيك : أناناس","Pineapple Shake","images/ms_pineapple.jpg"],
-      ["ms_blueberry","milkshake",300,"ميلك شيك : بلوبيري","Blueberry Shake","images/ms_blueberry.webp"],
-      ["ms_mixberry","milkshake",300,"ميلك شيك : ميكس بيري","Mix Berry Shake","images/ms_mixberry.jpg"],
-      ["ms_pistachio","milkshake",300,"ميلك شيك : بستاشيو","Pistachio Shake","images/ms_pistachio.webp"],
-      ["ms_lotus","milkshake",300,"ميلك شيك : لوتس","Lotus Shake","images/ms_lotus.webp"],
-      ["ic_pistachio","iced_coffee",300,"آيس كوفي : بستاشيو","Iced Pistachio Coffee","images/ic_pistachio.jpg"],
-      ["ic_caramel_hazelnut","iced_coffee",300,"آيس كوفي : كراميل بندق","Caramel Hazelnut Iced","images/ic_caramel_hazelnut.jpg"],
-      ["ic_mocha","iced_coffee",300,"آيس كوفي : آيس موكا","Iced Mocha","images/ic_mocha.jpg"],
-      ["ic_hazelnut","iced_coffee",300,"آيس كوفي : بندق","Iced Hazelnut Coffee","images/ic_hazelnut.jpg"],
-      ["ic_caramel","iced_coffee",300,"آيس كوفي : كراميل","Caramel Iced Coffee","images/ic_caramel.jpg"],
-      ["ic_classic","iced_coffee",300,"آيس كوفي : كلاسيك","Iced Coffee","images/ic_classic.jpg"],
-      ["ic_latte","iced_coffee",300,"آيس كوفي : آيس لاتيه","Iced Latte","images/ic_latte.jpg"],
-      ["ic_chocolate","iced_coffee",300,"آيس كوفي : شيكولاتة","Iced Chocolate Coffee","images/ic_chocolate.jpg"],
-      ["ic_spanish","iced_coffee",300,"آيس كوفي : آيس سبانيش لاتيه","Iced Spanish Latte","images/ic_spanish.jpg"],
-      ["fj_pomegranate","fresh_juice",300,"عصائر فريش : رمان","Pomegranate Juice","images/fj_pomegranate.jpg"],
-      ["fj_apple","fresh_juice",300,"عصائر فريش : تفاح","Apple Juice","images/fj_apple.jpg"],
-      ["fj_lemon_mint","fresh_juice",300,"عصائر فريش : ليمون نعناع","Lemon Mint Juice","images/fj_lemon_mint.jpg"],
-      ["fj_strawberry","fresh_juice",300,"عصائر فريش : فراولة","Strawberry Juice","images/fj_strawberry.jpg"],
-      ["fj_mango","fresh_juice",300,"عصائر فريش : مانجو","Mango Juice","images/fj_mango.jpg"],
-      ["fj_banana_milk","fresh_juice",300,"عصائر فريش : موز باللبن","Banana Milkshake","images/fj_banana_milk.jpg"],
-      ["fj_watermelon","fresh_juice",300,"عصائر فريش : بطيخ","Watermelon Juice","images/fj_watermelon.jpg"],
-      ["fj_orange","fresh_juice",300,"عصائر فريش : برتقال","Orange Juice","images/fj_orange.jpg"],
-      ["fj_cantaloupe","fresh_juice",300,"عصائر فريش : كانتلوب","Cantaloupe Juice","images/fj_cantaloupe.jpg"],
-      ["fp_small","fruit_platters",300,"اطباق فاكهة فريش : طبق صغير","Fruit Platter Small","images/fp_small.webp"],
-      ["fp_medium","fruit_platters",450,"اطباق فاكهة فريش : طبق وسط","Fruit Platter Medium","images/fp_medium.webp"],
-      ["fp_large","fruit_platters",600,"اطباق فاكهة فريش : طبق كبير","Fruit Cocktail Platter","images/fp_large.webp"],
-      ["mc_blueberry","matcha",300,"الماتشا : بلوبيري","Blueberry Matcha","images/mc_blueberry.jpg"],
-      ["mc_coconut","matcha",300,"الماتشا : جوز هند","Coconut Matcha","images/mc_coconut.jpg"],
-      ["mc_mango","matcha",300,"الماتشا : مانجو","Mango Matcha","images/mc_mango.jpg"],
-      ["mc_classic","matcha",300,"الماتشا : كلاسيك","Classic Matcha","images/mc_classic.jpg"],
-      ["mc_strawberry","matcha",300,"الماتشا : فراولة","Strawberry Matcha","images/mc_strawberry.jpg"],
-      ["mc_pistachio","matcha",300,"الماتشا : بستاشيو","Pistachio Matcha","images/mc_pistachio.jpg"],
-      ["mc_caramel","matcha",300,"الماتشا : كراميل","Caramel Matcha","images/mc_caramel.jpg"],
-      ["mc_vanilla","matcha",300,"الماتشا : فانيليا","Vanilla Matcha","images/mc_vanilla.jpg"],
-      ["mc_espresso","matcha",300,"الماتشا : اسبريسو","Espresso Matcha","images/mc_espresso.jpg"],
-      ["fr_caramel_cookies","frappe",300,"فرابيه : كراميل كوكيز","Caramel Cookies Frappe","images/fr_caramel_cookies.jpg"],
-      ["fr_oreo","frappe",300,"فرابيه : اوريو","Oreo Frappe","images/fr_oreo.jpg"],
-      ["fr_hazelnut","frappe",300,"فرابيه : بندق","Hazelnut Frappe","images/fr_hazelnut.jpg"],
-      ["fr_lotus","frappe",300,"فرابيه : لوتس","Lotus Frappe","images/fr_lotus.jpg"],
-      ["fr_classic","frappe",300,"فرابيه : كلاسيك","Classic Frappe","images/fr_classic.jpg"],
-      ["fr_caramel","frappe",300,"فرابيه : كراميل","Caramel Frappe","images/fr_caramel.jpg"],
-      ["fr_choc_hazelnut","frappe",300,"فرابيه : شيكولاتة بندق","Choc Hazelnut Frappe","images/fr_choc_hazelnut.jpg"],
-      ["fr_chocolate","frappe",300,"فرابيه : شيكولاتة","Chocolate Frappe","images/fr_chocolate.jpg"],
-      ["fr_pistachio","frappe",300,"فرابيه : بستاشيو","Pistachio Frappe","images/fr_pistachio.jpg"],
-      ["it_peach","iced_tea",300,"آيس تي : خوخ","Peach Iced Tea","images/it_peach.jpg"],
-      ["it_passion","iced_tea",300,"آيس تي : باشون فروت","Passion Fruit Iced Tea","images/it_passion.jpg"],
-      ["it_orange","iced_tea",300,"آيس تي : برتقال","Orange Iced Tea","images/it_orange.jpg"],
-      ["it_strawberry","iced_tea",300,"آيس تي : فراولة","Strawberry Iced Tea","images/it_strawberry.jpg"],
-      ["it_blueberry","iced_tea",300,"آيس تي : بلوبيري","Blueberry Iced Tea","images/it_blueberry.jpg"],
-      ["it_mango","iced_tea",300,"آيس تي : مانجو","Mango Iced Tea","images/it_mango.jpg"],
-      ["it_classic","iced_tea",300,"آيس تي : كلاسيك","Classic Iced Tea","images/it_classic.jpg"],
-      ["it_apple","iced_tea",300,"آيس تي : تفاح","Apple Iced Tea","images/it_apple.jpg"],
-      ["it_lemon","iced_tea",300,"آيس تي : ليمون","Lemon Iced Tea","images/it_lemon.jpg"],
-      ["sm_lemon_mint","smoothie",300,"سموزي : ليمون نعناع","Lemon Mint Smoothie","images/sm_lemon_mint.jpg"],
-      ["sm_banana","smoothie",300,"سموزي : موز","Banana Smoothie","images/sm_banana.jpg"],
-      ["sm_mango","smoothie",300,"سموزي : مانجو","Mango Smoothie","images/sm_mango.jpg"],
-      ["sm_watermelon","smoothie",300,"سموزي : بطيخ","Watermelon Smoothie","images/sm_watermelon.jpg"],
-      ["sm_cantaloupe","smoothie",300,"سموزي : كانتلوب","Cantaloupe Smoothie","images/sm_cantaloupe.jpg"],
-      ["sm_passion","smoothie",300,"سموزي : باشون فروت","Passion Fruit Smoothie","images/sm_passion.jpg"],
-      ["sm_strawberry","smoothie",300,"سموزي : فراولة","Strawberry Smoothie","images/sm_strawberry.jpg"],
-      ["sm_blueberry","smoothie",300,"سموزي : بلوبيري","Blueberry Smoothie","images/sm_blueberry.jpg"],
-      ["sm_peach","smoothie",300,"سموزي : خوخ","Peach Smoothie","images/sm_peach.jpg"],
-      ["sm_pineapple","smoothie",300,"سموزي : أناناس","Pineapple Juice","images/sm_pineapple.jpg"],
-      ["sm_kiwi_lemon_mint","smoothie",300,"سموزي : كيوي ليمون نعناع","Kiwi Smoothie","images/sm_kiwi_lemon_mint.jpg"],
-      ["sm_peach_orange","smoothie",300,"سموزي : خوخ برتقال","Peach Orange Smoothie","images/sm_peach_orange.jpg"],
-      ["sm_mixberry","smoothie",300,"سموزي : ميكس بيري","Mixberry Smoothie","images/sm_mixberry.jpg"],
-      ["sm_taste_of_love","smoothie",300,"سموزي : تيست اوف لوف","Taste Of Love","images/sm_taste_of_love.jpg"],
-      ["mj_classic","mojito",300,"موهيتو : كلاسيك","Classic Mojito","images/mj_classic.jpg"],
-      ["mj_orange","mojito",300,"موهيتو : برتقال","Orange Mojito","images/mj_orange.jpg"],
-      ["mj_mango","mojito",300,"موهيتو : مانجو","Mango Mojito","images/mj_mango.jpg"],
-      ["mj_strawberry","mojito",300,"موهيتو : فراولة","Strawberry Mojito","images/mj_strawberry.jpg"],
-      ["mj_peach","mojito",300,"موهيتو : خوخ","Peach Mojito","images/mj_peach.jpg"],
-      ["mj_blueberry","mojito",300,"موهيتو : بلوبيري","Blueberry Mojito","images/mj_blueberry.jpg"],
-      ["mj_pineapple","mojito",300,"موهيتو : أناناس","Pineapple Mojito","images/mj_pineapple.webp"],
-      ["mj_kiwi","mojito",300,"موهيتو : كيوي","Kiwi Mojito","images/mj_kiwi.jpg"],
-      ["mj_blue_ocean","mojito",300,"موهيتو : بلو اوشن","Blue Ocean Mojito","images/mj_blue_ocean.jpg"],
-      ["mj_red_bull","mojito",300,"موهيتو : ريد بول","Red Bull Mojito","images/mj_red_bull.jpg"],
-      ["mj_red_sea","mojito",300,"موهيتو : ريد سي","Red Sea Mojito","images/mj_red_sea.jpg"],
-      ["mj_winter_light","mojito",300,"موهيتو : وينتر لايت","Winter Light Mojito","images/mj_winter_light.jpg"],
-      ["hd_turkish","hot_drinks",200,"مشروبات ساخنة : قهوة تركي","Turkish Coffee","images/hd_turkish.jpg"],
-      ["hd_french","hot_drinks",300,"مشروبات ساخنة : قهوة فرنساوي","French Coffee","images/hd_french.jpg"],
-      ["hd_spanish_latte","hot_drinks",300,"مشروبات ساخنة : سبانيش لاتيه","Spanish Latte","images/hd_spanish_latte.jpg"],
-      ["hd_pistachio_latte","hot_drinks",300,"مشروبات ساخنة : بستاشيو لاتيه","Pistachio Latte","images/hd_pistachio_latte.jpg"],
-      ["hd_double_macchiato","hot_drinks",300,"مشروبات ساخنة : دبل ميكاتو","Double Macchiato","images/hd_double_macchiato.jpg"],
-      ["hd_latte","hot_drinks",300,"مشروبات ساخنة : لاتيه","Latte Coffee","images/hd_latte.jpg"],
-      ["hd_cappuccino","hot_drinks",300,"مشروبات ساخنة : كابتشينو","Cappuccino","images/hd_cappuccino.jpg"],
-      ["hd_american","hot_drinks",300,"مشروبات ساخنة : امريكان كوفي","American Coffee","images/hd_american.jpg"],
-      ["hd_caramel_latte","hot_drinks",300,"مشروبات ساخنة : لاتيه كراميل","Caramel Coffee","images/hd_caramel_latte.jpg"],
-      ["hd_hot_matcha","hot_drinks",300,"مشروبات ساخنة : هوت ماتشا","Hot Matcha","images/hd_hot_matcha.jpg"],
-      ["hd_hot_chocolate","hot_drinks",300,"مشروبات ساخنة : شوكولاتة ساخنة","Hot Chocolate","images/hd_hot_chocolate.jpg"],
-      ["sd_nescafe_can","soft_drinks",300,"سوفت درينكس : كانز نسكافيه","Nescafe Can","images/sd_nescafe_can.jpg"],
-      ["sd_lipton_can","soft_drinks",300,"سوفت درينكس : كانز ليبتون آيس تي","Lipton Iced Tea Can","images/sd_lipton_can.jpg"],
-      ["sd_redbull_can","soft_drinks",300,"سوفت درينكس : كانز ريد بول","Red Bull Can","images/sd_redbull_can.jpg"],
-      ["sd_coke_triple","soft_drinks",300,"سوفت درينكس : كوكاكولا تريبل زيرو","Coca-Cola Triple Zero","images/sd_coke_triple.jpg"],
-      ["sd_coke_coffee","soft_drinks",300,"سوفت درينكس : كوكاكولا كوفي","Coca-Cola Coffee","images/sd_coke_coffee.jpg"],
-      ["sd_pepsi_zero","soft_drinks",300,"سوفت درينكس : بيبسي زيرو","Pepsi Zero","images/sd_pepsi_zero.jpg"],
-      ["sd_pringles","soft_drinks",300,"سوفت درينكس : برنجلز","Pringles","images/sd_pringles.jpg"],
-      ["ad_brown_sugar","asian_drinks",300,"مشروبات آسيوية : براون شوجر","Brown Sugar Milk Tea","images/ad_brown_sugar.webp"],
-      ["ad_milk_tea","asian_drinks",300,"مشروبات آسيوية : ميلك تي","Milk Tea","images/ad_milk_tea.webp"],
-      ["ad_tiger_milk_tea","asian_drinks",300,"مشروبات آسيوية : تايجر ميلك تي","Tiger Milk Tea","images/ad_tiger_milk_tea.webp"],
-      ["ad_taro_milk_tea","asian_drinks",300,"مشروبات آسيوية : تارو ميلك تي","Taro Milk Tea","images/ad_taro_milk_tea.webp"],
-      ["en_mix_mango","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس مانجو","Energy Mix Mango","images/en_mix_mango.jpg"],
-      ["en_mix_hazelnut","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس بندق","Energy Mix Hazelnut","images/en_mix_hazelnut.webp"],
-      ["en_mix_classic","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس كلاسيك","Energy Mix Classic","images/en_mix_classic.webp"]
+    const CATEGORIES_DATA = [
+      { id: 'milkshake', names: { ar: 'ميلك شيك', en: 'Milkshake', de: 'Milchshake', fr: 'Milkshake', ru: 'Милкшейк' } },
+      { id: 'iced_coffee', names: { ar: 'آيس كوفي', en: 'Iced Coffee', de: 'Eiskaffee', fr: 'Café Glacé', ru: 'Айс Кофе' } },
+      { id: 'fresh_juice', names: { ar: 'عصائر فريش', en: 'Fresh Juices', de: 'Frische Säfte', fr: 'Jus Frais', ru: 'Свежие соки' } },
+      { id: 'fruit_platters', names: { ar: 'أطباق فاكهة فريش', en: 'Fruit Platters', de: 'Obstteller', fr: 'Assiettes Fruits', ru: 'Фруктовые тарелки' } },
+      { id: 'matcha', names: { ar: 'الماتشا', en: 'Matcha', de: 'Matcha', fr: 'Matcha', ru: 'Матча' } },
+      { id: 'frappe', names: { ar: 'فرابيه', en: 'Frappe', de: 'Frappé', fr: 'Frappé', ru: 'Фраппе' } },
+      { id: 'iced_tea', names: { ar: 'آيس تي', en: 'Iced Tea', de: 'Eistee', fr: 'Thé Glacé', ru: 'Айс Ти' } },
+      { id: 'smoothie', names: { ar: 'سموزي', en: 'Smoothie', de: 'Smoothie', fr: 'Smoothie', ru: 'Смузи' } },
+      { id: 'mojito', names: { ar: 'موهيتو', en: 'Mojito', de: 'Mojito', fr: 'Mojito', ru: 'Мохито' } },
+      { id: 'hot_drinks', names: { ar: 'مشروبات ساخنة', en: 'Hot Drinks', de: 'Heißgetränke', fr: 'Boissons Chaudes', ru: 'Горячие напитки' } },
+      { id: 'soft_drinks', names: { ar: 'سوفت درينكس', en: 'Soft Drinks', de: 'Softdrinks', fr: 'Boissons Fraîches', ru: 'Напитки' } },
+      { id: 'asian_drinks', names: { ar: 'مشروبات آسيوية', en: 'Asian Drinks', de: 'Asiatische Getränke', fr: 'Boissons Asiatiques', ru: 'Азиатские напитки' } },
+      { id: 'energy_refresh', names: { ar: 'الطاقة والانتعاش', en: 'Energy & Refreshment', de: 'Energie', fr: 'Énergie', ru: 'Энергия' } },
     ];
 
-    const OFFER_IDS = new Set([
-      "fj_orange", "sm_mango", "ms_strawberry", "sm_pineapple",
-      "sm_kiwi_lemon_mint", "fj_banana_milk", "ms_chocolate", "fp_large"
-    ]);
+    const RAW_ITEMS_DATA = [
+      { id: 'ms_mango', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : مانجو', en: 'Milkshake : Mango', de: 'Milchshake : Mango', fr: 'Milkshake : Mangue', ru: 'Милкшейк : Манго' },
+      { id: 'ms_strawberry', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : فراولة', en: 'Milkshake : Strawberry', de: 'Milchshake : Erdbeere', fr: 'Milkshake : Fraise', ru: 'Милкшейк : Клубника' },
+      { id: 'ms_chocolate', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : شيكولاتة', en: 'Milkshake : Chocolate', de: 'Milchshake : Schokolade', fr: 'Milkshake : Chocolat', ru: 'Милкшейк : Шоколад' },
+      { id: 'ms_caramel', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : كراميل', en: 'Milkshake : Caramel', de: 'Milchshake : Karamell', fr: 'Milkshake : Caramel', ru: 'Милкшейк : Карамель' },
+      { id: 'ms_oreo', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : اوريو', en: 'Milkshake : Oreo', de: 'Milchshake : Oreo', fr: 'Milkshake : Oreo', ru: 'Милкшейк : Орео' },
+      { id: 'ms_passion', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : باشون فروت', en: 'Milkshake : Passion Fruit', de: 'Milchshake : Maracuja', fr: 'Milkshake : Fruit de la Passion', ru: 'Милкшейк : Маракуйя' },
+      { id: 'ms_kiwi', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : كيوي', en: 'Milkshake : Kiwi', de: 'Milchshake : Kiwi', fr: 'Milkshake : Kiwi', ru: 'Милкшейк : Киви' },
+      { id: 'ms_pina', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : بينا كولادا', en: 'Milkshake : Pina Colada', de: 'Milchshake : Piña Colada', fr: 'Milkshake : Piña Colada', ru: 'Милкшейк : Пина Колада' },
+      { id: 'ms_pineapple', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : أناناس', en: 'Milkshake : Pineapple', de: 'Milchshake : Ananas', fr: 'Milkshake : Ananas', ru: 'Милкшейк : Ананас' },
+      { id: 'ms_blueberry', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : بلوبيري', en: 'Milkshake : Blueberry', de: 'Milchshake : Blaubeere', fr: 'Milkshake : Myrtille', ru: 'Милкшейк : Черника' },
+      { id: 'ms_mixberry', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : ميكس بيري', en: 'Milkshake : Mix Berry', de: 'Milchshake : Beerenmix', fr: 'Milkshake : Fruits Rouges', ru: 'Милкшейк : Ягодный микс' },
+      { id: 'ms_pistachio', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : بستاشيو', en: 'Milkshake : Pistachio', de: 'Milchshake : Pistazie', fr: 'Milkshake : Pistache', ru: 'Милкшейк : Фисташка' },
+      { id: 'ms_lotus', categoryId: 'milkshake', priceEGP: 300, ar: 'ميلك شيك : لوتس', en: 'Milkshake : Lotus', de: 'Milchshake : Lotus', fr: 'Milkshake : Lotus', ru: 'Милкшейк : Лотус' },
+      { id: 'ic_pistachio', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : بستاشيو', en: 'Iced Coffee : Pistachio', de: 'Eiskaffee : Pistazie', fr: 'Café Glacé : Pistache', ru: 'Айс Кофе : Фисташка' },
+      { id: 'ic_caramel_hazelnut', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : كراميل بندق', en: 'Iced Coffee : Caramel Hazelnut', de: 'Eiskaffee : Karamell Haselnuss', fr: 'Café Glacé : Caramel Noisette', ru: 'Айс Кофе : Карамель и фундук' },
+      { id: 'ic_mocha', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : آيس موكا', en: 'Iced Coffee : Iced Mocha', de: 'Eiskaffee : Eis-Mokka', fr: 'Café Glacé : Moka Glacé', ru: 'Айс Кофе : Айс Мокко' },
+      { id: 'ic_hazelnut', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : بندق', en: 'Iced Coffee : Hazelnut', de: 'Eiskaffee : Haselnuss', fr: 'Café Glacé : Noisette', ru: 'Айс Кофе : Фундук' },
+      { id: 'ic_caramel', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : كراميل', en: 'Iced Coffee : Caramel', de: 'Eiskaffee : Karamell', fr: 'Café Glacé : Caramel', ru: 'Айс Кофе : Карамель' },
+      { id: 'ic_classic', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : كلاسيك', en: 'Iced Coffee : Classic', de: 'Eiskaffee : Klassisch', fr: 'Café Glacé : Classique', ru: 'Айс Кофе : Классический' },
+      { id: 'ic_latte', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : آيس لاتيه', en: 'Iced Coffee : Iced Latte', de: 'Eiskaffee : Eis-Latte', fr: 'Café Glacé : Latte Glacé', ru: 'Айс Кофе : Айс Латте' },
+      { id: 'ic_chocolate', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : شيكولاتة', en: 'Iced Coffee : Chocolate', de: 'Eiskaffee : Schokolade', fr: 'Café Glacé : Chocolat', ru: 'Айс Кофе : Шоколад' },
+      { id: 'ic_spanish', categoryId: 'iced_coffee', priceEGP: 300, ar: 'آيس كوفي : آيس سبانيش لاتيه', en: 'Iced Coffee : Iced Spanish Latte', de: 'Eiskaffee : Spanischer Eis-Latte', fr: 'Café Glacé : Latte Espagnol Glacé', ru: 'Айс Кофе : Испанский Айс Латте' },
+      { id: 'fj_pomegranate', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : رمان', en: 'Fresh Juices : Pomegranate', de: 'Frische Säfte : Granatapfel', fr: 'Jus Frais : Grenade', ru: 'Свежие соки : Гранат' },
+      { id: 'fj_apple', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : تفاح', en: 'Fresh Juices : Apple', de: 'Frische Säfte : Apfel', fr: 'Jus Frais : Pomme', ru: 'Свежие соки : Яблоко' },
+      { id: 'fj_lemon_mint', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : ليمون نعناع', en: 'Fresh Juices : Lemon Mint', de: 'Frische Säfte : Zitrone Minze', fr: 'Jus Frais : Citron Menthe', ru: 'Свежие соки : Лимон и мята' },
+      { id: 'fj_strawberry', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : فراولة', en: 'Fresh Juices : Strawberry', de: 'Frische Säfte : Erdbeere', fr: 'Jus Frais : Fraise', ru: 'Свежие соки : Клубника' },
+      { id: 'fj_mango', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : مانجو', en: 'Fresh Juices : Mango', de: 'Frische Säfte : Mango', fr: 'Jus Frais : Mangue', ru: 'Свежие соки : Манго' },
+      { id: 'fj_banana_milk', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : موز باللبن', en: 'Fresh Juices : Banana with Milk', de: 'Frische Säfte : Banane mit Milch', fr: 'Jus Frais : Banane au Lait', ru: 'Свежие соки : Банан с молоком' },
+      { id: 'fj_watermelon', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : بطيخ', en: 'Fresh Juices : Watermelon', de: 'Frische Säfte : Wassermelone', fr: 'Jus Frais : Pastèque', ru: 'Свежие соки : Арбуз' },
+      { id: 'fj_orange', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : برتقال', en: 'Fresh Juices : Orange', de: 'Frische Säfte : Orange', fr: 'Jus Frais : Orange', ru: 'Свежие соки : Апельсин' },
+      { id: 'fj_cantaloupe', categoryId: 'fresh_juice', priceEGP: 300, ar: 'عصائر فريش : كانتلوب', en: 'Fresh Juices : Cantaloupe', de: 'Frische Säfte : Honigmelone', fr: 'Jus Frais : Melon', ru: 'Свежие соки : Дыня' },
+      { id: 'fp_small', categoryId: 'fruit_platters', priceEGP: 300, ar: 'اطباق فاكهة فريش : طبق صغير', en: 'Fruit Platters : Small Plate', de: 'Obstteller : Kleiner Teller', fr: 'Assiettes de Fruits : Petite Assiette', ru: 'Фруктовые тарелки : Малая тарелка' },
+      { id: 'fp_medium', categoryId: 'fruit_platters', priceEGP: 450, ar: 'اطباق فاكهة فريش : طبق وسط', en: 'Fruit Platters : Medium Plate', de: 'Obstteller : Mittlerer Teller', fr: 'Assiettes de Fruits : Moyenne Assiette', ru: 'Фруктовые тарелки : Средняя тарелка' },
+      { id: 'fp_large', categoryId: 'fruit_platters', priceEGP: 600, ar: 'اطباق فاكهة فريش : طبق كبير', en: 'Fruit Platters : Large Plate', de: 'Obstteller : Großer Teller', fr: 'Assiettes de Fruits : Grande Assiette', ru: 'Фруктовые тарелки : Большая тарелка' },
+      { id: 'mc_blueberry', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : بلوبيري', en: 'Matcha : Blueberry', de: 'Matcha : Blaubeere', fr: 'Matcha : Myrtille', ru: 'Матча : Черника' },
+      { id: 'mc_coconut', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : جوز هند', en: 'Matcha : Coconut', de: 'Matcha : Kokosnuss', fr: 'Matcha : Noix de Coco', ru: 'Матча : Кокос' },
+      { id: 'mc_mango', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : مانجو', en: 'Matcha : Mango', de: 'Matcha : Mango', fr: 'Matcha : Mangue', ru: 'Матча : Манго' },
+      { id: 'mc_classic', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : كلاسيك', en: 'Matcha : Classic', de: 'Matcha : Klassisch', fr: 'Matcha : Classique', ru: 'Матча : Классический' },
+      { id: 'mc_strawberry', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : فراولة', en: 'Matcha : Strawberry', de: 'Matcha : Erdbeere', fr: 'Matcha : Fraise', ru: 'Матча : Клубника' },
+      { id: 'mc_pistachio', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : بستاشيو', en: 'Matcha : Pistachio', de: 'Matcha : Pistazie', fr: 'Matcha : Pistache', ru: 'Матча : Фисташка' },
+      { id: 'mc_caramel', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : كراميل', en: 'Matcha : Caramel', de: 'Matcha : Karamell', fr: 'Matcha : Caramel', ru: 'Матча : Карамель' },
+      { id: 'mc_vanilla', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : فانيليا', en: 'Matcha : Vanilla', de: 'Matcha : Vanille', fr: 'Matcha : Vanille', ru: 'Матча : Ваниль' },
+      { id: 'mc_espresso', categoryId: 'matcha', priceEGP: 300, ar: 'الماتشا : اسبريسو', en: 'Matcha : Espresso', de: 'Matcha : Espresso', fr: 'Matcha : Espresso', ru: 'Матча : Эспрессо' },
+      { id: 'fr_caramel_cookies', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : كراميل كوكيز', en: 'Frappe : Caramel Cookies', de: 'Frappé : Karamell-Kekse', fr: 'Frappé : Biscuits Caramel', ru: 'Фраппе : Карамельное печенье' },
+      { id: 'fr_oreo', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : اوريو', en: 'Frappe : Oreo', de: 'Frappé : Oreo', fr: 'Frappé : Oreo', ru: 'Фраппе : Орео' },
+      { id: 'fr_hazelnut', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : بندق', en: 'Frappe : Hazelnut', de: 'Frappé : Haselnuss', fr: 'Frappé : Noisette', ru: 'Фраппе : Фундук' },
+      { id: 'fr_lotus', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : لوتس', en: 'Frappe : Lotus', de: 'Frappé : Lotus', fr: 'Frappé : Lotus', ru: 'Фраппе : Лотус' },
+      { id: 'fr_classic', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : كلاسيك', en: 'Frappe : Classic', de: 'Frappé : Klassisch', fr: 'Frappé : Classique', ru: 'Фраппе : Классический' },
+      { id: 'fr_caramel', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : كراميل', en: 'Frappe : Caramel', de: 'Frappé : Karamell', fr: 'Frappé : Caramel', ru: 'Фраппе : Карамель' },
+      { id: 'fr_choc_hazelnut', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : شيكولاتة بندق', en: 'Frappe : Chocolate Hazelnut', de: 'Frappé : Schoko-Haselnuss', fr: 'Frappé : Chocolat Noisette', ru: 'Фраппе : Шоколад и фундук' },
+      { id: 'fr_chocolate', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : شيكولاتة', en: 'Frappe : Chocolate', de: 'Frappé : Schokolade', fr: 'Frappé : Chocolat', ru: 'Фраппе : Шоколад' },
+      { id: 'fr_pistachio', categoryId: 'frappe', priceEGP: 300, ar: 'فرابيه : بستاشيو', en: 'Frappe : Pistachio', de: 'Frappé : Pistazie', fr: 'Frappé : Pistache', ru: 'Фраппе : Фисташка' },
+      { id: 'it_peach', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : خوخ', en: 'Iced Tea : Peach', de: 'Eistee : Pfirsich', fr: 'Thé Glacé : Pêche', ru: 'Айс Ти : Персик' },
+      { id: 'it_passion', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : باشون فروت', en: 'Iced Tea : Passion Fruit', de: 'Eistee : Maracuja', fr: 'Thé Glacé : Fruit de la Passion', ru: 'Айс Ти : Маракуйя' },
+      { id: 'it_orange', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : برتقال', en: 'Iced Tea : Orange', de: 'Eistee : Orange', fr: 'Thé Glacé : Orange', ru: 'Айс Ти : Апельсин' },
+      { id: 'it_strawberry', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : فراولة', en: 'Iced Tea : Strawberry', de: 'Eistee : Erdbeere', fr: 'Thé Glacé : Fraise', ru: 'Айс Ти : Клубника' },
+      { id: 'it_blueberry', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : بلوبيري', en: 'Iced Tea : Blueberry', de: 'Eistee : Blaubeere', fr: 'Thé Glacé : Myrtille', ru: 'Айс Ти : Черника' },
+      { id: 'it_mango', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : مانجو', en: 'Iced Tea : Mango', de: 'Eistee : Mango', fr: 'Thé Glacé : Mangue', ru: 'Айс Ти : Манго' },
+      { id: 'it_classic', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : كلاسيك', en: 'Iced Tea : Classic', de: 'Eistee : Klassisch', fr: 'Thé Glacé : Classique', ru: 'Айс Ти : Классический' },
+      { id: 'it_apple', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : تفاح', en: 'Iced Tea : Apple', de: 'Eistee : Apfel', fr: 'Thé Glacé : Pomme', ru: 'Айс Ти : Яблоко' },
+      { id: 'it_lemon', categoryId: 'iced_tea', priceEGP: 300, ar: 'آيس تي : ليمون', en: 'Iced Tea : Lemon', de: 'Eistee : Zitrone', fr: 'Thé Glacé : Citron', ru: 'Айс Ти : Лимон' },
+      { id: 'sm_lemon_mint', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : ليمون نعناع', en: 'Smoothie : Lemon Mint', de: 'Smoothie : Zitrone Minze', fr: 'Smoothie : Citron Menthe', ru: 'Смузи : Лимон и мята' },
+      { id: 'sm_banana', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : موز', en: 'Smoothie : Banana', de: 'Smoothie : Banane', fr: 'Smoothie : Banane', ru: 'Смузи : Банан' },
+      { id: 'sm_mango', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : مانجو', en: 'Smoothie : Mango', de: 'Smoothie : Mango', fr: 'Smoothie : Mangue', ru: 'Смузи : Манго' },
+      { id: 'sm_watermelon', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : بطيخ', en: 'Smoothie : Watermelon', de: 'Smoothie : Wassermelone', fr: 'Smoothie : Pastèque', ru: 'Смузи : Арбуз' },
+      { id: 'sm_cantaloupe', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : كانتلوب', en: 'Smoothie : Cantaloupe', de: 'Smoothie : Honigmelone', fr: 'Smoothie : Melon', ru: 'Смузи : Дыня' },
+      { id: 'sm_passion', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : باشون فروت', en: 'Smoothie : Passion Fruit', de: 'Smoothie : Maracuja', fr: 'Smoothie : Fruit de la Passion', ru: 'Смузи : Маракуйя' },
+      { id: 'sm_strawberry', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : فراولة', en: 'Smoothie : Strawberry', de: 'Smoothie : Erdbeere', fr: 'Smoothie : Fraise', ru: 'Смузи : Клубника' },
+      { id: 'sm_blueberry', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : بلوبيري', en: 'Smoothie : Blueberry', de: 'Smoothie : Blaubeere', fr: 'Smoothie : Myrtille', ru: 'Смузи : Черника' },
+      { id: 'sm_peach', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : خوخ', en: 'Smoothie : Peach', de: 'Smoothie : Pfirsich', fr: 'Smoothie : Pêche', ru: 'Смузи : Персик' },
+      { id: 'sm_pineapple', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : أناناس', en: 'Smoothie : Pineapple', de: 'Smoothie : Ananas', fr: 'Smoothie : Ananas', ru: 'Смузи : Ананас' },
+      { id: 'sm_kiwi_lemon_mint', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : كيوي ليمون نعناع', en: 'Smoothie : Kiwi Lemon Mint', de: 'Smoothie : Kiwi Zitrone Minze', fr: 'Smoothie : Kiwi Citron Menthe', ru: 'Смузи : Киви, лимон и мята' },
+      { id: 'sm_peach_orange', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : خوخ برتقال', en: 'Smoothie : Peach Orange', de: 'Smoothie : Pfirsich Orange', fr: 'Smoothie : Pêche Orange', ru: 'Смузи : Персик и апельсин' },
+      { id: 'sm_mixberry', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : ميكس بيري', en: 'Smoothie : Mixberry', de: 'Smoothie : Beerenmix', fr: 'Smoothie : Fruits Rouges', ru: 'Смузи : Ягодный микс' },
+      { id: 'sm_taste_of_love', categoryId: 'smoothie', priceEGP: 300, ar: 'سموزي : تيست اوف لوف', en: 'Smoothie : Taste Of Love', de: 'Smoothie : Geschmack der Liebe', fr: "Smoothie : Saveur d'Amour", ru: 'Смузи : Вкус любви' },
+      { id: 'mj_classic', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : كلاسيك', en: 'Mojito : Classic', de: 'Mojito : Klassisch', fr: 'Mojito : Classique', ru: 'Мохито : Классический' },
+      { id: 'mj_orange', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : برتقال', en: 'Mojito : Orange', de: 'Mojito : Orange', fr: 'Mojito : Orange', ru: 'Мохито : Апельсин' },
+      { id: 'mj_mango', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : مانجو', en: 'Mojito : Mango', de: 'Mojito : Mango', fr: 'Mojito : Mangue', ru: 'Мохито : Манго' },
+      { id: 'mj_strawberry', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : فراولة', en: 'Mojito : Strawberry', de: 'Mojito : Erdbeere', fr: 'Mojito : Fraise', ru: 'Мохито : Клубника' },
+      { id: 'mj_peach', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : خوخ', en: 'Mojito : Peach', de: 'Mojito : Pfirsich', fr: 'Mojito : Pêche', ru: 'Мохито : Персик' },
+      { id: 'mj_blueberry', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : بلوبيري', en: 'Mojito : Blueberry', de: 'Mojito : Blaubeere', fr: 'Mojito : Myrtille', ru: 'Мохито : Черника' },
+      { id: 'mj_pineapple', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : أناناس', en: 'Mojito : Pineapple', de: 'Mojito : Ananas', fr: 'Mojito : Ananas', ru: 'Мохито : Ананас' },
+      { id: 'mj_kiwi', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : كيوي', en: 'Mojito : Kiwi', de: 'Mojito : Kiwi', fr: 'Mojito : Kiwi', ru: 'Мохито : Киви' },
+      { id: 'mj_blue_ocean', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : بلو اوشن', en: 'Mojito : Blue Ocean', de: 'Mojito : Blauer Ozean', fr: 'Mojito : Océan Bleu', ru: 'Мохито : Голубой океан' },
+      { id: 'mj_red_bull', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : ريد بول', en: 'Mojito : Red Bull', de: 'Mojito : Red Bull', fr: 'Mojito : Red Bull', ru: 'Мохито : Ред Булл' },
+      { id: 'mj_red_sea', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : ريد سي', en: 'Mojito : Red Sea Mojito', de: 'Mojito : Rotes-Meer-Mojito', fr: 'Mojito : Mojito Mer Rouge', ru: 'Мохито : Мохито Красное море' },
+      { id: 'mj_winter_light', categoryId: 'mojito', priceEGP: 300, ar: 'موهيتو : وينتر لايت', en: 'Mojito : Winter light Mojito', de: 'Mojito : Winter-Light-Mojito', fr: 'Mojito : Mojito Hiver Léger', ru: 'Мохито : Зимний лёгкий мохито' },
+      { id: 'hd_turkish', categoryId: 'hot_drinks', priceEGP: 200, ar: 'مشروبات ساخنة : قهوة تركي', en: 'Hot Drinks : Turkish Coffee', de: 'Heißgetränke : Türkischer Kaffee', fr: 'Boissons Chaudes : Café Turc', ru: 'Горячие напитки : Турецкий кофе' },
+      { id: 'hd_french', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : قهوة فرنساوي', en: 'Hot Drinks : French Coffee', de: 'Heißgetränke : Französischer Kaffee', fr: 'Boissons Chaudes : Café Français', ru: 'Горячие напитки : Французский кофе' },
+      { id: 'hd_spanish_latte', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : سبانيش لاتيه', en: 'Hot Drinks : Spanish Latte', de: 'Heißgetränke : Spanischer Latte', fr: 'Boissons Chaudes : Latte Espagnol', ru: 'Горячие напитки : Испанский латте' },
+      { id: 'hd_pistachio_latte', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : بستاشيو لاتيه', en: 'Hot Drinks : Pistachio Latte', de: 'Heißgetränke : Pistazien-Latte', fr: 'Boissons Chaudes : Latte Pistache', ru: 'Горячие напитки : Фисташковый латте' },
+      { id: 'hd_double_macchiato', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : دبل ميكاتو', en: 'Hot Drinks : Double Macchiato', de: 'Heißgetränke : Doppelter Macchiato', fr: 'Boissons Chaudes : Double Macchiato', ru: 'Горячие напитки : Двойной макиато' },
+      { id: 'hd_latte', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : لاتيه', en: 'Hot Drinks : Caffè Latte', de: 'Heißgetränke : Caffè Latte', fr: 'Boissons Chaudes : Café Latte', ru: 'Горячие напитки : Кафе Латте' },
+      { id: 'hd_cappuccino', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : كابتشينو', en: 'Hot Drinks : Cappuccino', de: 'Heißgetränke : Cappuccino', fr: 'Boissons Chaudes : Cappuccino', ru: 'Горячие напитки : Капучино' },
+      { id: 'hd_american', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : امريكان كوفي', en: 'Hot Drinks : American Coffee', de: 'Heißgetränke : Amerikanischer Kaffee', fr: 'Boissons Chaudes : Café Américain', ru: 'Горячие напитки : Американо' },
+      { id: 'hd_caramel_latte', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : لاتيه كراميل', en: 'Hot Drinks : Caramel Latte', de: 'Heißgetränke : Karamell-Latte', fr: 'Boissons Chaudes : Latte Caramel', ru: 'Горячие напитки : Карамельный латте' },
+      { id: 'hd_hot_matcha', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : هوت ماتشا', en: 'Hot Drinks : Hot Matcha', de: 'Heißgetränke : Heißer Matcha', fr: 'Boissons Chaudes : Matcha Chaud', ru: 'Горячие напитки : Горячий матча' },
+      { id: 'hd_hot_chocolate', categoryId: 'hot_drinks', priceEGP: 300, ar: 'مشروبات ساخنة : شوكولاتة ساخنة', en: 'Hot Drinks : Hot Chocolate', de: 'Heißgetränke : Heiße Schokolade', fr: 'Boissons Chaudes : Chocolat Chaud', ru: 'Горячие напитки : Горячий шоколад' },
+      { id: 'sd_nescafe_can', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : كانز نسكافيه', en: 'Soft Drinks : Nescafe Can', de: 'Softdrinks : Nescafé Dose', fr: 'Boissons Fraîches : Canette Nescafé', ru: 'Напитки : Нескафе банка' },
+      { id: 'sd_lipton_can', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : كانز ليبتون آيس تي', en: 'Soft Drinks : Lipton Iced Tea Can', de: 'Softdrinks : Lipton Eistee Dose', fr: 'Boissons Fraîches : Canette Thé Glacé Lipton', ru: 'Напитки : Липтон Айс Ти банка' },
+      { id: 'sd_redbull_can', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : كانز ريد بول', en: 'Soft Drinks : Red Bull Can', de: 'Softdrinks : Red Bull Dose', fr: 'Boissons Fraîches : Canette Red Bull', ru: 'Напитки : Ред Булл банка' },
+      { id: 'sd_coke_triple', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : كوكاكولا تريبل زيرو', en: 'Soft Drinks : Coca-Cola Triple Zero', de: 'Softdrinks : Coca-Cola Triple Zero', fr: 'Boissons Fraîches : Coca-Cola Triple Zéro', ru: 'Напитки : Кока-Кола Трипл Зиро' },
+      { id: 'sd_coke_coffee', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : كوكاكولا كوفي', en: 'Soft Drinks : Coca-Cola Coffee', de: 'Softdrinks : Coca-Cola Kaffee', fr: 'Boissons Fraîches : Coca-Cola Café', ru: 'Напитки : Кока-Кола Кофе' },
+      { id: 'sd_pepsi_zero', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : بيبسي زيرو', en: 'Soft Drinks : Pepsi Zero', de: 'Softdrinks : Pepsi Zero', fr: 'Boissons Fraîches : Pepsi Zéro', ru: 'Напитки : Пепси Зиро' },
+      { id: 'sd_pringles', categoryId: 'soft_drinks', priceEGP: 300, ar: 'سوفت درينكس : برنجلز', en: 'Soft Drinks : Pringles', de: 'Softdrinks : Pringles', fr: 'Boissons Fraîches : Pringles', ru: 'Напитки : Принглс' },
+      { id: 'ad_brown_sugar', categoryId: 'asian_drinks', priceEGP: 300, ar: 'مشروبات آسيوية : براون شوجر', en: 'Asian Drinks : Brown Sugar Milk Tea', de: 'Asiatische Getränke : Brauner Zucker Milch-Tee', fr: 'Boissons Asiatiques : Thé au Lait Sucre Brun', ru: 'Азиатские напитки : Чай с молоком и коричневым сахаром' },
+      { id: 'ad_milk_tea', categoryId: 'asian_drinks', priceEGP: 300, ar: 'مشروبات آسيوية : ميلك تي', en: 'Asian Drinks : Milk Tea', de: 'Asiatische Getränke : Milch-Tee', fr: 'Boissons Asiatiques : Thé au Lait', ru: 'Азиатские напитки : Чай с молоком' },
+      { id: 'ad_tiger_milk_tea', categoryId: 'asian_drinks', priceEGP: 300, ar: 'مشروبات آسيوية : تايجر ميلك تي', en: 'Asian Drinks : Tiger Milk Tea', de: 'Asiatische Getränke : Tiger Milch-Tee', fr: 'Boissons Asiatiques : Thé au Lait Tigre', ru: 'Азиатские напитки : Тигровый чай с молоком' },
+      { id: 'ad_taro_milk_tea', categoryId: 'asian_drinks', priceEGP: 300, ar: 'مشروبات آسيوية : تارو ميلك تي', en: 'Asian Drinks : Taro Milk Tea', de: 'Asiatische Getränke : Taro Milch-Tee', fr: 'Boissons Asiatiques : Thé au Lait Taro', ru: 'Азиатские напитки : Таро чай с молоком' },
+      { id: 'en_mix_mango', categoryId: 'energy_refresh', priceEGP: 300, ar: 'الطاقة والانتعاش : انرجي ميكس مانجو', en: 'Energy & Refreshment : Energy Mix Mango', de: 'Energie & Erfrischung : Energie-Mix Mango', fr: 'Énergie & Fraîcheur : Mix Énergie Mangue', ru: 'Энергия и свежесть : Энерджи микс Манго' },
+      { id: 'en_mix_hazelnut', categoryId: 'energy_refresh', priceEGP: 300, ar: 'الطاقة والانتعاش : انرجي ميكس بندق', en: 'Energy & Refreshment : Energy Mix Hazelnut', de: 'Energie & Erfrischung : Energie-Mix Haselnuss', fr: 'Énergie & Fraîcheur : Mix Énergie Noisette', ru: 'Энергия и свежесть : Энерджи микс Фундук' },
+      { id: 'en_mix_classic', categoryId: 'energy_refresh', priceEGP: 300, ar: 'الطاقة والانتعاش : انرجي ميكس كلاسيك', en: 'Energy & Refreshment : Energy Mix Classic', de: 'Energie & Erfrischung : Energie-Mix Klassisch', fr: 'Énergie & Fraîcheur : Mix Énergie Classique', ru: 'Энергия и свежесть : Энерджи микс Классический' },
+    ];
 
-    const ITEMS = RAW_ITEMS.map(([id, categoryId, priceEGP, ar, en, img]) => ({
-      id, categoryId, priceEGP, ar, en, img, special: OFFER_IDS.has(id)
-    }));
-
-    const STORAGE_KEY = "freshly_marine_unified_v2";
-    let state = {
-      appMode: "pos",
-      lang: "en",
-      curr: "EGP",
-      posCat: "ALL",
-      menuCat: "ALL",
-      listView: false,
-      soundOn: true,
-      fx: { USD: 50, EUR: 54 },
-      cart: [],
-      orders: [],
-      expenses: [],
-      shifts: [],
-      knownPendingIds: [],
-      lastReceipt: null,
-      lastTrackedId: null
+    const POS_I18N = {
+      en: {
+        search: 'Search for product...',
+        currentOrder: 'Current Order',
+        discount: '🏷 Discount',
+        tax: 'Tax Amount (EGP)',
+        total: 'Total',
+        home: 'Home',
+        orders: 'Orders',
+        reports: 'Reports',
+        settings: 'Settings',
+        printBill: 'Print Bill',
+        cash: 'Cash',
+        visa: 'Pay by Visa',
+        complete: 'Complete Order',
+        todayOffers: "Today's Offers",
+        quickSize: 'Size/Platter:',
+        quickTaste: 'Sugar/Ice:',
+        roomPrompt: 'Please enter Room / Table / Boat number before completing the order:',
+        multiCurrency: 'Multi-Currency Invoice (Split EGP / USD / EUR)',
+      },
+      ar: {
+        search: 'ابحث عن صنف...',
+        currentOrder: 'الطلب الحالي',
+        discount: '🏷 خصم',
+        tax: 'ضريبة ثابتة (ج.م)',
+        total: 'الإجمالي',
+        home: 'الرئيسية',
+        orders: 'الطلبات',
+        reports: 'التقارير',
+        settings: 'الإعدادات',
+        printBill: 'طباعة الفاتورة',
+        cash: 'نقدي',
+        visa: 'دفع بالفيزا',
+        complete: 'إتمام الطلب',
+        todayOffers: 'عروض اليوم',
+        quickSize: 'الحجم/البلاتر:',
+        quickTaste: 'السكر/الثلج:',
+        roomPrompt: 'أدخل رقم الغرفة / الطاولة / المركب قبل إتمام الطلب:',
+        multiCurrency: 'فاتورة متعددة العملات (توزيع جنيه / دولار / يورو)',
+      },
+      de: {
+        search: 'Produkt suchen...',
+        currentOrder: 'Aktuelle Bestellung',
+        discount: '🏷 Rabatt',
+        tax: '% Steuer',
+        total: 'Gesamt',
+        home: 'Start',
+        orders: 'Bestellungen',
+        reports: 'Berichte',
+        settings: 'Einstellungen',
+        printBill: 'Rechnung',
+        cash: 'Bar',
+        visa: 'Karte',
+        complete: 'Abschließen',
+        todayOffers: 'Tagesangebote',
+        quickSize: 'Größe/Teller:',
+        quickTaste: 'Zucker/Eis:',
+        roomPrompt: 'Bitte Raum- / Tisch- / Bootsnummer vor dem Abschließen eingeben:',
+      },
+      fr: {
+        search: 'Rechercher un produit...',
+        currentOrder: 'Commande en cours',
+        discount: '🏷 Remise',
+        tax: '% Taxe',
+        total: 'Total',
+        home: 'Accueil',
+        orders: 'Commandes',
+        reports: 'Rapports',
+        settings: 'Paramètres',
+        printBill: 'Imprimer',
+        cash: 'Espèces',
+        visa: 'Carte',
+        complete: 'Valider',
+        todayOffers: 'Offres du Jour',
+        quickSize: 'Taille/Plateau:',
+        quickTaste: 'Sucre/Glace:',
+        roomPrompt: 'Veuillez saisir le numéro de chambre / table / bateau :',
+      },
+      ru: {
+        search: 'Поиск товара...',
+        currentOrder: 'Текущий заказ',
+        discount: '🏷 Скидка',
+        tax: '% Налог',
+        total: 'Итого',
+        home: 'Главная',
+        orders: 'Заказы',
+        reports: 'Отчёты',
+        settings: 'Настройки',
+        printBill: 'Печать счёта',
+        cash: 'Наличные',
+        visa: 'Карта',
+        complete: 'Завершить',
+        todayOffers: 'Предложения дня',
+        quickSize: 'Размер/Тарелка:',
+        quickTaste: 'Сахар/Лёд:',
+        roomPrompt: 'Введите номер комнаты / стола / лодки перед завершением заказа:',
+      },
     };
 
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved && typeof saved === "object") state = { ...state, ...saved };
-    } catch (_) {}
-
-    let db = null;
-    try {
-      if (window.firebase && typeof firebase.initializeApp === "function") {
-        const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
-        db = firebase.database(app);
+    function safeLoadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
       }
-    } catch (_) {}
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
-    function getItemLabel(it) {
-      return state.lang === "ar" ? it.ar : it.en;
+    function safeSaveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
     }
 
-    function formatMoney(egp) {
-      const val = Number(egp || 0);
-      if (state.curr === "USD") return "$" + (val / Number(state.fx.USD || 50)).toFixed(2);
-      if (state.curr === "EUR") return "€" + (val / Number(state.fx.EUR || 54)).toFixed(2);
-      return Math.round(val).toLocaleString("en-US") + " EGP";
+    let posState = {
+      activePage: 'pos',
+      menuPageCat: 'ALL',
+      lang: 'en',
+      currency: 'EGP',
+      categoryId: 'ALL',
+      search: '',
+      listMode: false,
+      selectedSize: 'Medium',
+      selectedTaste: 'Normal Sugar · Normal Ice',
+      target: '',
+      heldOrders: safeLoadJson(STORAGE_KEYS.holds, {}),
+      cart: [],
+      completedOrders: safeLoadJson(STORAGE_KEYS.orders, []),
+      expenses: safeLoadJson(STORAGE_KEYS.expenses, []),
+      closedShifts: safeLoadJson(STORAGE_KEYS.shifts, []),
+      syncQueue: safeLoadJson(STORAGE_KEYS.queue, []),
+      rates: safeLoadJson(STORAGE_KEYS.rates, { usd: 50, eur: 54 }),
+      auditLog: safeLoadJson(STORAGE_KEYS.audit, []),
+      pendingOrders: [],
+    };
+
+    function convertEgpToCurrency(amountEgp, curr) {
+      const n = Number(amountEgp || 0);
+      if (curr === 'USD') return +(n / Number(posState.rates.usd || 50)).toFixed(2);
+      if (curr === 'EUR') return +(n / Number(posState.rates.eur || 54)).toFixed(2);
+      return Math.round(n * 100) / 100;
+    }
+
+    function convertCurrencyToEgp(amount, curr) {
+      const n = Number(amount || 0);
+      if (curr === 'USD') return Math.round(n * Number(posState.rates.usd || 50) * 100) / 100;
+      if (curr === 'EUR') return Math.round(n * Number(posState.rates.eur || 54) * 100) / 100;
+      return Math.round(n * 100) / 100;
+    }
+
+    function formatMoney(amount, curr = 'EGP') {
+      const sym = curr === 'USD' ? '$' : curr === 'EUR' ? '€' : 'EGP';
+      return `${Number(amount || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${sym}`;
+    }
+
+    function recordAudit(action) {
+      posState.auditLog.unshift({ at: new Date().toLocaleString(), action });
+      posState.auditLog = posState.auditLog.slice(0, 120);
+      safeSaveJson(STORAGE_KEYS.audit, posState.auditLog);
+    }
+
+    function persistAllLocal() {
+      safeSaveJson(STORAGE_KEYS.orders, posState.completedOrders.slice(0, 400));
+      safeSaveJson(STORAGE_KEYS.holds, posState.heldOrders);
+      safeSaveJson(STORAGE_KEYS.expenses, posState.expenses);
+      safeSaveJson(STORAGE_KEYS.shifts, posState.closedShifts);
+      safeSaveJson(STORAGE_KEYS.queue, posState.syncQueue);
+      safeSaveJson(STORAGE_KEYS.rates, posState.rates);
+      safeSaveJson(STORAGE_KEYS.audit, posState.auditLog);
+    }
+
+    function switchFullPage(pageName) {
+      posState.activePage = pageName;
+      document.querySelectorAll('.full-page-view').forEach((sec) => {
+        sec.classList.toggle('active', sec.id === `page-${pageName}`);
+      });
+      document.querySelectorAll('.page-nav-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.page === pageName);
+      });
+      if (pageName === 'home') renderHomePage();
+      if (pageName === 'menu') renderMenuPage();
+      if (pageName === 'orders') renderOrdersPage();
+      if (pageName === 'reports') renderReportsPage();
+      if (pageName === 'settings') renderSettingsPage();
+    }
+
+    function getItemLabel(item) {
+      return (item.names && item.names[posState.lang]) || item[posState.lang] || item.en || item.ar || item.id;
+    }
+
+    function getCatLabel(cat) {
+      return (cat.names && cat.names[posState.lang]) || cat[posState.lang] || cat.en || cat.ar || cat.id;
+    }
+
+    function applyPosLang() {
+      const isRtl = posState.lang === 'ar';
+      document.documentElement.lang = posState.lang;
+      document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+      document.body.dir = isRtl ? 'rtl' : 'ltr';
+
+      const t = POS_I18N[posState.lang] || POS_I18N.en;
+      document.getElementById('posSearchInput').placeholder = t.search;
+      document.getElementById('currentOrderLabel').textContent = t.currentOrder;
+      document.getElementById('discountLabel').textContent = t.discount;
+      document.getElementById('taxLabel').textContent = t.tax;
+      document.getElementById('totalLabel').textContent = t.total;
+      document.getElementById('dockHomeTxt').textContent = t.home;
+      document.getElementById('dockOrdersTxt').textContent = t.orders;
+      document.getElementById('dockReportsTxt').textContent = t.reports;
+      document.getElementById('dockSettingsTxt').textContent = t.settings;
+      document.getElementById('dockPrintTxt').textContent = t.printBill;
+      document.getElementById('dockCashTxt').textContent = t.cash;
+      document.getElementById('dockVisaTxt').textContent = t.visa;
+      document.getElementById('dockCompleteTxt').textContent = t.complete;
+      document.getElementById('lblQuickSize').textContent = t.quickSize;
+      document.getElementById('lblQuickTaste').textContent = t.quickTaste;
+      if (t.multiCurrency) document.getElementById('multiCurrencyLabel').textContent = t.multiCurrency;
+
+      document.querySelectorAll('.lang-pill').forEach((b) => {
+        b.classList.toggle('active', b.dataset.lang === posState.lang);
+      });
+    }
+
+    function renderSidebar() {
+      const sb = document.getElementById('categorySidebar');
+      const t = POS_I18N[posState.lang] || POS_I18N.en;
+      const offersHtml = `
+        <button type="button" class="offers-cat-btn" id="todayOffersBtn">
+          <span>★</span>
+          <span>${t.todayOffers}</span>
+        </button>
+      `;
+      const catsHtml = CATEGORIES_DATA.map((c) => {
+        const imgBase = (typeof FRESHLY_CATEGORY_IMAGES !== 'undefined' && FRESHLY_CATEGORY_IMAGES[c.id]) || 'freshly_logo';
+        const src = typeof freshlyResolveImageUrl === 'function' ? freshlyResolveImageUrl(imgBase, 'webp') : './images/freshly_logo.png';
+        const active = posState.categoryId === c.id ? 'active' : '';
+        return `
+          <button type="button" class="cat-btn ${active}" data-cat="${c.id}">
+            <img src="${src}" data-img-base="${imgBase}" onerror="freshlyHandleImageError(this, '${imgBase}')" alt="${getCatLabel(c)}" class="cat-thumb" />
+            <span>${getCatLabel(c)}</span>
+          </button>
+        `;
+      }).join('');
+
+      sb.innerHTML = offersHtml + catsHtml;
+
+      document.getElementById('todayOffersBtn').onclick = () => {
+        posState.categoryId = 'OFFERS';
+        renderSidebar();
+        renderProducts();
+      };
+
+      sb.querySelectorAll('.cat-btn').forEach((btn) => {
+        btn.onclick = () => {
+          posState.categoryId = posState.categoryId === btn.dataset.cat ? 'ALL' : btn.dataset.cat;
+          renderSidebar();
+          renderProducts();
+        };
+      });
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      grid.classList.toggle('list-mode', posState.listMode);
+
+      const q = (posState.search || '').trim().toLowerCase();
+      const offerIds = ['fj_orange', 'sm_mango', 'ms_strawberry', 'fj_pineapple', 'sm_kiwi_lemon_mint', 'ms_banana', 'ms_chocolate', 'fp_medium', 'ic_caramel', 'ic_mocha', 'hd_cappuccino', 'hd_latte'];
+
+      const list = RAW_ITEMS_DATA.filter((it) => {
+        if (posState.categoryId === 'OFFERS') {
+          if (!offerIds.includes(it.id)) return false;
+        } else if (posState.categoryId && posState.categoryId !== 'ALL') {
+          if (it.categoryId !== posState.categoryId) return false;
+        }
+        if (!q) return true;
+        return (
+          (it.en || '').toLowerCase().includes(q) ||
+          (it.ar || '').toLowerCase().includes(q) ||
+          (it.id || '').toLowerCase().includes(q)
+        );
+      });
+
+      grid.innerHTML = list.map((it) => {
+        const src = typeof freshlyResolveImageUrl === 'function' ? freshlyResolveImageUrl(it.id, 'webp') : './images/freshly_logo.png';
+        const priceConv = convertEgpToCurrency(it.priceEGP || 0, posState.currency);
+        return `
+          <div class="prod-card" data-id="${it.id}">
+            <img src="${src}" data-img-base="${it.id}" onerror="freshlyHandleImageError(this, '${it.id}')" alt="${getItemLabel(it)}" class="prod-img" loading="lazy" />
+            <div>
+              <div class="prod-title">${getItemLabel(it)}</div>
+              <div class="prod-price">${formatMoney(priceConv, posState.currency)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.prod-card').forEach((card) => {
+        card.onclick = () => addToCart(card.dataset.id);
+      });
+    }
+
+    function renderTargetChips() {
+      const row = document.getElementById('targetChipsRow');
+      row.innerHTML = QUICK_TARGETS.map((tName) => {
+        const isAct = posState.target === tName ? 'active' : '';
+        const hasHold = posState.heldOrders[tName] && posState.heldOrders[tName].length > 0 ? 'has-hold' : '';
+        return `<button type="button" class="t-chip ${isAct} ${hasHold}" data-t="${tName}">${tName}</button>`;
+      }).join('');
+
+      row.querySelectorAll('.t-chip').forEach((ch) => {
+        ch.onclick = () => {
+          const tName = ch.dataset.t;
+          posState.target = tName;
+          document.getElementById('targetInput').value = tName;
+          if (posState.heldOrders[tName] && posState.heldOrders[tName].length > 0) {
+            posState.heldOrders[tName].forEach((hLine) => {
+              const ex = posState.cart.find((c) => c.key === hLine.key);
+              if (ex) ex.qty += hLine.qty;
+              else posState.cart.push({ ...hLine });
+            });
+            delete posState.heldOrders[tName];
+            persistAllLocal();
+          }
+          renderTargetChips();
+          renderOrderPanel();
+        };
+      });
+    }
+
+    function addToCart(itemId) {
+      const item = RAW_ITEMS_DATA.find((x) => x.id === itemId);
+      if (!item) return;
+      const optNote = `${posState.selectedSize} · ${posState.selectedTaste}`;
+      const key = `${item.id}__${optNote}`;
+      const existing = posState.cart.find((c) => c.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        posState.cart.push({
+          key,
+          id: item.id,
+          categoryId: item.categoryId,
+          name: getItemLabel(item),
+          optionNote: optNote,
+          priceEGP: Number(item.priceEGP || 0),
+          qty: 1,
+        });
+      }
+      renderOrderPanel();
+    }
+
+    function ensureOrderTargetOrPrompt() {
+      let tName = (document.getElementById('targetInput').value || posState.target || '').trim();
+      if (!tName) {
+        const t = POS_I18N[posState.lang] || POS_I18N.en;
+        const entered = window.prompt(t.roomPrompt, 'Room 101');
+        if (entered && entered.trim()) {
+          tName = entered.trim();
+          posState.target = tName;
+          document.getElementById('targetInput').value = tName;
+          renderTargetChips();
+        }
+      }
+      return tName;
+    }
+
+    function holdCurrentTargetOrder() {
+      if (!posState.cart.length) return;
+      const tName = ensureOrderTargetOrPrompt();
+      if (!tName) return;
+      posState.target = tName;
+      posState.heldOrders[tName] = [...(posState.heldOrders[tName] || []), ...posState.cart.map((c) => ({ ...c }))];
+      posState.cart = [];
+      recordAudit(`Held order for ${tName}`);
+      persistAllLocal();
+      renderTargetChips();
+      renderOrderPanel();
+    }
+
+    function renderOrderPanel() {
+      const listEl = document.getElementById('orderLinesList');
+      if (!posState.cart.length) {
+        listEl.innerHTML = `<div style="text-align:center;padding:20px 8px;color:#d6f1fa;font-size:12px;font-weight:700;">Tap any drink to start an order</div>`;
+      } else {
+        listEl.innerHTML = posState.cart.map((line, idx) => {
+          const src = typeof freshlyResolveImageUrl === 'function' ? freshlyResolveImageUrl(line.id, 'webp') : './images/freshly_logo.png';
+          const linePriceConv = convertEgpToCurrency(line.priceEGP * line.qty, posState.currency);
+          return `
+            <div class="order-line">
+              <img src="${src}" data-img-base="${line.id}" onerror="freshlyHandleImageError(this, '${line.id}')" alt="${line.name}" class="line-thumb" />
+              <div class="line-meta">
+                <div class="line-name">${line.name}</div>
+                <div class="line-sub">${line.optionNote || ''}</div>
+                <div class="qty-stepper">
+                  <button type="button" class="qty-btn" onclick="stepLine(${idx}, -1)">-</button>
+                  <span style="font-weight:900;font-size:12px;padding:0 4px;">${line.qty}</span>
+                  <button type="button" class="qty-btn" onclick="stepLine(${idx}, 1)">+</button>
+                </div>
+              </div>
+              <div class="line-price">${formatMoney(linePriceConv, posState.currency)}</div>
+              <button type="button" class="del-btn" onclick="removeLine(${idx})">🗑</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const subEgp = posState.cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
+      const discEgp = Number(document.getElementById('discountInput').value || 0);
+      const taxEgp = Number(document.getElementById('taxInput').value || 0);
+      const totalEgp = Math.max(0, subEgp - discEgp + taxEgp);
+      const totalDisp = convertEgpToCurrency(totalEgp, posState.currency);
+      document.getElementById('grandTotalVal').textContent = formatMoney(totalDisp, posState.currency);
+      updateMultiCurrencyStatus(totalEgp);
+    }
+
+    function getMultiCurrencyBreakdown(totalEgp) {
+      const enabled = document.getElementById('multiCurrencyToggle')?.checked;
+      if (!enabled) return null;
+      const egp = Math.max(0, Number(document.getElementById('splitEgpInput')?.value || 0));
+      const usd = Math.max(0, Number(document.getElementById('splitUsdInput')?.value || 0));
+      const eur = Math.max(0, Number(document.getElementById('splitEurInput')?.value || 0));
+      const paidEgp = Math.round((egp + convertCurrencyToEgp(usd, 'USD') + convertCurrencyToEgp(eur, 'EUR')) * 100) / 100;
+      const diffEgp = Math.round((totalEgp - paidEgp) * 100) / 100;
+      return { enabled, egp, usd, eur, paidEgp, diffEgp };
+    }
+
+    function updateMultiCurrencyStatus(totalEgp) {
+      const statusEl = document.getElementById('multiCurrencyStatus');
+      if (!statusEl) return;
+      const mc = getMultiCurrencyBreakdown(totalEgp);
+      if (!mc) return;
+      if (mc.diffEgp > 0.01) {
+        const remUsd = convertEgpToCurrency(mc.diffEgp, 'USD');
+        const remEur = convertEgpToCurrency(mc.diffEgp, 'EUR');
+        statusEl.style.color = '#fde047';
+        statusEl.textContent = `Paid: ${formatMoney(mc.paidEgp, 'EGP')} · Remaining: ${formatMoney(mc.diffEgp, 'EGP')} ($${remUsd} / €${remEur})`;
+      } else if (mc.diffEgp < -0.01) {
+        statusEl.style.color = '#86efac';
+        statusEl.textContent = `Paid: ${formatMoney(mc.paidEgp, 'EGP')} · Change: ${formatMoney(Math.abs(mc.diffEgp), 'EGP')}`;
+      } else {
+        statusEl.style.color = '#86efac';
+        statusEl.textContent = `Exact Match: ${formatMoney(mc.paidEgp, 'EGP')}`;
+      }
+    }
+
+    window.stepLine = function (idx, delta) {
+      if (!posState.cart[idx]) return;
+      posState.cart[idx].qty += delta;
+      if (posState.cart[idx].qty <= 0) posState.cart.splice(idx, 1);
+      renderOrderPanel();
+    };
+
+    window.removeLine = function (idx) {
+      posState.cart.splice(idx, 1);
+      renderOrderPanel();
+    };
+
+    async function pushOrderToFirebase(orderRecord) {
+      const res = await fetch(`${DB_URL}/orders/${orderRecord.id}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderRecord),
+      });
+      if (!res.ok) throw new Error('Firebase HTTP ' + res.status);
+    }
+
+    async function flushSyncQueue() {
+      const badge = document.getElementById('firebaseSyncBadge');
+      if (!posState.syncQueue.length) {
+        badge.textContent = '● Live';
+        badge.style.color = '#fff7b8';
+        return;
+      }
+      const remaining = [];
+      for (const rec of posState.syncQueue) {
+        try {
+          await pushOrderToFirebase(rec);
+          rec.synced = true;
+        } catch {
+          remaining.push(rec);
+        }
+      }
+      posState.syncQueue = remaining;
+      persistAllLocal();
+      if (remaining.length) {
+        badge.textContent = `● Retry (${remaining.length})`;
+        badge.style.color = '#fbbf24';
+      } else {
+        badge.textContent = '● Live';
+        badge.style.color = '#fff7b8';
+      }
+    }
+
+    async function completeOrder(paymentMethod = 'Cash') {
+      if (!posState.cart.length) return;
+      const targetName = ensureOrderTargetOrPrompt();
+      if (!targetName) return;
+
+      const subEgp = posState.cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
+      const discEgp = Number(document.getElementById('discountInput').value || 0);
+      const taxEgp = Number(document.getElementById('taxInput').value || 0);
+      const totalEgp = Math.max(0, subEgp - discEgp + taxEgp);
+      const mc = getMultiCurrencyBreakdown(totalEgp);
+
+      if (mc && mc.diffEgp > 0.01) {
+        window.alert(`Multi-currency paid amount (${formatMoney(mc.paidEgp, 'EGP')}) is less than total (${formatMoney(totalEgp, 'EGP')}). Remaining: ${formatMoney(mc.diffEgp, 'EGP')}`);
+        return;
+      }
+
+      const isMulti = Boolean(mc);
+      const currencyTag = isMulti ? 'MULTI' : posState.currency;
+      const totalCurr = isMulti ? totalEgp : convertEgpToCurrency(totalEgp, posState.currency);
+      const currencyBreakdown = isMulti
+        ? { EGP: mc.egp, USD: mc.usd, EUR: mc.eur }
+        : {
+            EGP: posState.currency === 'EGP' ? totalCurr : 0,
+            USD: posState.currency === 'USD' ? totalCurr : 0,
+            EUR: posState.currency === 'EUR' ? totalCurr : 0
+          };
+
+      const now = new Date();
+      const orderRecord = {
+        id: 'POS-' + now.getTime().toString().slice(-6),
+        target: targetName,
+        paymentMethod,
+        currency: currencyTag,
+        amountInCurrency: totalCurr,
+        currencyBreakdown,
+        createdAt: now.toISOString(),
+        subtotal: subEgp,
+        discount: discEgp,
+        tax: taxEgp,
+        total: totalEgp,
+        synced: false,
+        items: posState.cart.map((c) => ({ ...c })),
+      };
+
+      try {
+        await pushOrderToFirebase(orderRecord);
+        orderRecord.synced = true;
+      } catch {
+        orderRecord.synced = false;
+        posState.syncQueue.push(orderRecord);
+      }
+
+      posState.completedOrders.unshift(orderRecord);
+      const summaryDisp = isMulti
+        ? [
+            mc.egp > 0 ? formatMoney(mc.egp, 'EGP') : '',
+            mc.usd > 0 ? formatMoney(mc.usd, 'USD') : '',
+            mc.eur > 0 ? formatMoney(mc.eur, 'EUR') : ''
+          ].filter(Boolean).join(' + ')
+        : formatMoney(totalCurr, posState.currency);
+
+      recordAudit(`Completed ${orderRecord.id} (${targetName}) - ${summaryDisp} [${paymentMethod}]`);
+      persistAllLocal();
+
+      posState.cart = [];
+      document.getElementById('discountInput').value = '0';
+      document.getElementById('taxInput').value = '0';
+      if (document.getElementById('multiCurrencyToggle')) {
+        document.getElementById('multiCurrencyToggle').checked = false;
+        document.getElementById('multiCurrencyPanel').style.display = 'none';
+        document.getElementById('splitEgpInput').value = '0';
+        document.getElementById('splitUsdInput').value = '0';
+        document.getElementById('splitEurInput').value = '0';
+      }
+      renderTargetChips();
+      renderOrderPanel();
+      flushSyncQueue();
+      openModal('Receipt', `
+        <p><b>Order ${orderRecord.id}</b> — <b>${orderRecord.target}</b> (${paymentMethod})</p>
+        <p>Paid: <b>${summaryDisp}</b> (Total: ${formatMoney(totalEgp, 'EGP')}) · Sync: <b>${orderRecord.synced ? 'Firebase Synced' : 'Queued for Retry'}</b></p>
+      `);
+    }
+
+    function getShiftSummaryData() {
+      const cashEgp = posState.completedOrders
+        .filter((o) => (o.paymentMethod || '').toLowerCase() === 'cash')
+        .reduce((s, o) => s + Number(o.total || 0), 0);
+      const visaEgp = posState.completedOrders
+        .filter((o) => (o.paymentMethod || '').toLowerCase() !== 'cash')
+        .reduce((s, o) => s + Number(o.total || 0), 0);
+      const expensesEgp = posState.expenses.reduce((s, e) => s + Number(e.amountEGP != null ? e.amountEGP : e.amount || 0), 0);
+      const netDrawerEgp = cashEgp - expensesEgp;
+
+      const byCurr = { EGP: 0, USD: 0, EUR: 0 };
+      posState.completedOrders.forEach((o) => {
+        if (o.currencyBreakdown) {
+          byCurr.EGP += Number(o.currencyBreakdown.EGP || 0);
+          byCurr.USD += Number(o.currencyBreakdown.USD || 0);
+          byCurr.EUR += Number(o.currencyBreakdown.EUR || 0);
+        } else {
+          const c = o.currency || 'EGP';
+          const amt = o.amountInCurrency != null ? Number(o.amountInCurrency) : convertEgpToCurrency(o.total || 0, c);
+          byCurr[c] = (byCurr[c] || 0) + amt;
+        }
+      });
+
+      return { cashTotal: cashEgp, visaTotal: visaEgp, expensesTotal: expensesEgp, netDrawer: netDrawerEgp, byCurr };
+    }
+
+    function getTopItemsData() {
+      const map = {};
+      posState.completedOrders.forEach((ord) => {
+        (ord.items || []).forEach((it) => {
+          if (!map[it.name]) {
+            map[it.name] = { name: it.name, qty: 0, revenueEgp: 0 };
+          }
+          map[it.name].qty += Number(it.qty || 1);
+          map[it.name].revenueEgp += Number(it.priceEGP || 0) * Number(it.qty || 1);
+        });
+      });
+      return Object.values(map).sort((a, b) => b.qty - a.qty);
+    }
+
+    function renderHomePage() {
+      const shift = getShiftSummaryData();
+      const heldCount = Object.values(posState.heldOrders || {}).filter((arr) => arr && arr.length).length;
+      document.getElementById('homeStatsGrid').innerHTML = `
+        <div class="stat-card"><small>Completed Orders</small><strong>${posState.completedOrders.length}</strong></div>
+        <div class="stat-card"><small>Cash Sales (EGP)</small><strong>${formatMoney(shift.cashTotal, 'EGP')}</strong></div>
+        <div class="stat-card"><small>Visa Sales (EGP)</small><strong>${formatMoney(shift.visaTotal, 'EGP')}</strong></div>
+        <div class="stat-card"><small>Held / QR Pending</small><strong>${heldCount} / ${posState.pendingOrders.length}</strong></div>
+      `;
+
+      const offerIds = ['fj_orange', 'sm_mango', 'ms_strawberry', 'fj_pineapple', 'fp_medium', 'ic_caramel'];
+      const specials = RAW_ITEMS_DATA.filter((it) => offerIds.includes(it.id));
+      document.getElementById('homeDailyGrid').innerHTML = specials.map((it) => {
+        const src = typeof freshlyResolveImageUrl === 'function' ? freshlyResolveImageUrl(it.id, 'webp') : './images/freshly_logo.png';
+        return `
+          <div class="prod-card" onclick="addToCart('${it.id}');switchFullPage('pos');">
+            <img src="${src}" data-img-base="${it.id}" onerror="freshlyHandleImageError(this, '${it.id}')" alt="${getItemLabel(it)}" class="prod-img" />
+            <div class="prod-title">${getItemLabel(it)}</div>
+            <div class="prod-price">${it.priceEGP} EGP</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRoomSearch() {
+      const q = (document.getElementById('roomSearchInput').value || '').trim().toLowerCase();
+      const box = document.getElementById('roomSearchResultBox');
+      if (!q) {
+        box.innerHTML = '';
+        return;
+      }
+      const matches = posState.completedOrders.filter((o) =>
+        (o.target || '').toLowerCase().includes(q) ||
+        (o.id || '').toLowerCase().includes(q) ||
+        (o.items || []).some((i) => (i.name || '').toLowerCase().includes(q))
+      );
+      if (!matches.length) {
+        box.innerHTML = `<p style="font-size:12px;color:var(--muted);">No matching orders found for "${q}".</p>`;
+        return;
+      }
+      box.innerHTML = `<table class="mini-table"><thead><tr><th>Order</th><th>Room / Target</th><th>Payment</th><th>Total</th></tr></thead><tbody>` +
+        matches.map((m) => `<tr><td><b>${m.id}</b></td><td>${m.target || '-'}</td><td>${m.paymentMethod}</td><td>${formatMoney(m.total, 'EGP')}</td></tr>`).join('') +
+        `</tbody></table>`;
+    }
+
+    function renderMenuPage() {
+      const tabsEl = document.getElementById('menuPageCatTabs');
+      const allBtn = `<button type="button" class="subpage-tab ${posState.menuPageCat === 'ALL' ? 'active' : ''}" data-mcat="ALL">ALL (${RAW_ITEMS_DATA.length})</button>`;
+      const catBtns = CATEGORIES_DATA.map((c) => {
+        const cnt = RAW_ITEMS_DATA.filter((i) => i.categoryId === c.id).length;
+        return `<button type="button" class="subpage-tab ${posState.menuPageCat === c.id ? 'active' : ''}" data-mcat="${c.id}">${getCatLabel(c)} (${cnt})</button>`;
+      }).join('');
+      tabsEl.innerHTML = allBtn + catBtns;
+
+      tabsEl.querySelectorAll('.subpage-tab').forEach((b) => {
+        b.onclick = () => {
+          posState.menuPageCat = b.dataset.mcat;
+          renderMenuPage();
+        };
+      });
+
+      const items = posState.menuPageCat === 'ALL'
+        ? RAW_ITEMS_DATA
+        : RAW_ITEMS_DATA.filter((i) => i.categoryId === posState.menuPageCat);
+
+      document.getElementById('menuPageItemsGrid').innerHTML = items.map((it) => {
+        const src = typeof freshlyResolveImageUrl === 'function' ? freshlyResolveImageUrl(it.id, 'webp') : './images/freshly_logo.png';
+        return `
+          <div class="prod-card" onclick="addToCart('${it.id}');switchFullPage('pos');">
+            <img src="${src}" data-img-base="${it.id}" onerror="freshlyHandleImageError(this, '${it.id}')" alt="${getItemLabel(it)}" class="prod-img" loading="lazy" />
+            <div class="prod-title">${getItemLabel(it)}</div>
+            <div class="prod-price">${it.priceEGP} EGP</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function populatePastSaleSelect() {
+      const sel = document.getElementById('pastSaleItemSelect');
+      if (!sel) return;
+      sel.innerHTML = RAW_ITEMS_DATA.map((it) => `<option value="${it.id}">${getItemLabel(it)} (${it.priceEGP} EGP)</option>`).join('');
+      const priceInp = document.getElementById('pastSalePrice');
+      if (priceInp && RAW_ITEMS_DATA[0] && !priceInp.value) {
+        priceInp.value = RAW_ITEMS_DATA[0].priceEGP;
+      }
+      sel.onchange = () => {
+        const found = RAW_ITEMS_DATA.find((x) => x.id === sel.value);
+        if (found && priceInp) priceInp.value = found.priceEGP;
+      };
+    }
+
+    function renderOrdersPage() {
+      populatePastSaleSelect();
+
+      const heldEntries = Object.entries(posState.heldOrders || {}).filter(([, arr]) => arr && arr.length);
+      const heldHtml = heldEntries.length
+        ? `<table class="mini-table"><thead><tr><th>Room / Target</th><th>Items</th><th>Action</th></tr></thead><tbody>` +
+          heldEntries.map(([tName, arr]) => `
+            <tr>
+              <td><b>${tName}</b></td>
+              <td>${arr.map((x) => `${x.name} (x${x.qty})`).join(', ')}</td>
+              <td><button type="button" class="action-pill-btn" onclick="loadHeldToCart('${tName.replace(/'/g, "\'")}')">Load to POS</button></td>
+            </tr>
+          `).join('') + `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No held room/table/boat orders.</p>`;
+
+      const qrHtml = posState.pendingOrders.length
+        ? `<h4 style="margin:10px 0 6px 0;">Incoming QR Orders</h4>` + posState.pendingOrders.map((o) =>
+            `<div style="padding:6px;border-bottom:1px solid #d5e8f0;font-size:12px;"><b>${o.id || 'QR'}</b> — ${o.target || o.room || o.customer || 'Guest'} — ${o.totalEGP || 0} EGP</div>`
+          ).join('')
+        : '';
+
+      document.getElementById('ordersPagePendingBox').innerHTML = heldHtml + qrHtml;
+
+      document.getElementById('ordersPageExpensesBox').innerHTML = posState.expenses.length
+        ? `<table class="mini-table"><thead><tr><th>Type</th><th>Amount</th><th>EGP Equiv.</th><th>Date</th><th>Note</th><th>Actions</th></tr></thead><tbody>` +
+          posState.expenses.map((e, idx) => {
+            const curr = e.currency || 'EGP';
+            const amtOrig = e.amountOrig != null ? e.amountOrig : e.amount;
+            const amtEgp = e.amountEGP != null ? e.amountEGP : e.amount;
+            const dtStr = (e.at || '').slice(0, 16).replace('T', ' ') || '-';
+            return `
+              <tr>
+                <td><b>${e.type}</b></td>
+                <td>${formatMoney(amtOrig, curr)}</td>
+                <td>${formatMoney(amtEgp, 'EGP')}</td>
+                <td>${dtStr}</td>
+                <td>${e.note || '-'}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="action-pill-btn" style="padding:4px 8px;font-size:11px;" onclick="editExpenseEntry(${idx})">Edit</button>
+                  <button type="button" class="action-pill-btn" style="background:#b91c1c;padding:4px 8px;font-size:11px;" onclick="deleteExpenseEntry(${idx})">Delete</button>
+                </td>
+              </tr>
+            `;
+          }).join('') +
+          `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No expenses recorded.</p>`;
+
+      document.getElementById('ordersPageHistoryBox').innerHTML = posState.completedOrders.length
+        ? `<table class="mini-table"><thead><tr><th>Order ID</th><th>Room / Target</th><th>Method</th><th>Currency</th><th>Total (EGP)</th><th>Date</th><th>Actions</th></tr></thead><tbody>` +
+          posState.completedOrders.slice(0, 80).map((o, idx) => {
+            const c = o.currency || 'EGP';
+            const cAmt = o.amountInCurrency != null ? o.amountInCurrency : convertEgpToCurrency(o.total || 0, c);
+            const currDisp = o.currencyBreakdown
+              ? [
+                  o.currencyBreakdown.EGP > 0 ? formatMoney(o.currencyBreakdown.EGP, 'EGP') : '',
+                  o.currencyBreakdown.USD > 0 ? formatMoney(o.currencyBreakdown.USD, 'USD') : '',
+                  o.currencyBreakdown.EUR > 0 ? formatMoney(o.currencyBreakdown.EUR, 'EUR') : ''
+                ].filter(Boolean).join(' + ') || formatMoney(o.total, 'EGP')
+              : formatMoney(cAmt, c);
+            const dtStr = (o.createdAt || '').slice(0, 16).replace('T', ' ') || '-';
+            return `
+              <tr>
+                <td><b>${o.id}</b></td>
+                <td>${o.target || '-'}</td>
+                <td>${o.paymentMethod}</td>
+                <td>${currDisp}</td>
+                <td><b>${formatMoney(o.total, 'EGP')}</b></td>
+                <td>${dtStr}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="action-pill-btn" style="padding:4px 8px;font-size:11px;" onclick="editCompletedOrder(${idx})">Edit</button>
+                  <button type="button" class="action-pill-btn" style="background:#b91c1c;padding:4px 8px;font-size:11px;" onclick="deleteCompletedOrder(${idx})">Delete</button>
+                </td>
+              </tr>
+            `;
+          }).join('') + `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No completed orders yet.</p>`;
+    }
+
+    window.editCompletedOrder = function (idx) {
+      const ord = posState.completedOrders[idx];
+      if (!ord) return;
+      const newTarget = window.prompt('Edit Room / Table / Boat:', ord.target || '');
+      if (newTarget === null) return;
+      const newTotalEgp = Number(window.prompt('Edit Total (EGP):', String(ord.total || 0)));
+      if (Number.isNaN(newTotalEgp) || newTotalEgp < 0) return;
+      const newMethod = window.prompt('Edit Payment Method (Cash / Visa):', ord.paymentMethod || 'Cash') || ord.paymentMethod;
+      const c = ord.currency || 'EGP';
+      ord.target = newTarget.trim() || ord.target;
+      ord.total = newTotalEgp;
+      ord.amountInCurrency = convertEgpToCurrency(newTotalEgp, c);
+      ord.paymentMethod = newMethod.trim() || ord.paymentMethod;
+      recordAudit(`Edited order ${ord.id} -> ${ord.target}, ${newTotalEgp} EGP [${ord.paymentMethod}]`);
+      persistAllLocal();
+      renderOrdersPage();
+    };
+
+    window.deleteCompletedOrder = function (idx) {
+      const ord = posState.completedOrders[idx];
+      if (!ord) return;
+      if (!window.confirm(`Delete order ${ord.id}?`)) return;
+      posState.completedOrders.splice(idx, 1);
+      recordAudit(`Deleted order ${ord.id}`);
+      persistAllLocal();
+      renderOrdersPage();
+    };
+
+    window.editExpenseEntry = function (idx) {
+      const exp = posState.expenses[idx];
+      if (!exp) return;
+      const newType = window.prompt('Edit Expense Type:', exp.type || 'Materials');
+      if (newType === null) return;
+      const curr = exp.currency || 'EGP';
+      const curOrig = exp.amountOrig != null ? exp.amountOrig : exp.amount;
+      const newOrig = Number(window.prompt(`Edit Amount (${curr}):`, String(curOrig || 0)));
+      if (Number.isNaN(newOrig) || newOrig <= 0) return;
+      const newNote = window.prompt('Edit Note:', exp.note || '') ?? exp.note;
+      exp.type = newType.trim() || exp.type;
+      exp.currency = curr;
+      exp.amountOrig = newOrig;
+      exp.amountEgp = convertCurrencyToEgp(newOrig, curr);
+      exp.amount = exp.amountEgp;
+      exp.note = newNote.trim();
+      recordAudit(`Edited expense: ${exp.type} (${formatMoney(newOrig, curr)})`);
+      persistAllLocal();
+      renderOrdersPage();
+    };
+
+    window.deleteExpenseEntry = function (idx) {
+      const exp = posState.expenses[idx];
+      if (!exp) return;
+      if (!window.confirm(`Delete expense "${exp.type}"?`)) return;
+      posState.expenses.splice(idx, 1);
+      recordAudit(`Deleted expense: ${exp.type}`);
+      persistAllLocal();
+      renderOrdersPage();
+    };
+
+    window.loadHeldToCart = function (tName) {
+      const arr = posState.heldOrders[tName] || [];
+      arr.forEach((hLine) => {
+        const ex = posState.cart.find((c) => c.key === hLine.key);
+        if (ex) ex.qty += hLine.qty;
+        else posState.cart.push({ ...hLine });
+      });
+      delete posState.heldOrders[tName];
+      posState.target = tName;
+      document.getElementById('targetInput').value = tName;
+      persistAllLocal();
+      renderTargetChips();
+      renderOrderPanel();
+      switchFullPage('pos');
+    };
+
+    function renderReportsPage() {
+      const shift = getShiftSummaryData();
+      const mode = document.getElementById('reportCurrencyMode')?.value || 'CONVERT_EGP';
+
+      if (mode === 'BREAKDOWN_CURRENCIES') {
+        document.getElementById('reportsShiftStats').innerHTML = `
+          <div class="stat-card"><small>EGP Orders Total</small><strong>${formatMoney(shift.byCurr.EGP || 0, 'EGP')}</strong></div>
+          <div class="stat-card"><small>USD Orders Total</small><strong>${formatMoney(shift.byCurr.USD || 0, 'USD')}</strong></div>
+          <div class="stat-card"><small>EUR Orders Total</small><strong>${formatMoney(shift.byCurr.EUR || 0, 'EUR')}</strong></div>
+          <div class="stat-card"><small>Net Drawer (EGP)</small><strong>${formatMoney(shift.netDrawer, 'EGP')}</strong></div>
+        `;
+      } else {
+        document.getElementById('reportsShiftStats').innerHTML = `
+          <div class="stat-card"><small>Cash Collected (EGP)</small><strong>${formatMoney(shift.cashTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Visa / Card (EGP)</small><strong>${formatMoney(shift.visaTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Expenses (EGP)</small><strong>${formatMoney(shift.expensesTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Expected Net Drawer (EGP)</small><strong>${formatMoney(shift.netDrawer, 'EGP')}</strong></div>
+        `;
+      }
+
+      const topItems = getTopItemsData();
+      document.getElementById('reportsTopItemsBox').innerHTML = topItems.length
+        ? `<table class="mini-table"><thead><tr><th>#</th><th>Item</th><th>Units Sold</th><th>Sales (EGP)</th></tr></thead><tbody>` +
+          topItems.map((r, idx) => `<tr><td>${idx + 1}</td><td><b>${r.name}</b></td><td>${r.qty}</td><td>${formatMoney(r.revenueEgp, 'EGP')}</td></tr>`).join('') +
+          `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No completed items yet.</p>`;
+
+      const dayMap = {};
+      posState.completedOrders.forEach((o) => {
+        const dKey = (o.createdAt || '').slice(0, 10) || 'Today';
+        if (!dayMap[dKey]) dayMap[dKey] = { day: dKey, count: 0, totalEgp: 0, egp: 0, usd: 0, eur: 0 };
+        dayMap[dKey].count += 1;
+        dayMap[dKey].totalEgp += Number(o.total || 0);
+        if (o.currencyBreakdown) {
+          dayMap[dKey].egp += Number(o.currencyBreakdown.EGP || 0);
+          dayMap[dKey].usd += Number(o.currencyBreakdown.USD || 0);
+          dayMap[dKey].eur += Number(o.currencyBreakdown.EUR || 0);
+        } else {
+          const c = o.currency || 'EGP';
+          const amt = o.amountInCurrency != null ? Number(o.amountInCurrency) : convertEgpToCurrency(o.total || 0, c);
+          dayMap[dKey][c.toLowerCase()] = (dayMap[dKey][c.toLowerCase()] || 0) + amt;
+        }
+      });
+      const days = Object.values(dayMap);
+      document.getElementById('reportsDailyBreakdownBox').innerHTML = days.length
+        ? `<table class="mini-table"><thead><tr><th>Date</th><th>Orders</th><th>${mode === 'BREAKDOWN_CURRENCIES' ? 'By Currency (EGP / USD / EUR)' : 'Total (EGP)'}</th></tr></thead><tbody>` +
+          days.map((d) => {
+            const valCell = mode === 'BREAKDOWN_CURRENCIES'
+              ? `${formatMoney(d.egp || 0, 'EGP')} · ${formatMoney(d.usd || 0, 'USD')} · ${formatMoney(d.eur || 0, 'EUR')}`
+              : `<b>${formatMoney(d.totalEgp, 'EGP')}</b>`;
+            return `<tr><td><b>${d.day}</b></td><td>${d.count}</td><td>${valCell}</td></tr>`;
+          }).join('') +
+          `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No daily sales data yet.</p>`;
+    }
+
+    function triggerLandscapeReportPrint() {
+      switchFullPage('reports');
+      renderReportsPage();
+      document.body.classList.add('printing-reports-landscape');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-reports-landscape'), 400);
+    }
+
+    function renderSettingsPage() {
+      document.getElementById('usdRateInput').value = posState.rates.usd || 50;
+      document.getElementById('eurRateInput').value = posState.rates.eur || 54;
+      document.getElementById('settingsAuditLogBox').innerHTML = posState.auditLog.length
+        ? `<table class="mini-table"><thead><tr><th>Time</th><th>Activity</th></tr></thead><tbody>` +
+          posState.auditLog.slice(0, 30).map((a) => `<tr><td>${a.at}</td><td>${a.action}</td></tr>`).join('') +
+          `</tbody></table>`
+        : `<p style="font-size:12px;color:var(--muted);">No audit entries yet.</p>`;
+    }
+
+    function renderReportsAndShiftModal(activeTab = 'shift') {
+      const shift = getShiftSummaryData();
+      const topItems = getTopItemsData();
+
+      const shiftHtml = `
+        <div class="stat-grid">
+          <div class="stat-card"><small>Cash Collected</small><strong>${formatMoney(shift.cashTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Visa / Card</small><strong>${formatMoney(shift.visaTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Expenses</small><strong>${formatMoney(shift.expensesTotal, 'EGP')}</strong></div>
+          <div class="stat-card"><small>Expected Net Drawer</small><strong>${formatMoney(shift.netDrawer, 'EGP')}</strong></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <input type="text" id="expTypeInput" placeholder="Type (Materials / Petty / Personal)" style="flex:1;min-width:140px;padding:6px;border-radius:8px;border:1px solid #9bc7da;" />
+          <input type="number" id="expAmtInput" placeholder="Amount EGP" style="width:120px;padding:6px;border-radius:8px;border:1px solid #9bc7da;" />
+          <button type="button" class="action-pill-btn" id="addShiftExpBtn">+ Add Expense</button>
+          <button type="button" class="action-pill-btn" style="background:#b45309;" id="closeShiftBtn">Close Shift</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);">Closed shifts in storage: <b>${posState.closedShifts.length}</b></p>
+      `;
+
+      const topHtml = `
+        <table class="mini-table">
+          <thead><tr><th>#</th><th>Item</th><th>Units Sold</th><th>Sales (EGP)</th></tr></thead>
+          <tbody>
+            ${topItems.length ? topItems.map((row, idx) => `
+              <tr><td>${idx + 1}</td><td><b>${row.name}</b></td><td>${row.qty}</td><td>${formatMoney(row.revenueEgp, 'EGP')}</td></tr>
+            `).join('') : '<tr><td colspan="4">No completed sales recorded yet.</td></tr>'}
+          </tbody>
+        </table>
+      `;
+
+      const fullBody = `
+        <div class="subpage-tabs">
+          <button type="button" class="subpage-tab ${activeTab === 'shift' ? 'active' : ''}" id="tabShiftBtn">Shift Closing & Cash</button>
+          <button type="button" class="subpage-tab ${activeTab === 'top' ? 'active' : ''}" id="tabTopBtn">Top Selling Items</button>
+          <button type="button" class="subpage-tab" id="openFullReportsPageBtn">Open Full Reports Page</button>
+        </div>
+        <div>${activeTab === 'top' ? topHtml : shiftHtml}</div>
+      `;
+
+      openModal('FRESHLY POS — Shift & Top Items', fullBody);
+
+      document.getElementById('tabShiftBtn').onclick = () => renderReportsAndShiftModal('shift');
+      document.getElementById('tabTopBtn').onclick = () => renderReportsAndShiftModal('top');
+      document.getElementById('openFullReportsPageBtn').onclick = () => {
+        document.getElementById('posModal').classList.remove('open');
+        switchFullPage('reports');
+      };
+
+      const addExpBtn = document.getElementById('addShiftExpBtn');
+      if (addExpBtn) {
+        addExpBtn.onclick = () => {
+          const tVal = (document.getElementById('expTypeInput').value || 'Materials').trim();
+          const aVal = Number(document.getElementById('expAmtInput').value || 0);
+          if (aVal <= 0) return;
+          posState.expenses.push({ id: Date.now(), type: tVal, amountOrig: aVal, amountEgp: aVal, amount: aVal, currency: 'EGP', at: new Date().toISOString() });
+          recordAudit(`Added expense: ${tVal} (${formatMoney(aVal, 'EGP')})`);
+          persistAllLocal();
+          renderReportsAndShiftModal('shift');
+        };
+      }
+
+      const closeBtn = document.getElementById('closeShiftBtn');
+      if (closeBtn) {
+        closeBtn.onclick = () => {
+          const snap = getShiftSummaryData();
+          posState.closedShifts.unshift({
+            closedAt: new Date().toLocaleString(),
+            ...snap,
+            ordersCount: posState.completedOrders.length
+          });
+          posState.expenses = [];
+          recordAudit(`Closed shift — Net Drawer: ${formatMoney(snap.netDrawer, 'EGP')}`);
+          persistAllLocal();
+          renderReportsAndShiftModal('shift');
+        };
+      }
+    }
+
+    function openModal(title, htmlBody) {
+      document.getElementById('posModalTitle').textContent = title;
+      document.getElementById('posModalBody').innerHTML = htmlBody;
+      document.getElementById('posModal').classList.add('open');
+    }
+
+    async function pollPendingOrders() {
+      try {
+        const res = await fetch(`${DB_URL}/pendingOrders.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const arr = data ? Object.values(data) : [];
+        posState.pendingOrders = arr;
+        document.getElementById('pendingOrdersCount').textContent = String(arr.length);
+      } catch {}
     }
 
     function updateClock() {
       const now = new Date();
-      const dateEl = document.getElementById("liveDateTxt");
-      const timeEl = document.getElementById("liveTimeTxt");
-      if (dateEl) dateEl.textContent = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
-      if (timeEl) timeEl.textContent = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+      const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('liveClockBox').innerHTML = `${dateStr}<br />${timeStr}`;
     }
-    setInterval(updateClock, 15000);
+
+    document.getElementById('orderCurrencySelect').addEventListener('change', (e) => {
+      posState.currency = e.target.value || 'EGP';
+      renderProducts();
+      renderOrderPanel();
+    });
+
+    document.getElementById('reportCurrencyMode').addEventListener('change', () => {
+      renderReportsPage();
+    });
+
+    document.getElementById('pagesNavBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.page-nav-btn');
+      if (!btn) return;
+      switchFullPage(btn.dataset.page);
+    });
+
+    document.getElementById('quickOptionsBox').addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt-pill');
+      if (!btn) return;
+      const type = btn.dataset.optType;
+      const val = btn.dataset.optVal;
+      document.querySelectorAll(`.opt-pill[data-opt-type="${type}"]`).forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (type === 'size') posState.selectedSize = val;
+      if (type === 'taste') posState.selectedTaste = val;
+    });
+
+    document.getElementById('targetInput').addEventListener('input', (e) => {
+      posState.target = e.target.value;
+      renderTargetChips();
+    });
+
+    document.getElementById('holdOrderBtn').onclick = holdCurrentTargetOrder;
+    document.getElementById('topSyncBtn').onclick = () => {
+      flushSyncQueue();
+      pollPendingOrders();
+    };
+    document.getElementById('topSettingsBtn').onclick = () => switchFullPage('settings');
+
+    document.getElementById('roomSearchBtn').onclick = renderRoomSearch;
+    document.getElementById('roomSearchClearBtn').onclick = () => {
+      document.getElementById('roomSearchInput').value = '';
+      document.getElementById('roomSearchResultBox').innerHTML = '';
+    };
+
+    document.getElementById('addPastSaleBtn').onclick = () => {
+      const tVal = (document.getElementById('pastSaleTarget').value || '').trim();
+      if (!tVal) {
+        const t = POS_I18N[posState.lang] || POS_I18N.en;
+        window.alert(t.roomPrompt);
+        return;
+      }
+      const itemId = document.getElementById('pastSaleItemSelect').value;
+      const itemObj = RAW_ITEMS_DATA.find((x) => x.id === itemId) || RAW_ITEMS_DATA[0];
+      const qty = Math.max(1, Number(document.getElementById('pastSaleQty').value || 1));
+      const curr = document.getElementById('pastSaleCurrency').value || 'EGP';
+      const unitCurr = Number(document.getElementById('pastSalePrice').value || itemObj.priceEGP || 300);
+      const paymentMethod = document.getElementById('pastSalePayment').value || 'Cash';
+      const dtRaw = document.getElementById('pastSaleDate').value;
+      const createdAt = dtRaw ? new Date(dtRaw).toISOString() : new Date().toISOString();
+
+      const totalCurr = Math.round(unitCurr * qty * 100) / 100;
+      const totalEgp = convertCurrencyToEgp(totalCurr, curr);
+      const unitEgp = convertCurrencyToEgp(unitCurr, curr);
+
+      const rec = {
+        id: 'PAST-' + Date.now().toString().slice(-6),
+        target: tVal,
+        paymentMethod,
+        currency: curr,
+        amountInCurrency: totalCurr,
+        createdAt,
+        subtotal: totalEgp,
+        discount: 0,
+        tax: 0,
+        total: totalEgp,
+        isPastSale: true,
+        synced: true,
+        items: [{
+          id: itemObj.id,
+          name: getItemLabel(itemObj),
+          optionNote: 'Past Sale',
+          priceEGP: unitEgp,
+          qty
+        }]
+      };
+
+      posState.completedOrders.unshift(rec);
+      recordAudit(`Added past sale ${rec.id} (${tVal}) - ${formatMoney(totalCurr, curr)} [${paymentMethod}]`);
+      persistAllLocal();
+      document.getElementById('pastSaleTarget').value = '';
+      renderOrdersPage();
+    };
+
+    document.getElementById('pageAddExpBtn').onclick = () => {
+      const tVal = (document.getElementById('pageExpType').value || 'Materials').trim();
+      const aOrig = Number(document.getElementById('pageExpAmt').value || 0);
+      if (aOrig <= 0) return;
+      const curr = document.getElementById('pageExpCurrency').value || 'EGP';
+      const nVal = (document.getElementById('pageExpNote').value || '').trim();
+      const dtRaw = document.getElementById('pageExpDate').value;
+      const atIso = dtRaw ? new Date(dtRaw).toISOString() : new Date().toISOString();
+      const aEgp = convertCurrencyToEgp(aOrig, curr);
+
+      posState.expenses.unshift({
+        id: Date.now(),
+        type: tVal,
+        currency: curr,
+        amountOrig: aOrig,
+        amountEgp: aEgp,
+        amount: aEgp,
+        note: nVal,
+        at: atIso
+      });
+      document.getElementById('pageExpAmt').value = '';
+      document.getElementById('pageExpNote').value = '';
+      recordAudit(`Added expense: ${tVal} (${formatMoney(aOrig, curr)})`);
+      persistAllLocal();
+      renderOrdersPage();
+    };
+
+    document.getElementById('reportsCloseShiftBtn').onclick = () => {
+      const snap = getShiftSummaryData();
+      posState.closedShifts.unshift({
+        closedAt: new Date().toLocaleString(),
+        ...snap,
+        ordersCount: posState.completedOrders.length
+      });
+      posState.expenses = [];
+      recordAudit(`Closed shift — Net Drawer: ${formatMoney(snap.netDrawer, 'EGP')}`);
+      persistAllLocal();
+      renderReportsPage();
+    };
+
+    document.getElementById('reportsPrintLandscapeBtn').onclick = triggerLandscapeReportPrint;
+    document.getElementById('reportsSavePdfBtn').onclick = triggerLandscapeReportPrint;
+
+    document.getElementById('saveRatesBtn').onclick = () => {
+      posState.rates.usd = Number(document.getElementById('usdRateInput').value || 50);
+      posState.rates.eur = Number(document.getElementById('eurRateInput').value || 54);
+      recordAudit(`Updated exchange rates USD=${posState.rates.usd}, EUR=${posState.rates.eur}`);
+      persistAllLocal();
+      renderProducts();
+      renderOrderPanel();
+      renderSettingsPage();
+    };
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const dump = JSON.stringify({
+        orders: posState.completedOrders,
+        holds: posState.heldOrders,
+        expenses: posState.expenses,
+        shifts: posState.closedShifts,
+        rates: posState.rates,
+        auditLog: posState.auditLog
+      }, null, 2);
+      document.getElementById('backupJsonArea').value = dump;
+      recordAudit('Exported JSON backup');
+      persistAllLocal();
+    };
+
+    document.getElementById('importJsonBtn').onclick = () => {
+      try {
+        const raw = document.getElementById('backupJsonArea').value;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.orders)) posState.completedOrders = parsed.orders;
+        if (parsed.holds && typeof parsed.holds === 'object') posState.heldOrders = parsed.holds;
+        if (Array.isArray(parsed.expenses)) posState.expenses = parsed.expenses;
+        if (Array.isArray(parsed.shifts)) posState.closedShifts = parsed.shifts;
+        if (parsed.rates && typeof parsed.rates === 'object') posState.rates = parsed.rates;
+        recordAudit('Imported JSON backup');
+        persistAllLocal();
+        renderSettingsPage();
+        renderTargetChips();
+      } catch {}
+    };
+
+    document.getElementById('posLangBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.lang-pill');
+      if (!btn) return;
+      posState.lang = btn.dataset.lang;
+      applyPosLang();
+      renderSidebar();
+      renderProducts();
+      populatePastSaleSelect();
+    });
+
+    document.getElementById('posSearchInput').addEventListener('input', (e) => {
+      posState.search = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById('viewModeBtn').onclick = () => {
+      posState.listMode = !posState.listMode;
+      renderProducts();
+    };
+
+    document.getElementById('discountInput').addEventListener('input', renderOrderPanel);
+    document.getElementById('taxInput').addEventListener('input', renderOrderPanel);
+    document.getElementById('multiCurrencyToggle').addEventListener('change', (e) => {
+      document.getElementById('multiCurrencyPanel').style.display = e.target.checked ? 'block' : 'none';
+      renderOrderPanel();
+    });
+    ['splitEgpInput', 'splitUsdInput', 'splitEurInput'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderOrderPanel);
+    });
+    document.getElementById('posModalClose').onclick = () => document.getElementById('posModal').classList.remove('open');
+
+    document.getElementById('dockHomeBtn').onclick = () => {
+      switchFullPage('home');
+    };
+
+    document.getElementById('dockOrdersBtn').onclick = () => {
+      switchFullPage('orders');
+    };
+
+    document.getElementById('dockReportsBtn').onclick = () => renderReportsAndShiftModal('shift');
+
+    document.getElementById('dockSettingsBtn').onclick = () => {
+      switchFullPage('settings');
+    };
+
+    document.getElementById('dockPrintBtn').onclick = () => window.print();
+    document.getElementById('dockCashBtn').onclick = () => completeOrder('Cash');
+    document.getElementById('dockVisaBtn').onclick = () => completeOrder('Visa');
+    document.getElementById('dockCompleteBtn').onclick = () => completeOrder('Cash');
+
     updateClock();
-
-    function playChime(force = false) {
-      if (!state.soundOn && !force) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        [659.25, 880, 1046.5].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
-          gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.12);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.25);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.12);
-          osc.stop(ctx.currentTime + i * 0.12 + 0.26);
-        });
-      } catch (_) {}
-    }
-
-    function toggleSound() {
-      state.soundOn = !state.soundOn;
-      saveState();
-      updateSoundBtn();
-      if (state.soundOn) playChime(true);
-    }
-
-    function updateSoundBtn() {
-      const btn = document.getElementById("soundToggleBtn");
-      if (btn) btn.textContent = state.soundOn ? "🔔" : "🔕";
-    }
-
-    function setAppMode(mode) {
-      state.appMode = mode;
-      document.getElementById("tabPosBtn").classList.toggle("active", mode === "pos");
-      document.getElementById("tabMenuBtn").classList.toggle("active", mode === "menu");
-      document.getElementById("posWorkspace").classList.toggle("hidden", mode !== "pos");
-      document.getElementById("menuWorkspace").classList.toggle("active", mode === "menu");
-      document.getElementById("posBottomDock").style.display = mode === "pos" ? "grid" : "none";
-      document.getElementById("menuBottomDock").style.display = mode === "menu" ? "flex" : "none";
-      saveState();
-      renderAll();
-    }
-
-    function setLang(l) {
-      state.lang = l;
-      document.documentElement.lang = l;
-      document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
-      document.body.dir = l === "ar" ? "rtl" : "ltr";
-      document.querySelectorAll("#langBar .lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === l));
-      saveState();
-      renderAll();
-    }
-
-    function setCurr(c) {
-      state.curr = c;
-      document.querySelectorAll("#currBar .curr-btn").forEach(b => b.classList.toggle("active", b.dataset.curr === c));
-      document.getElementById("discCurrTag").textContent = c;
-      document.getElementById("taxCurrTag").textContent = c;
-      saveState();
-      renderAll();
-    }
-
-    function selectPosCat(catId) {
-      state.posCat = catId;
-      renderPosCategories();
-      renderPosProducts();
-    }
-
-    function toggleGridView() {
-      state.listView = !state.listView;
-      document.getElementById("posProductsGrid").classList.toggle("list-view", state.listView);
-    }
-
-    function renderPosCategories() {
-      const box = document.getElementById("posCatSidebar");
-      const offersLabel = state.lang === "ar" ? "عروض اليوم" : "Today's Offers";
-      let html = `
-        <button class="pos-offers-btn ${state.posCat === "OFFERS" ? "active" : ""}" onclick="selectPosCat('OFFERS')">
-          <span>★</span><span>${offersLabel}</span>
-        </button>
-      `;
-      html += CATEGORIES.map(c => {
-        const name = c.names[state.lang] || c.names.en;
-        return `
-          <button class="pos-cat-item ${state.posCat === c.id ? "active" : ""}" onclick="selectPosCat('${c.id}')">
-            <img class="pos-cat-thumb" src="${c.thumb}" alt="" onerror="this.onerror=null;this.src=FALLBACK_DRINK_SVG;">
-            <span>${name}</span>
-          </button>
-        `;
-      }).join("");
-      box.innerHTML = html;
-    }
-
-    function renderPosProducts() {
-      const q = (document.getElementById("posSearchInput").value || "").trim().toLowerCase();
-      const filtered = ITEMS.filter(it => {
-        if (state.posCat === "OFFERS" && !it.special) return false;
-        if (state.posCat !== "ALL" && state.posCat !== "OFFERS" && it.categoryId !== state.posCat) return false;
-        if (!q) return true;
-        return (it.ar + " " + it.en + " " + it.id).toLowerCase().includes(q);
-      });
-      document.getElementById("posProductsGrid").innerHTML = filtered.map(it => `
-        <div class="pos-prod-card" onclick="addCartItem('${it.id}')">
-          <img src="${it.img}" alt="${getItemLabel(it)}" loading="lazy" onerror="this.onerror=null;this.src=FALLBACK_DRINK_SVG;">
-          <div class="pos-prod-footer">
-            <div class="pos-prod-name">${getItemLabel(it)}</div>
-            <div class="pos-prod-price">${formatMoney(it.priceEGP)}</div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function addCartItem(id) {
-      const it = ITEMS.find(x => x.id === id);
-      if (!it) return;
-      const existing = state.cart.find(c => c.id === it.id);
-      if (existing) existing.qty += 1;
-      else state.cart.push({ id: it.id, name: getItemLabel(it), priceEGP: it.priceEGP, qty: 1, img: it.img });
-      renderPosOrder();
-      updateMenuCartBadge();
-    }
-
-    function changeCartQty(idx, delta) {
-      if (!state.cart[idx]) return;
-      state.cart[idx].qty += delta;
-      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-      renderPosOrder();
-      updateMenuCartBadge();
-    }
-
-    function removeCartLine(idx) {
-      state.cart.splice(idx, 1);
-      renderPosOrder();
-      updateMenuCartBadge();
-    }
-
-    function calcOrderTotalEGP() {
-      const sub = state.cart.reduce((s, x) => s + Number(x.priceEGP || 0) * Number(x.qty || 1), 0);
-      const disc = Number(document.getElementById("posDiscountInput").value || 0);
-      const tax = Number(document.getElementById("posTaxInput").value || 0);
-      return Math.max(0, sub - disc + tax);
-    }
-
-    function renderPosOrder() {
-      const box = document.getElementById("posOrderLines");
-      if (!state.cart.length) {
-        box.innerHTML = `<div style="text-align:center;color:#64748b;font-size:12px;padding:18px 0;">${state.lang === "ar" ? "اختر مشروباً للبدء" : "Tap any item to add"}</div>`;
-      } else {
-        box.innerHTML = state.cart.map((line, idx) => `
-          <div class="order-line-row">
-            <img class="order-line-thumb" src="${line.img || FALLBACK_DRINK_SVG}" alt="" onerror="this.onerror=null;this.src=FALLBACK_DRINK_SVG;">
-            <div style="font-weight:800;color:#04293a;">${line.name}</div>
-            <div class="qty-stepper">
-              <button onclick="changeCartQty(${idx}, -1)">−</button>
-              <span>${line.qty}</span>
-              <button onclick="changeCartQty(${idx}, 1)">+</button>
-            </div>
-            <div style="font-weight:900;text-align:end;color:#04293a;">${formatMoney(line.priceEGP * line.qty)}</div>
-            <button class="del-line-btn" onclick="removeCartLine(${idx})">🗑️</button>
-          </div>
-        `).join("");
-      }
-      document.getElementById("posTotalDisplay").textContent = formatMoney(calcOrderTotalEGP());
-    }
-
-    async function completeCurrentOrder(payMethod) {
-      if (!state.cart.length) {
-        alert(state.lang === "ar" ? "اختر صنفاً واحداً على الأقل" : "Please add at least one item.");
-        return;
-      }
-      const now = new Date();
-      const orderId = "ORD-" + now.getTime().toString().slice(-6);
-      const customer = (document.getElementById("posCustomerInput").value || "").trim() || "Walk-in";
-      const note = (document.getElementById("posNoteInput").value || "").trim();
-      const totalEGP = calcOrderTotalEGP();
-
-      const orderObj = {
-        id: orderId,
-        customer,
-        note,
-        payMethod,
-        status: "paid",
-        createdAt: now.toISOString(),
-        date: now.toISOString().slice(0, 10),
-        totalEGP,
-        items: state.cart.map(x => ({ ...x }))
-      };
-
-      state.orders.unshift(orderObj);
-      state.lastReceipt = orderObj;
-      state.cart = [];
-      document.getElementById("posCustomerInput").value = "";
-      document.getElementById("posNoteInput").value = "";
-      document.getElementById("posDiscountInput").value = "0";
-      document.getElementById("posTaxInput").value = "0";
-      saveState();
-      renderPosOrder();
-      updateMenuCartBadge();
-
-      if (db) {
-        try { await db.ref("orders/" + orderId).set(orderObj); } catch (_) {}
-      }
-      openPrintReceiptModal();
-    }
-
-    function selectMenuCat(catId) {
-      state.menuCat = catId;
-      renderMenuView();
-    }
-
-    function renderMenuView() {
-      const catHolder = document.getElementById("menuCategoryContainer");
-      const offersSec = document.getElementById("menuOffersSection");
-      const filteredGrid = document.getElementById("menuFilteredGrid");
-
-      if (state.menuCat === "ALL") {
-        offersSec.style.display = "block";
-        filteredGrid.innerHTML = "";
-        catHolder.innerHTML = `
-          <div class="menu-cat-grid">
-            ${CATEGORIES.map(c => `
-              <button class="menu-cat-card" onclick="selectMenuCat('${c.id}')">
-                <img src="${c.thumb}" alt="" loading="lazy" onerror="this.onerror=null;this.src=FALLBACK_DRINK_SVG;">
-                <div class="menu-cat-label">${c.names[state.lang] || c.names.en}</div>
-              </button>
-            `).join("")}
-          </div>
-        `;
-        const offers = ITEMS.filter(x => x.special);
-        document.getElementById("menuOffersGrid").innerHTML = offers.map(it => `
-          <div class="menu-offer-card" onclick="addCartItem('${it.id}')">
-            <span class="special-offer-tag">Special<br>Offer</span>
-            <img src="${it.img}" alt="${getItemLabel(it)}" loading="lazy" onerror="this.onerror=null;this.src=FALLBACK_DRINK_SVG;">
-            <div class="menu-offer-title">${getItemLabel(it)}</div>
-            <div class="menu-offer-price">${formatMoney(it.priceEGP)}</div>
-          </div>
-        `).join("");
-      } else {
-        offersSec.style.display = "none";
-        catHolder.innerHTML = `<button class="btn ghost" style="margin-bottom:10px;" onclick="selectMenuCat('ALL')">← ${state.lang === "ar" ? "كل الأقسام" : "All Categories"}</button>`;
-        const list = ITEMS.filter(x => x.categoryId === state.menuCat);
-        filteredGrid.innerHTML = list.map(it => `
-          <div class="menu-offer-card" onclick="addCartItem('${it.id}')">
-            ${it.special ? `<span class="special-offer-tag">Special<br>Offer</span>` : ""}
-            <img src="${it.img}" alt="${getItemLabel(it)}" loading="lazy" onerror="this.onerror=null;this.src=FALLBACK_DRINK_SVG;">
-            <div class="menu-offer-title">${getItemLabel(it)}</div>
-            <div class="menu-offer-price">${formatMoney(it.priceEGP)}</div>
-          </div>
-        `).join("");
-      }
-      updateMenuCartBadge();
-    }
-
-    function updateMenuCartBadge() {
-      const cnt = state.cart.reduce((s, x) => s + Number(x.qty || 1), 0);
-      const tot = formatMoney(calcOrderTotalEGP());
-      const badge = document.getElementById("menuCartBadge");
-      if (badge) badge.textContent = `${cnt} · ${tot}`;
-    }
-
-    function openUModal(title, html, isPrint = false) {
-      const bg = document.getElementById("universalModal");
-      bg.classList.toggle("print-ready", isPrint);
-      document.getElementById("uModalTitle").textContent = title;
-      document.getElementById("uModalBody").innerHTML = html;
-      bg.classList.add("open");
-    }
-
-    function closeUModal() {
-      document.getElementById("universalModal").classList.remove("open", "print-ready");
-    }
-
-    function openOrdersModal(filterQ = "") {
-      const q = (filterQ || "").trim().toLowerCase();
-      const list = state.orders.filter(o => !q || String(o.id).toLowerCase().includes(q) || String(o.customer).toLowerCase().includes(q) || String(o.date || "").includes(q));
-      const rows = list.map(o => {
-        const realIdx = state.orders.indexOf(o);
-        const itemsStr = (o.items || []).map(i => `${i.name} ×${i.qty}`).join(", ");
-        return `
-          <tr>
-            <td><b>${o.id}</b><div style="font-size:10.5px;color:#64748b;">${o.date || ""}</div></td>
-            <td><b>${o.customer}</b><div style="font-size:11px;">${itemsStr}</div></td>
-            <td>${o.status}</td>
-            <td><b>${formatMoney(o.totalEGP)}</b></td>
-            <td style="white-space:nowrap;">
-              ${o.status === "pending" ? `<button class="btn ok" onclick="updateRemoteOrderStatus('${o.id}','paid')">Done</button>` : ""}
-              <button class="btn ghost" onclick="editOrderModal(${realIdx})">Edit</button>
-              <button class="btn bad" onclick="deleteOrderAt(${realIdx})">✕</button>
-            </td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="5">No orders yet.</td></tr>`;
-
-      openUModal("Orders & Live Queue", `
-        <input placeholder="Search by ID, Room/Table, or Date (YYYY-MM-DD)" value="${filterQ}" oninput="openOrdersModal(this.value)" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid #9ad9f5;margin-bottom:8px;">
-        <table><thead><tr><th>ID</th><th>Details</th><th>Status</th><th>Total</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table>
-      `);
-    }
-
-    function editOrderModal(idx) {
-      const o = state.orders[idx];
-      if (!o) return;
-      openUModal("Edit Order " + o.id, `
-        <label style="font-size:12px;font-weight:800;">Room / Table / Customer</label>
-        <input id="edOrdCust" value="${o.customer}" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid #9ad9f5;margin-bottom:8px;">
-        <label style="font-size:12px;font-weight:800;">Status</label>
-        <select id="edOrdStatus" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid #9ad9f5;margin-bottom:8px;">
-          <option value="paid" ${o.status === "paid" ? "selected" : ""}>paid</option>
-          <option value="pending" ${o.status === "pending" ? "selected" : ""}>pending</option>
-          <option value="cancelled" ${o.status === "cancelled" ? "selected" : ""}>cancelled</option>
-        </select>
-        <label style="font-size:12px;font-weight:800;">Total (EGP)</label>
-        <input id="edOrdTotal" type="number" value="${o.totalEGP}" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid #9ad9f5;margin-bottom:10px;">
-        <button class="btn ok" onclick="saveEditedOrder(${idx})">Save Changes</button>
-      `);
-    }
-
-    function saveEditedOrder(idx) {
-      const o = state.orders[idx];
-      if (!o) return;
-      o.customer = document.getElementById("edOrdCust").value.trim() || o.customer;
-      o.status = document.getElementById("edOrdStatus").value;
-      o.totalEGP = Number(document.getElementById("edOrdTotal").value || o.totalEGP);
-      saveState();
-      openOrdersModal();
-    }
-
-    function deleteOrderAt(idx) {
-      state.orders.splice(idx, 1);
-      saveState();
-      openOrdersModal();
-    }
-
-    async function updateRemoteOrderStatus(id, nextStatus) {
-      const ord = state.orders.find(o => String(o.id) === String(id));
-      if (ord) ord.status = nextStatus;
-      saveState();
-      openOrdersModal();
-      if (db) {
-        try {
-          await db.ref("pendingOrders/" + id).remove();
-          await db.ref("orderTracking/" + id).update({
-            status: nextStatus === "paid" ? "delivered" : nextStatus,
-            updatedAt: new Date().toISOString()
-          });
-        } catch (_) {}
-      }
-    }
-
-    function openReportsModal(dateFilter = "") {
-      const today = new Date().toISOString().slice(0, 10);
-      const selDate = dateFilter || today;
-      const validOrders = state.orders.filter(o => o.status !== "cancelled");
-      const salesEGP = validOrders.reduce((s, o) => s + Number(o.totalEGP || 0), 0);
-      const filteredExp = state.expenses.filter(e => e.date === selDate);
-      const expEGP = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-
-      const expRows = filteredExp.map(e => {
-        const realIdx = state.expenses.indexOf(e);
-        return `<tr><td>${e.date}</td><td>${e.title}</td><td>${formatMoney(e.amount)}</td><td><button class="btn bad" onclick="removeExpenseAt(${realIdx},'${selDate}')">✕</button></td></tr>`;
-      }).join("") || `<tr><td colspan="4">No expenses on ${selDate}</td></tr>`;
-
-      const shiftRows = state.shifts.slice(0, 10).map(s => `
-        <tr><td>${s.id}</td><td>${s.date}</td><td>${formatMoney(s.salesEGP)}</td><td>${formatMoney(s.expEGP)}</td><td><b>${formatMoney(s.netEGP)}</b></td></tr>
-      `).join("") || `<tr><td colspan="5">No closed shifts yet.</td></tr>`;
-
-      openUModal("Reports, Expenses & Shift Close", `
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
-          <div style="background:#e6f5fc;padding:10px;border-radius:12px;text-align:center;">
-            <div style="font-size:11px;">Total Sales</div><b style="font-size:16px;color:#043247;">${formatMoney(salesEGP)}</b>
-          </div>
-          <div style="background:#fee2e2;padding:10px;border-radius:12px;text-align:center;">
-            <div style="font-size:11px;">Expenses</div><b style="font-size:16px;color:#b91c1c;">${formatMoney(expEGP)}</b>
-          </div>
-          <div style="background:#dcfce7;padding:10px;border-radius:12px;text-align:center;">
-            <div style="font-size:11px;">Net Profit</div><b style="font-size:16px;color:#15803d;">${formatMoney(salesEGP - expEGP)}</b>
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-          <input id="repExpTitle" placeholder="Expense description" style="flex:2;padding:8px;border-radius:9px;border:1.5px solid #9ad9f5;margin:0;">
-          <input id="repExpAmt" type="number" placeholder="Amount EGP" style="flex:1;padding:8px;border-radius:9px;border:1.5px solid #9ad9f5;margin:0;">
-          <input id="repExpDate" type="date" value="${selDate}" onchange="openReportsModal(this.value)" style="flex:1;padding:8px;border-radius:9px;border:1.5px solid #9ad9f5;margin:0;">
-          <button class="btn ok" onclick="addNewExpense()">+ Add</button>
-          <button class="btn" style="background:#b45309;" onclick="closeCurrentShift()">Close Shift</button>
-        </div>
-        <table><thead><tr><th>Date</th><th>Expense</th><th>Amount</th><th></th></tr></thead><tbody>${expRows}</tbody></table>
-        <h4 style="margin:12px 0 6px;">Closed Shifts Archive</h4>
-        <table><thead><tr><th>Shift</th><th>Date</th><th>Sales</th><th>Expenses</th><th>Net</th></tr></thead><tbody>${shiftRows}</tbody></table>
-      `);
-    }
-
-    function addNewExpense() {
-      const title = document.getElementById("repExpTitle").value.trim();
-      const amount = Number(document.getElementById("repExpAmt").value || 0);
-      const date = document.getElementById("repExpDate").value || new Date().toISOString().slice(0, 10);
-      if (!title || !amount) return;
-      state.expenses.unshift({ title, amount, date });
-      saveState();
-      openReportsModal(date);
-    }
-
-    function removeExpenseAt(idx, dateStr) {
-      state.expenses.splice(idx, 1);
-      saveState();
-      openReportsModal(dateStr);
-    }
-
-    function closeCurrentShift() {
-      const now = new Date();
-      const salesEGP = state.orders.filter(o => o.status !== "cancelled").reduce((s, o) => s + Number(o.totalEGP || 0), 0);
-      const expEGP = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      state.shifts.unshift({
-        id: "SH-" + now.getTime().toString().slice(-5),
-        date: now.toISOString().slice(0, 10),
-        salesEGP,
-        expEGP,
-        netEGP: salesEGP - expEGP
-      });
-      saveState();
-      openReportsModal();
-    }
-
-    function openSettingsModal() {
-      openUModal("Settings & Currency Rates", `
-        <div style="margin-bottom:10px;">
-          <label style="font-size:12px;font-weight:800;">1 USD in EGP</label>
-          <input id="setUsdRate" type="number" step="0.01" value="${state.fx.USD}" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid #9ad9f5;margin:4px 0 8px;">
-          <label style="font-size:12px;font-weight:800;">1 EUR in EGP</label>
-          <input id="setEurRate" type="number" step="0.01" value="${state.fx.EUR}" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid #9ad9f5;margin:4px 0 10px;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn ok" onclick="saveFxSettings()">Save Rates</button>
-            <button class="btn" onclick="playChime(true)">🔔 Test Alert Chime</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function saveFxSettings() {
-      state.fx.USD = Number(document.getElementById("setUsdRate").value || 50);
-      state.fx.EUR = Number(document.getElementById("setEurRate").value || 54);
-      saveState();
-      closeUModal();
-      renderAll();
-    }
-
-    function openPrintReceiptModal() {
-      const r = state.lastReceipt || state.orders[0];
-      if (!r) {
-        openUModal("Print Bill", "<div>No completed order to print yet.</div>");
-        return;
-      }
-      const rows = (r.items || []).map(i => `<tr><td>${i.name}</td><td>${i.qty}</td><td>${formatMoney(i.priceEGP * i.qty)}</td></tr>`).join("");
-      openUModal("FRESHLY · PREMIER BEVERIDGE CO", `
-        <div style="text-align:center;margin-bottom:8px;">
-          <b>Order #${r.id}</b> · ${r.date || ""}<br>
-          <span>Customer / Table: <b>${r.customer}</b></span>
-        </div>
-        <table style="margin-bottom:8px;"><thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead><tbody>${rows}</tbody></table>
-        <div style="text-align:end;font-size:15px;font-weight:900;">Total: ${formatMoney(r.totalEGP)} (${r.payMethod || "Cash"})</div>
-        <button class="btn ok" style="margin-top:10px;width:100%;" onclick="window.print()">🖨️ Print</button>
-      `, true);
-    }
-
-    function openCustomerCartModal() {
-      const linesHtml = state.cart.map((c, idx) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #cde9f7;">
-          <div><b>${c.name}</b><div style="font-size:11.5px;">${formatMoney(c.priceEGP * c.qty)}</div></div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <button class="btn ghost" onclick="changeCartQty(${idx},-1);openCustomerCartModal();">-</button>
-            <b>${c.qty}</b>
-            <button class="btn ghost" onclick="changeCartQty(${idx},1);openCustomerCartModal();">+</button>
-          </div>
-        </div>
-      `).join("") || `<div style="color:#64748b;">Your order cart is empty.</div>`;
-
-      openUModal("My Order", `
-        ${linesHtml}
-        <div style="font-weight:900;font-size:15px;margin:10px 0;">Total: ${formatMoney(calcOrderTotalEGP())}</div>
-        <input id="custMenuRoom" placeholder="Room / Table Number *" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid #9ad9f5;margin-bottom:6px;">
-        <input id="custMenuNote" placeholder="Notes (Sugar / Ice)" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid #9ad9f5;margin-bottom:8px;">
-        <button class="btn ok" style="width:100%;" onclick="sendCustomerMenuOrder()">Send Order Now</button>
-      `);
-    }
-
-    async function sendCustomerMenuOrder() {
-      if (!state.cart.length) return;
-      const room = (document.getElementById("custMenuRoom").value || "").trim();
-      if (!room) { alert("Please enter Room or Table number."); return; }
-      const now = new Date();
-      const orderId = "WEB-" + now.getTime().toString().slice(-7);
-      const totalEGP = calcOrderTotalEGP();
-      const payload = {
-        id: orderId,
-        source: "freshly-public-menu",
-        status: "pending",
-        customer: room,
-        customerName: room,
-        note: (document.getElementById("custMenuNote").value || "").trim(),
-        createdAt: now.toISOString(),
-        date: now.toISOString().slice(0, 10),
-        totalEGP,
-        total: totalEGP,
-        cart: state.cart.map(x => ({ ...x }))
-      };
-      state.orders.unshift({ ...payload, items: payload.cart });
-      state.lastTrackedId = orderId;
-      state.cart = [];
-      saveState();
-      updateMenuCartBadge();
-      if (db) {
-        try {
-          await db.ref("pendingOrders/" + orderId).set(payload);
-          await db.ref("orderTracking/" + orderId).set({ id: orderId, status: "pending", createdAt: payload.createdAt });
-        } catch (_) {}
-      }
-      openTrackOrderModal();
-    }
-
-    function openTrackOrderModal() {
-      const id = state.lastTrackedId;
-      const ord = state.orders.find(o => o.id === id);
-      openUModal("Track Order", id && ord
-        ? `<div style="padding:10px;background:#e6f5fc;border-radius:12px;">Order <b>${id}</b> — Status: <b>${ord.status}</b></div>`
-        : `<div>No active order tracked yet.</div>`
-      );
-    }
-
-    function openAboutBrandModal() {
-      openUModal("FRESHLY · PREMIER BEVERIDGE CO", `
-        <div>Freshly prepared juices, smoothies, iced coffees, mojitos, and decorative fruit platters.</div>
-      `);
-    }
-
-    async function syncPendingFromFirebase() {
-      try {
-        const res = await fetch(`${FIREBASE_CONFIG.databaseURL}/pendingOrders.json`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data) return;
-        let newlyArrived = false;
-        Object.entries(data).forEach(([key, val]) => {
-          if (!val) return;
-          const oid = String(val.id || key);
-          if (!state.knownPendingIds.includes(oid)) {
-            state.knownPendingIds.push(oid);
-            newlyArrived = true;
-          }
-          if (!state.orders.some(o => String(o.id) === oid) && String(val.status || "pending") === "pending") {
-            const items = Array.isArray(val.cart) ? val.cart : (Array.isArray(val.items) ? val.items : []);
-            const totalEGP = Number(val.totalEGP ?? val.total ?? 0);
-            state.orders.unshift({
-              id: oid,
-              customer: val.customer || val.customerName || "QR",
-              note: val.note || "",
-              payMethod: "QR",
-              status: "pending",
-              createdAt: val.createdAt || new Date().toISOString(),
-              date: (val.date || val.createdAt || new Date().toISOString()).slice(0, 10),
-              totalEGP,
-              items
-            });
-          }
-        });
-        if (newlyArrived) playChime();
-        saveState();
-      } catch (_) {}
-    }
-
-    function renderAll() {
-      updateSoundBtn();
-      renderPosCategories();
-      renderPosProducts();
-      renderPosOrder();
-      renderMenuView();
-    }
-
-    setLang(state.lang);
-    setCurr(state.curr);
-    setAppMode(state.appMode);
-    syncPendingFromFirebase();
-    setInterval(syncPendingFromFirebase, 8000);
+    setInterval(updateClock, 30000);
+    applyPosLang();
+    renderSidebar();
+    renderProducts();
+    renderTargetChips();
+    renderOrderPanel();
+    populatePastSaleSelect();
+    pollPendingOrders();
+    flushSyncQueue();
+    setInterval(pollPendingOrders, 10000);
+    setInterval(flushSyncQueue, 12000);
   </script>
 <script src="./freshly-management-suite.js"></script>
+<script src="./freshly-cashier-layout.js"></script>
 </body>
 </html>
