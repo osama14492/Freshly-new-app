@@ -77,7 +77,7 @@ const L={
 'Pay by Visa':['الدفع بفيزا','Mit Visa bezahlen','Payer par carte','Оплата картой'],
 'Complete Order':['إتمام الطلب','Bestellung abschließen','Valider la commande','Завершить заказ'],
 'Today Offers':['عروض اليوم','Tagesangebote','Offres du jour','Предложения дня'],
-'Today's Offers':['عروض اليوم','Tagesangebote','Offres du jour','Предложения дня'],
+"Today's Offers":['عروض اليوم','Tagesangebote','Offres du jour','Предложения дня'],
 'Room number or customer name (optional)':['رقم الغرفة أو اسم العميل (اختياري)','Zimmernummer oder Kundenname (optional)','Numéro de chambre ou nom du client (facultatif)','Номер комнаты или имя клиента (необязательно)'],
 'Room / Target':['الغرفة / الوجهة','Zimmer / Ziel','Chambre / destination','Номер / место'],
 'Room / Customer':['الغرفة / العميل','Zimmer / Kunde','Chambre / client','Номер / клиент'],
