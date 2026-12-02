@@ -93,8 +93,12 @@ jobs:
             exit 1
           fi
           mkdir -p "$TARGET_ASSETS"
-          cp -a "$SOURCE_ASSETS/." "$TARGET_ASSETS/"
-          echo "Applied maintained Freshly web UI and scripts to Android assets."
+          if [ "$(realpath "$SOURCE_ASSETS")" != "$(realpath "$TARGET_ASSETS")" ]; then
+            cp -a "$SOURCE_ASSETS/." "$TARGET_ASSETS/"
+          else
+            echo "Android source assets are already the maintained target; skipping self-copy."
+          fi
+          echo "Verified maintained Freshly web UI and scripts in Android assets."
           cmp "$SOURCE_ASSETS/index.html" "$TARGET_ASSETS/index.html"
 
       - name: Restore original product photos
