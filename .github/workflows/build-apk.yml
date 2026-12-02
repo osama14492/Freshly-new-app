@@ -13,7 +13,7 @@ on:
       - ".github/workflows/build-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -172,6 +172,29 @@ jobs:
               print("Skipped IDs:", ", ".join(skipped))
           PY
 
+      - name: Set unique Android version for this build
+        shell: bash
+        env:
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, pathlib, re
+          root = pathlib.Path(os.environ["PROJECT_DIR"])
+          candidates = [root / "app/build.gradle", root / "app/build.gradle.kts"]
+          gradle = next((p for p in candidates if p.is_file()), None)
+          if gradle is None:
+              raise SystemExit("Android app Gradle file not found.")
+          source = gradle.read_text(encoding="utf-8")
+          run = int(os.environ["RUN_NUM"])
+          source, code_count = re.subn(r'(\\bversionCode\\s*(?:=\\s*)?)\\d+', lambda m: m.group(1) + str(run), source, count=1)
+          source, name_count = re.subn(r'(\\bversionName\\s*(?:=\\s*)?)[\\"\']([^\\"\']+)[\\"\']', lambda m: m.group(1) + '"2.3.' + str(run) + '"', source, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Could not safely update versionCode/versionName in Gradle file.")
+          gradle.write_text(source, encoding="utf-8")
+          print(f"Set versionCode={run}, versionName=2.3.{run}")
+          PY
+
       - name: Prepare stable release signing (when repository secrets are configured)
         shell: bash
         env:
@@ -230,12 +253,33 @@ jobs:
           fi
           "$ZIPALIGN" -c -v 4 "$APK_PATH"
 
+      - name: Prepare versioned APK
+        id: apk
+        shell: bash
+        env:
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          SOURCE_APK="$(find "$PROJECT_DIR/app/build/outputs/apk/release" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$SOURCE_APK"
+          cp "$SOURCE_APK" "FRESHLY-PREMIER-v2.3.$RUN_NUM.apk"
+          echo "apk_path=FRESHLY-PREMIER-v2.3.$RUN_NUM.apk" >> "$GITHUB_OUTPUT"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Freshly-Android-APK
-          path: "**/build/outputs/apk/release/*.apk"
+          name: Freshly-PREMIER-APK-v2.3.${{ github.run_number }}
+          path: FRESHLY-PREMIER-v2.3.${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 14
 
-# Rebuild after stable signing secrets were added.
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          gh release create "v2.3.$RUN_NUM" "FRESHLY-PREMIER-v2.3.$RUN_NUM.apk" \\
+            --title "FRESHLY PREMIER v2.3.$RUN_NUM" \\
+            --notes "Automatically built signed Android APK. The existing app signing certificate is verified during the build."
+
