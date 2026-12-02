@@ -21,7 +21,7 @@ function mount(){
  if(!document.getElementById(css.id))document.head.appendChild(css);
  function card(it,isOffer){return '<button type="button" class="fc-card" data-fcitem="'+it.id+'">'+(isOffer?'<span class="fc-offer-tag">★ '+(lang()==='ar'?'عرض اليوم':'SPECIAL')+'</span>':'')+'<img src="'+img(it.id)+'" data-img-base="'+it.id+'" onerror="freshlyHandleImageError(this,this.dataset.imgBase)" loading="lazy" alt=""><b>'+label(it)+'</b><span class="fc-price">'+price(it.priceEGP)+'</span></button>'}
  function render(){
-  const x=t(),l=lang(),root=body.querySelector('.fc-menu');root.dir=l==='ar'?'rtl':'ltr';
+  const x=t(),l=lang(),root=body.querySelector('.fc-menu');root.dir=l==='ar'?'rtl':'ltr';if(title)title.textContent=x.menu;if(hint)hint.textContent=x.sub;if(openLabel)openLabel.textContent=l==='ar'?'🍹 منيو العملاء':l==='de'?'🍹 Kundenmenü':l==='fr'?'🍹 Menu client':l==='ru'?'🍹 Меню клиентов':'🍹 Customer Menu';
   body.querySelector('#fcTitle').textContent=x.menu;body.querySelector('#fcSub').textContent=x.sub;body.querySelector('#fcOffers').textContent=x.offers;body.querySelector('#fcOfferSub').textContent=x.offerSub;body.querySelector('#fcCatsTitle').textContent=cat==='ALL'?x.categories:catLabel(CATEGORIES_DATA.find(c=>c.id===cat));body.querySelector('#fcCatsHint').textContent=x.add;
   body.querySelector('#fcLang').innerHTML=[['ar','عربي'],['en','EN'],['de','DE'],['fr','FR'],['ru','RU']].map(([v,n])=>'<button type="button" data-fclang="'+v+'" class="'+(l===v?'active':'')+'">'+n+'</button>').join('');
   body.querySelector('#fcCurr').innerHTML=['EGP','USD','EUR'].map(c=>'<button type="button" data-fccurr="'+c+'" class="'+(curr===c?'active':'')+'">'+c+'</button>').join('');
