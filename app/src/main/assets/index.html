@@ -940,6 +940,26 @@
       background-color: #ffffff;
     }
 
+  
+/* Mobile cashier usability corrections */
+@media (max-width: 820px) {
+  body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
+  .pos-dock { display:flex !important; flex-wrap:nowrap !important; align-items:stretch; gap:6px; height:calc(78px + env(safe-area-inset-bottom, 0px)); padding:6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .pos-dock::-webkit-scrollbar { display:none; }
+  .pos-dock .dock-btn { flex:0 0 86px; min-width:86px; min-height:62px; height:62px; white-space:nowrap; overflow:hidden; font-size:11px; line-height:1.15; }
+  .pos-dock .dock-btn span { white-space:nowrap; }
+  .pos-dock .dock-btn.complete-btn { flex-basis:112px; min-width:112px; }
+  #dockOrdersBtn { white-space:nowrap; }
+  .pages-nav-bar { display:flex; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; white-space:nowrap; -webkit-overflow-scrolling:touch; scrollbar-width:none; max-width:100%; }
+  .pages-nav-bar::-webkit-scrollbar { display:none; }
+  .pages-nav-bar .page-nav-btn { flex:0 0 auto; white-space:nowrap; }
+  .target-chips:empty { display:none !important; }
+  .target-bar { gap:7px; }
+  .target-input { min-width:0; width:100%; text-align:start; }
+  .order-panel { min-width:0; }
+}
+@media (min-width: 821px) { .target-chips:empty { display:none !important; } }
+
   </style>
 </head>
 <body>
@@ -1025,7 +1045,7 @@
           </div>
 
           <div class="target-bar">
-            <input type="text" id="targetInput" class="target-input" value="" placeholder="Room / Table / Boat (Required)" />
+            <input type="text" id="targetInput" class="target-input" value="" placeholder="Room number or name (optional)" />
             <button type="button" class="hold-mini-btn" id="holdOrderBtn">Hold</button>
           </div>
           <div class="target-chips" id="targetChipsRow"></div>
@@ -1705,26 +1725,25 @@
 
     function renderTargetChips() {
       const row = document.getElementById('targetChipsRow');
-      row.innerHTML = QUICK_TARGETS.map((tName) => {
-        const isAct = posState.target === tName ? 'active' : '';
-        const hasHold = posState.heldOrders[tName] && posState.heldOrders[tName].length > 0 ? 'has-hold' : '';
-        return `<button type="button" class="t-chip ${isAct} ${hasHold}" data-t="${tName}">${tName}</button>`;
-      }).join('');
-
+      if (!row) return;
+      const heldNames = Object.keys(posState.heldOrders || {}).filter((name) =>
+        Array.isArray(posState.heldOrders[name]) && posState.heldOrders[name].length
+      );
+      row.innerHTML = heldNames.map((tName) =>
+        `<button type="button" class="t-chip has-hold" data-t="${String(tName).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}">استكمال: ${String(tName).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</button>`
+      ).join('');
       row.querySelectorAll('.t-chip').forEach((ch) => {
         ch.onclick = () => {
           const tName = ch.dataset.t;
           posState.target = tName;
           document.getElementById('targetInput').value = tName;
-          if (posState.heldOrders[tName] && posState.heldOrders[tName].length > 0) {
-            posState.heldOrders[tName].forEach((hLine) => {
-              const ex = posState.cart.find((c) => c.key === hLine.key);
-              if (ex) ex.qty += hLine.qty;
-              else posState.cart.push({ ...hLine });
-            });
-            delete posState.heldOrders[tName];
-            persistAllLocal();
-          }
+          posState.heldOrders[tName].forEach((hLine) => {
+            const ex = posState.cart.find((c) => c.key === hLine.key);
+            if (ex) ex.qty += hLine.qty;
+            else posState.cart.push({ ...hLine });
+          });
+          delete posState.heldOrders[tName];
+          persistAllLocal();
           renderTargetChips();
           renderOrderPanel();
         };
@@ -1754,18 +1773,9 @@
     }
 
     function ensureOrderTargetOrPrompt() {
-      let tName = (document.getElementById('targetInput').value || posState.target || '').trim();
-      if (!tName) {
-        const t = POS_I18N[posState.lang] || POS_I18N.en;
-        const entered = window.prompt(t.roomPrompt, 'Room 101');
-        if (entered && entered.trim()) {
-          tName = entered.trim();
-          posState.target = tName;
-          document.getElementById('targetInput').value = tName;
-          renderTargetChips();
-        }
-      }
-      return tName;
+      const tName = (document.getElementById('targetInput').value || posState.target || '').trim();
+      posState.target = tName;
+      return tName; // Optional room number or customer name; no blocking prompt.
     }
 
     function holdCurrentTargetOrder() {
@@ -1898,7 +1908,6 @@
     async function completeOrder(paymentMethod = 'Cash') {
       if (!posState.cart.length) return;
       const targetName = ensureOrderTargetOrPrompt();
-      if (!targetName) return;
 
       const subEgp = posState.cart.reduce((s, x) => s + x.priceEGP * x.qty, 0);
       const discEgp = Number(document.getElementById('discountInput').value || 0);
